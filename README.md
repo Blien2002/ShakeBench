@@ -401,3 +401,12 @@ updated to this appearance; packaged source notices identify the asset revision.
 
 The code license does not override third-party asset terms or the separate
 training dataset's terms.
+
+### Current vibration scenario identity
+
+The current scenario catalog is **S1, S2, S3, S4**. Programs in
+`scenario_lines_v1` now serialize `scenario_catalog_version: canonical_v2`
+inside their mode parameters; replay accepts existing unversioned records and
+rejects an explicitly different catalog version. This adds provenance metadata
+without changing the four registered builders, defaults or motion arrays.
+Retired physical designs are not registered under these names.

@@ -28,6 +28,7 @@ import numpy as np
 from shakebench.physics import excitation as ex
 
 SCENARIO_MODE = "scenario_lines_v1"
+SCENARIO_CATALOG_VERSION = "canonical_v2"
 TWO_PI = 2.0 * np.pi
 FMAX_HZ = ex.CONSERVATIVE_MAX_LINE_FREQUENCY_HZ
 AXIS = {name: index for index, name in enumerate(ex.AXES)}
@@ -99,6 +100,7 @@ class LineTable:
             mode=SCENARIO_MODE,
             mode_params={
                 "scenario": key or self.name,
+                "scenario_catalog_version": SCENARIO_CATALOG_VERSION,
                 "level": level if nominal_level is None else float(nominal_level),
                 "params": dict(params or {}),
                 "latents": self.latents,
@@ -327,9 +329,11 @@ def program_from_mode_params(
         raise ValueError("mode_params must be an object")
     if any(not isinstance(key, str) for key in mode_params):
         raise ValueError("mode parameter names must be strings")
-    unknown = sorted(set(mode_params) - {"scenario", "level", "params", "latents"})
+    unknown = sorted(set(mode_params) - {"scenario", "level", "params", "latents", "scenario_catalog_version"})
     if unknown:
         raise ValueError("unknown mode parameter(s): " + ", ".join(repr(u) for u in unknown))
+    if mode_params.get("scenario_catalog_version", SCENARIO_CATALOG_VERSION) != SCENARIO_CATALOG_VERSION:
+        raise ValueError("unsupported scenario catalog version")
     scenario = mode_params.get("scenario")
     if not isinstance(scenario, str):
         raise ValueError("mode_params.scenario must name a registered scenario")
@@ -351,6 +355,7 @@ def program_from_mode_params(
 
 __all__ = [
     "SCENARIO_MODE",
+    "SCENARIO_CATALOG_VERSION",
     "LineTable",
     "ScenarioSpec",
     "REGISTRY",
