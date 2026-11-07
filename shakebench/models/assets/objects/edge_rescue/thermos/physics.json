@@ -1,0 +1,50 @@
+{
+  "schema_id": "shakebench.edge_rescue.object_physics",
+  "schema_version": 1,
+  "variant": "thermos_side",
+  "mass_kg": 0.2,
+  "collision_size_m": [
+    0.061363639163832015,
+    0.061363639163832015,
+    0.1827272713552422
+  ],
+  "principal_inertia_kg_m2": [
+    0.0006506250002345965,
+    0.0006506250002345965,
+    0.00018827481057144893
+  ],
+  "inertia_basis": "Empty thin cylindrical shell approximation, using mean collision diameter and height; cap/base distribution not measured",
+  "mass_basis": "Representative empty steel bottle, comparable manufacturer SM-ZB36; not a measured mass of the generated asset",
+  "manufacturer_reference": "https://www.zojirushi.co.jp/syohin/bottle_tumbler/bottle/sm-zb/",
+  "reference_product": {
+    "name": "Zojirushi SM-ZB36",
+    "mass_kg": 0.2,
+    "size_m": [
+      0.065,
+      0.065,
+      0.175
+    ]
+  },
+  "source_density_mass_kg": 0.05320528534797724,
+  "collision_meshes": 0,
+  "contact": {
+    "sliding_friction": 0.12,
+    "torsional_friction_m": 0.001,
+    "rolling_friction_m": 0.0001,
+    "solref": [
+      0.004,
+      4.0
+    ],
+    "basis": "Existing device contact values and exploratory task friction; not measured steel/wood properties"
+  },
+  "source_collision_size_m": [
+    0.06272727563501365,
+    0.06000000269265038,
+    0.1827272713552422
+  ],
+  "source_collision_meshes": 32,
+  "collision_kind": "cylinder",
+  "collision_radius_m": 0.030681819581916007,
+  "collision_half_length_m": 0.0913636356776211,
+  "collision_basis": "Axisymmetric cylinder fitted to mean original orthogonal diameter and original full height. Original32 convex meshes had a27.27mm flat support span and4.52mm radial support variation; source files retained for provenance. Cap and base steps unresolved."
+}

@@ -40,9 +40,16 @@ TASK_MODULES = {
     "stack_blocks": "shakebench.environments.stack_blocks",
     "upright": "shakebench.environments.upright",
     "wine_rack": "shakebench.environments.wine_rack",
+    **{
+        name: "shakebench.environments." + name
+        for name in ("cup_trap", "edge_rescue", "rail_return", "hook_return", "stack_bridge")
+    },
 }
 # Tasks whose default_state() lives outside the environment module.
-DEFAULT_STATE_MODULES = {"panel_operation": "shakebench.environments.panel_state"}
+DEFAULT_STATE_MODULES = {
+    "panel_operation": "shakebench.environments.panel_state",
+    "stack_bridge": "shakebench.tasks.bridge",
+}
 RENDER_TASKS = ("pick_place", "push_t")
 
 

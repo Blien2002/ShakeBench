@@ -18,8 +18,8 @@ from robosuite.utils.mjcf_utils import array_to_string
 from shakebench.environments.base import ShakeBenchTask
 from shakebench.models import xml_path_completion
 from shakebench.models.arenas import ShakeBenchArena
-from shakebench.models.objects.water_inertia import WATER_INERTIA_PROFILE, bottom_weighted_inertial
-from shakebench.models.objects.water_support import WATER_SUPPORT_PROFILE, add_flat_water_sole
+from shakebench.models.objects.water_inertia import bottom_weighted_inertial
+from shakebench.models.objects.water_support import add_flat_water_sole
 from shakebench.models.objects.wine_rack import BOTTLE_AXIS_HEIGHT_M, SLOT_Y_M, VISUAL_REVISION, add_wine_rack
 from shakebench.scene.config import configure_scene_rendering
 from shakebench.scene.geometry import DEFAULT_GEOMETRY_PROFILE
@@ -54,8 +54,11 @@ CONTAINMENT_TOLERANCE_M = 0.001
 SUCCESS_HOLD_S = 0.5
 BOTTLE_MASSES_KG = {"wine_3": 1.1, "bottled_water_16": 0.7}
 START_X_RANGE_M = (-0.25, -0.17)
-# Keep tall bottle starts clear of the default Panda wrist.
-START_ABS_Y_RANGE_M = (0.15, 0.22)
+# Continuous robot-side rectangle; bottle walls stay at least 39 mm inside the table.
+START_Y_RANGE_M = (-0.22, 0.22)
+# Central starts occupied the old wrist home. Retract 17 cm at the same grip height.
+CENTRAL_START_Y_LIMIT_M = 0.15
+CENTRAL_START_ARM_QPOS_RAD = (0.0, -0.949306805, 0.0, -2.577436657, 0.0, 1.755381101, np.pi / 4)
 
 
 def default_state(location="middle", bottle_variant="wine_3"):
@@ -81,6 +84,10 @@ def default_state(location="middle", bottle_variant="wine_3"):
 
 def validate_state(state):
     """Accept recorded bottle/rack starts clear of each other and table edges."""
+    if isinstance(state, Mapping) and state.get("task") == {"task_type": TASK_TYPE, "version": 11}:
+        from shakebench.tasks.wine_c945 import normalize_state
+
+        return normalize_state(state)
     required = set(default_state())
     if not isinstance(state, Mapping) or not required <= set(state) or set(state) - required - {"split"}:
         raise ValueError(f"wine rack state fields must match version {TASK_VERSION}")
@@ -111,10 +118,7 @@ def validate_state(state):
     rack_xy = np.asarray(state["rack_xy_m"], dtype=float)
     if np.any(rack_xy < RACK_XY_MIN_M) or np.any(rack_xy > RACK_XY_MAX_M):
         raise ValueError("rack_xy_m must lie in the rack-safe tabletop region")
-    if (
-        not START_X_RANGE_M[0] <= xy[0] <= START_X_RANGE_M[1]
-        or not START_ABS_Y_RANGE_M[0] <= abs(xy[1]) <= START_ABS_Y_RANGE_M[1]
-    ):
+    if not START_X_RANGE_M[0] <= xy[0] <= START_X_RANGE_M[1] or not START_Y_RANGE_M[0] <= xy[1] <= START_Y_RANGE_M[1]:
         raise ValueError("bottle start must lie in the rack-clear tabletop region")
     if not -RACK_YAW_LIMIT_RAD <= state["rack_yaw_rad"] <= RACK_YAW_LIMIT_RAD:
         raise ValueError("rack_yaw_rad must lie within +/-10 degrees")
@@ -141,7 +145,7 @@ def sample_state(rng, *, location=None, bottle_variant=None, split="train", stat
         split=split,
         object_xy_m=[
             float(rng.uniform(*START_X_RANGE_M)),
-            float(rng.choice((-1, 1)) * rng.uniform(*START_ABS_Y_RANGE_M)),
+            float(rng.uniform(*START_Y_RANGE_M)),
         ],
         rack_xy_m=rng.uniform(RACK_XY_MIN_M, RACK_XY_MAX_M).tolist(),
         rack_yaw_rad=float(rng.uniform(-RACK_YAW_LIMIT_RAD, RACK_YAW_LIMIT_RAD)),
@@ -157,6 +161,10 @@ def sample_state(rng, *, location=None, bottle_variant=None, split="train", stat
 
 def load_states(payload):
     """Validate complete explicit development states, without score authority."""
+    if payload.get("schema_id") == "shakebench.wine_c945.states":
+        from shakebench.tasks.wine_c945 import load_states as load_c945
+
+        return load_c945(payload)
     if (
         payload.get("schema_id") != STATE_SCHEMA
         or type(payload.get("schema_version")) is not int
@@ -168,11 +176,19 @@ def load_states(payload):
     states = [validate_state(state) for state in payload["states"]]
     if len({state["state_id"] for state in states}) != len(states):
         raise ValueError("duplicate state_id")
-    return {"states": states}
+    return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
 class WineRack(ShakeBenchTask):
     """Lay the selected bottle across the instructed body/neck cradles and release it."""
+
+    def __new__(cls, *args, **kwargs):
+        state = kwargs.get("task_state") or {}
+        if cls is WineRack and state.get("task") == {"task_type": TASK_TYPE, "version": 11}:
+            from shakebench.environments.wine_c945 import WineC945
+
+            return WineC945(*args, **kwargs)
+        return super().__new__(cls)
 
     def __init__(
         self,
@@ -188,7 +204,7 @@ class WineRack(ShakeBenchTask):
         controller_configs=None,
         **kwargs,
     ):
-        self._randomize_rack = task_state is None
+        self._randomize_placement = task_state is None
         self._placement_rng = np.random.default_rng(kwargs.get("seed"))
         self.task_state = validate_state(default_state() if task_state is None else task_state)
         self._init_worktable(self.task_state, physics_profile, geometry_profile, vibration, imu_mode, imu_seed)
@@ -197,12 +213,15 @@ class WineRack(ShakeBenchTask):
         self._init_robosuite(robots, controller_configs, self.task_state, kwargs)
 
     def reset(self):
-        """Sample a new rack pose, or replay the supplied state's recorded pose."""
-        if not self.deterministic_reset and self._randomize_rack:
-            self.task_state["rack_xy_m"] = self._placement_rng.uniform(RACK_XY_MIN_M, RACK_XY_MAX_M).tolist()
-            self.task_state["rack_yaw_rad"] = float(
-                self._placement_rng.uniform(-RACK_YAW_LIMIT_RAD, RACK_YAW_LIMIT_RAD)
+        """Sample new bottle/rack poses, or replay the supplied state's recorded poses."""
+        if not self.deterministic_reset and self._randomize_placement:
+            sampled = sample_state(
+                self._placement_rng,
+                location=self.task_state["location"],
+                bottle_variant=self.task_state["bottle_variant"],
             )
+            for key in ("object_xy_m", "object_yaw_rad", "rack_xy_m", "rack_yaw_rad"):
+                self.task_state[key] = sampled[key]
         return super().reset()
 
     def _load_model(self):
@@ -354,6 +373,11 @@ class WineRack(ShakeBenchTask):
         )
 
     def _reset_internal(self):
+        self.robots[0].init_qpos = np.asarray(
+            CENTRAL_START_ARM_QPOS_RAD
+            if abs(self.task_state["object_xy_m"][1]) < CENTRAL_START_Y_LIMIT_M
+            else self.geometry_profile["initial_joint_qpos_rad"]
+        )
         super()._reset_internal()
         if not self.deterministic_reset:
             rack_yaw = self.task_state["rack_yaw_rad"]
@@ -492,22 +516,6 @@ class WineRack(ShakeBenchTask):
             "scoreable": False,
             "location": self.task_state["location"],
             "bottle_variant": self.task_state["bottle_variant"],
-            "bottle_physics": {
-                "revision": (
-                    "water_physics_v2" if self.task_state["bottle_variant"] == "bottled_water_16" else "mesh_inertia_v1"
-                ),
-                "mass_kg": BOTTLE_MASSES_KG[self.task_state["bottle_variant"]],
-                "inertia_profile": (
-                    WATER_INERTIA_PROFILE
-                    if self.task_state["bottle_variant"] == "bottled_water_16"
-                    else "collision_mesh_inertia_v1"
-                ),
-                "support_profile": (
-                    WATER_SUPPORT_PROFILE
-                    if self.task_state["bottle_variant"] == "bottled_water_16"
-                    else "original_collision_meshes"
-                ),
-            },
             "variation_index": LOCATIONS.index(self.task_state["location"]),
             "instruction": (
                 f"Place the bottle in the {self.task_state['location']} slot of the rack, "
@@ -548,3 +556,8 @@ register_task(
     ),
 )
 register_state_loader(STATE_SCHEMA, load_states)
+
+from shakebench.tasks.wine_c945 import STATE_SCHEMA as C945_SCHEMA
+from shakebench.tasks.wine_c945 import load_states as load_c945_states
+
+register_state_loader(C945_SCHEMA, load_c945_states)

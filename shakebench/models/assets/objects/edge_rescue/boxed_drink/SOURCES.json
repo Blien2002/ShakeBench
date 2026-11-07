@@ -1,0 +1,16 @@
+{
+  "source_asset": "objects/robocasa/boxed_drink/boxed_drink_0/model.xml",
+  "source_task": "shakebench.environments.upright.UPRIGHT_OBJECTS[boxed_drink]",
+  "source_instance": "objaverse/boxed_drink/boxed_drink_0",
+  "source_license": "CC-BY-4.0",
+  "original_xml_sha256": "e6441dcc58d76d7ee103f152a3fb08fca87273babc324e013b380a18703a2f6c",
+  "source_files": {
+    "visual/model_normalized_0.obj": "9fbb7d996d6a96ecd8cc429ae69d5342462767126fbc0fef6ef21c5b47a6812f",
+    "visual/image0.png": "cccef5db3c05693ba72e1910c6993d59ae82381e2772ef3a2dfe53d6d4569915",
+    "collision/collision_mesh_collision_0.obj": "35080755958145752a353424d3e053a8962b0a3d7c5a20dc938cee19d0394fbe",
+    "collision/collision_mesh_collision_1.obj": "a25cce7c65535d116560e768f2381869822eaea350907c9b25d6a41380f00be7",
+    "collision/collision_mesh_collision_2.obj": "1d393b9d4895c6de2d8854501898752732bb1bff0c0a3c65f00b97adb831bbe5",
+    "collision/collision_mesh_collision_3.obj": "5911e0d92350174dd04ebbab3cc3d1f0add6370c130e26e6ac5e4bdd2947f957"
+  },
+  "adaptation": "Reference existing visual and4 native collision files without copying/rescaling; recenter all geometry and inertial COM by the same collision-bound centre"
+}

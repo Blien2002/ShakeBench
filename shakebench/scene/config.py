@@ -7,6 +7,8 @@ success evaluator.  The public surface is intentionally small:
 
 ``load_scene_visual_config`` -> validated immutable configuration
 ``augment_scene_mjcf`` -> deterministic visual MJCF and scene inventory
+``audit_compiled_scene`` -> frame and physics-invariance audit
+``scene_clearance_report`` -> nominal/sampled signed-distance gate
 
 No visual body created here has a joint or inertial.  Its geoms explicitly use
 zero density and zero contact bits so that a display-only scene cannot add a
@@ -19,12 +21,13 @@ import copy
 import json
 import math
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
+import mujoco
 import numpy as np
 from robosuite.utils import transform_utils as T
 from robosuite.utils.mjcf_utils import array_to_string, new_body, new_element, new_geom
@@ -32,6 +35,8 @@ from robosuite.utils.mjcf_utils import array_to_string, new_body, new_element, n
 from shakebench import models
 from shakebench.utils.artifacts import json_ready as _json_ready
 
+SCENE_SCHEMA_ID = "shakebench.scene_visual"
+SCENE_SCHEMA_VERSION = 1
 DEFAULT_SCENE_VISUAL_CONFIG_FILENAME = "shakebench_scene_visual.json"
 SCENE_CONFIG_PATH = Path(models.assets_root) / DEFAULT_SCENE_VISUAL_CONFIG_FILENAME
 #: Scene textures owned by the upstream robosuite package.  They are resolved
@@ -47,13 +52,20 @@ def _texture_path(texture: str) -> Path:
     return Path(root) / texture
 
 
+SCENE_BODY_PREFIX = "shakebench_"
 TABLE_VISUAL_GEOM_NAME = "table_visual"
 DECK_VISUAL_BODY_NAME = "shakebench_platen_visual"
 WORKTABLE_BODY_NAME = "worktable"
+DECK_BODY_NAME = "deck"
+DECK_FREEJOINT_NAME = "deck_freejoint"
 
 
 class SceneConfigError(ValueError):
     """Raised when the authoritative scene configuration is invalid."""
+
+
+class SceneAuditError(SceneConfigError):
+    """Raised when a compiled scene violates its structural contract."""
 
 
 def _freeze(value: Any) -> Any:
@@ -101,6 +113,13 @@ def _vector(
     return tuple(_number(f"{name}[{index}]", item, minimum=minimum, strict=strict) for index, item in enumerate(values))
 
 
+def _rgb(name: str, value: Any) -> tuple[float, float, float]:
+    values = _vector(name, value, 3, minimum=0.0)
+    if any(item > 1.0 for item in values):
+        raise SceneConfigError(f"{name} values must lie in [0, 1]")
+    return values
+
+
 def _rgba(name: str, value: Any) -> tuple[float, float, float, float]:
     values = _vector(name, value, 4, minimum=0.0)
     if any(item > 1.0 for item in values):
@@ -112,6 +131,338 @@ def _require_mapping(name: str, value: Any) -> Mapping[str, Any]:
     if not isinstance(value, Mapping):
         raise SceneConfigError(f"{name} must be an object")
     return value
+
+
+def _require_unique_strings(name: str, value: Any) -> tuple[str, ...]:
+    if isinstance(value, (str, bytes)):
+        raise SceneConfigError(f"{name} must be a list of non-empty strings")
+    try:
+        values = tuple(value)
+    except (TypeError, ValueError) as exc:
+        raise SceneConfigError(f"{name} must be a list of non-empty strings") from exc
+    if any(not isinstance(item, str) or not item.strip() for item in values):
+        raise SceneConfigError(f"{name} must be a list of non-empty strings")
+    if len(set(values)) != len(values):
+        raise SceneConfigError(f"{name} contains duplicate entries")
+    return values
+
+
+def _validate_source(source: Mapping[str, Any]) -> None:
+    references = source.get("reference_files")
+    if not isinstance(references, Sequence) or isinstance(references, (str, bytes)) or not references:
+        raise SceneConfigError("source.reference_files must be a non-empty list")
+    for index, reference in enumerate(references):
+        reference = _require_mapping(f"source.reference_files[{index}]", reference)
+        path = reference.get("path")
+        if not isinstance(path, str) or not path.strip() or Path(path).is_absolute():
+            raise SceneConfigError("scene reference paths must be relative, non-empty strings")
+
+
+def _validate_frame_ownership(value: Any) -> Mapping[str, Any]:
+    ownership = _require_mapping("frame_ownership", value)
+    expected_frames = {"world", "dynamic_deck", "isolated_worktable", "world_free_body"}
+    if set(ownership) != expected_frames:
+        missing = sorted(expected_frames - set(ownership))
+        extra = sorted(set(ownership) - expected_frames)
+        raise SceneConfigError(f"frame_ownership frame set mismatch; missing={missing}, extra={extra}")
+    seen_bodies: set[str] = set()
+    for frame, content in ownership.items():
+        content = _require_mapping(f"frame_ownership.{frame}", content)
+        bodies = _require_unique_strings(f"frame_ownership.{frame}.bodies", content.get("bodies", ()))
+        _require_unique_strings(f"frame_ownership.{frame}.geom_prefixes", content.get("geom_prefixes", ()))
+        duplicate = seen_bodies.intersection(bodies)
+        if duplicate:
+            raise SceneConfigError(f"frame_ownership assigns body role(s) twice: {sorted(duplicate)}")
+        seen_bodies.update(bodies)
+    return ownership
+
+
+def _validate_scene_payload(payload: Mapping[str, Any]) -> None:
+    required = {
+        "schema_id",
+        "schema_version",
+        "scene_id",
+        "geometry_variant",
+        "physics_effect",
+        "source",
+        "frame_ownership",
+        "room",
+        "pit",
+        "platen",
+        "stewart",
+        "table_support",
+        "clearance",
+        "safe_excitation_envelope",
+        "render",
+        "cameras",
+        "materials",
+        "role_handles",
+        "expected_roles",
+        "known_omissions",
+    }
+    missing = sorted(required - set(payload))
+    unknown = sorted(set(payload) - required)
+    if missing or unknown:
+        raise SceneConfigError(f"scene config fields mismatch; missing={missing}, unknown={unknown}")
+    if payload["schema_id"] != SCENE_SCHEMA_ID or int(payload["schema_version"]) != SCENE_SCHEMA_VERSION:
+        raise SceneConfigError("unsupported ShakeBench scene schema")
+    if not isinstance(payload["scene_id"], str) or not payload["scene_id"].strip():
+        raise SceneConfigError("scene_id must be a non-empty string")
+    if payload["geometry_variant"] not in {"A", "B", "C", "B-size"}:
+        raise SceneConfigError("geometry_variant must be A, B, C, or B-size")
+    if payload["physics_effect"] is not False:
+        raise SceneConfigError("scene visual configuration must declare physics_effect=false")
+    _validate_source(_require_mapping("source", payload["source"]))
+    _validate_frame_ownership(payload["frame_ownership"])
+
+    role_handles = _require_mapping("role_handles", payload["role_handles"])
+    for role, body in role_handles.items():
+        if not isinstance(role, str) or not role.strip() or not isinstance(body, str) or not body.strip():
+            raise SceneConfigError("role_handles must map non-empty role names to body names")
+    if role_handles.get("deck_visual") != DECK_VISUAL_BODY_NAME:
+        raise SceneConfigError("role_handles.deck_visual must bind shakebench_platen_visual")
+    if role_handles.get("isolated_worktable") != WORKTABLE_BODY_NAME:
+        raise SceneConfigError("role_handles.isolated_worktable must bind worktable")
+    _require_unique_strings("expected_roles", payload["expected_roles"])
+    _require_unique_strings("known_omissions", payload["known_omissions"])
+
+    room = _require_mapping("room", payload["room"])
+    _vector("room.envelope_m", room.get("envelope_m"), 3, minimum=0.0, strict=True)
+    _number("room.wall_thickness_m", room.get("wall_thickness_m"), minimum=0.0, strict=True)
+    _number("room.wall_height_m", room.get("wall_height_m"), minimum=0.0, strict=True)
+    _number("room.floor_slab_thickness_m", room.get("floor_slab_thickness_m"), minimum=0.0, strict=True)
+    _validate_laboratory_details(room, payload["frame_ownership"])
+
+    pit = _require_mapping("pit", payload["pit"])
+    opening = _vector("pit.opening_xy_m", pit.get("opening_xy_m"), 2, minimum=0.0, strict=True)
+    envelope = room["envelope_m"]
+    if opening[0] >= envelope[0] or opening[1] >= envelope[1]:
+        raise SceneConfigError("pit opening must fit inside the room envelope")
+    _number("pit.depth_m", pit.get("depth_m"), minimum=0.0, strict=True)
+    _number("pit.border_width_m", pit.get("border_width_m"), minimum=0.0, strict=True)
+    _number("pit.safety_line_width_m", pit.get("safety_line_width_m"), minimum=0.0, strict=True)
+    _rgb("pit.dark_rgb", pit.get("dark_rgb"))
+    _rgb("pit.border_rgb", pit.get("border_rgb"))
+    _rgb("pit.safety_rgb", pit.get("safety_rgb"))
+    if "guardrail_details" in pit:
+        details = _require_mapping("pit.guardrail_details", pit["guardrail_details"])
+        for key in (
+            "bend_radius_m",
+            "stripe_pitch_m",
+            "coupler_radius_m",
+            "coupler_length_m",
+            "anchor_radius_m",
+            "anchor_height_m",
+            "anchor_xy_offset_m",
+        ):
+            _number(f"pit.guardrail_details.{key}", details.get(key), minimum=0, strict=True)
+        _vector("pit.guardrail_details.foot_plate_size_m", details.get("foot_plate_size_m"), 3, minimum=0, strict=True)
+        for key in ("black_rgba", "coupler_rgba"):
+            _rgba(f"pit.guardrail_details.{key}", details.get(key))
+        fraction = _number("pit.guardrail_details.black_fraction", details.get("black_fraction"))
+        if not 0 < fraction < 1:
+            raise SceneConfigError("pit.guardrail_details.black_fraction must lie in (0, 1)")
+        if not float(pit["guardrail_thickness_m"]) < float(details["bend_radius_m"]) < min(opening) / 2:
+            raise SceneConfigError("guardrail bend radius must fit between tube thickness and pit half size")
+        for key in ("elbow_arc_segments", "elbow_ring_segments"):
+            value = _number(f"pit.guardrail_details.{key}", details.get(key), minimum=4)
+            if value != int(value):
+                raise SceneConfigError(f"pit.guardrail_details.{key} must be an integer")
+
+    platen = _require_mapping("platen", payload["platen"])
+    platen_size = _vector("platen.size_m", platen.get("size_m"), 3, minimum=0.0, strict=True)
+    platen_center = _vector("platen.center_xy_m", platen.get("center_xy_m", (0.0, 0.0)), 2)
+    _number("platen.nominal_top_z_m", platen.get("nominal_top_z_m"))
+    _rgba("platen.rgba", platen.get("rgba"))
+    if any(2 * abs(platen_center[i]) + platen_size[i] >= opening[i] for i in range(2)):
+        raise SceneConfigError("platen must fit inside the pit opening")
+
+    stewart = _require_mapping("stewart", payload["stewart"])
+    _vector("stewart.base_ellipse_semi_axes_m", stewart.get("base_ellipse_semi_axes_m"), 2, minimum=0.0, strict=True)
+    _vector(
+        "stewart.platen_ellipse_semi_axes_m", stewart.get("platen_ellipse_semi_axes_m"), 2, minimum=0.0, strict=True
+    )
+    _number("stewart.joint_pair_spread_deg", stewart.get("joint_pair_spread_deg"), minimum=0.0, strict=True)
+    if not 0.0 < float(stewart["joint_pair_spread_deg"]) < 60.0:
+        raise SceneConfigError("stewart joint pair spread must be in (0, 60) degrees")
+    for key in (
+        "leg_nominal_m",
+        "leg_min_m",
+        "leg_max_m",
+        "outer_length_m",
+        "rod_length_m",
+        "outer_radius_m",
+        "rod_radius_m",
+        "joint_radius_m",
+    ):
+        _number(f"stewart.{key}", stewart.get(key), minimum=0.0, strict=True)
+    if not float(stewart["leg_min_m"]) < float(stewart["leg_nominal_m"]) < float(stewart["leg_max_m"]):
+        raise SceneConfigError("stewart leg nominal length must lie strictly inside its limits")
+    _number("stewart.base_joint_z_m", stewart.get("base_joint_z_m"))
+    _number("stewart.platen_joint_z_from_center_m", stewart.get("platen_joint_z_from_center_m"))
+
+    table = _require_mapping("table_support", payload["table_support"])
+    points = table.get("leg_centers_xy_m")
+    if not isinstance(points, Sequence) or isinstance(points, (str, bytes)) or len(points) != 4:
+        raise SceneConfigError("table_support.leg_centers_xy_m must contain four XY points")
+    for index, point in enumerate(points):
+        _vector(f"table_support.leg_centers_xy_m[{index}]", point, 2)
+    for key in (
+        "support_plane_z_m",
+        "leg_top_clearance_m",
+        "frame_half_thickness_m",
+        "frame_y_offset_m",
+        "frame_x_inset_m",
+        "crossbrace_z_local_m",
+        "crossbrace_half_length_x_m",
+        "crossbrace_half_length_y_m",
+        "crossbrace_half_thickness_m",
+        "upper_sleeve_radius_m",
+        "upper_sleeve_half_height_m",
+        "upper_sleeve_center_z_m",
+        "lower_sleeve_radius_m",
+        "lower_sleeve_half_height_m",
+        "lower_sleeve_center_z_m",
+    ):
+        _number(
+            f"table_support.{key}",
+            table.get(key),
+            minimum=0.0 if "clearance" not in key and "z_local" not in key and key != "frame_y_offset_m" else None,
+        )
+    for key in ("foot_plate_size_m", "lower_plate_size_m"):
+        _vector(f"table_support.{key}", table.get(key), 3, minimum=0.0, strict=True)
+    if table.get("layout_variant") not in {"A", "C"} or table["layout_variant"] != payload["geometry_variant"]:
+        raise SceneConfigError("table_support.layout_variant must match the supported geometry variant A or C")
+
+    clearance = _require_mapping("clearance", payload["clearance"])
+    _number("clearance.candidate_window_m", clearance.get("candidate_window_m"), minimum=0.0, strict=True)
+    _number("clearance.assembly_tolerance_m", clearance.get("assembly_tolerance_m"), minimum=0.0, strict=True)
+    _number("clearance.required_margin_m", clearance.get("required_margin_m"), minimum=0.0)
+    _require_unique_strings("clearance.mount_collision_prefixes", clearance.get("mount_collision_prefixes", ()))
+
+    envelope = _require_mapping("safe_excitation_envelope", payload["safe_excitation_envelope"])
+    for key in ("translation_abs_m", "rotation_abs_rad"):
+        _vector(f"safe_excitation_envelope.{key}", envelope.get(key), 3, minimum=0.0)
+    _number("safe_excitation_envelope.gamma_commanded", envelope.get("gamma_commanded"), minimum=0.0)
+    if int(envelope.get("sample_count", 0)) < 1:
+        raise SceneConfigError("safe_excitation_envelope.sample_count must be positive")
+
+    render = _require_mapping("render", payload["render"])
+    for key in ("default_width", "default_height", "default_fps"):
+        value = render.get(key)
+        if isinstance(value, (bool, np.bool_)) or int(value) != value or int(value) <= 0:
+            raise SceneConfigError(f"render.{key} must be a positive integer")
+    lights = render.get("lights")
+    if not isinstance(lights, Sequence) or not lights:
+        raise SceneConfigError("render.lights must be a non-empty list")
+    _require_unique_strings("render.lights names", [light.get("name") for light in lights])
+    for light in lights:
+        if not light["name"].startswith("shakebench_"):
+            raise SceneConfigError("render.lights names must start with shakebench_")
+        for key in ("pos", "dir"):
+            _vector(f"render.lights.{key}", light.get(key), 3)
+        if np.linalg.norm(light["dir"]) == 0:
+            raise SceneConfigError("render.lights.dir must be non-zero")
+        for key in ("ambient", "diffuse", "specular"):
+            _rgb(f"render.lights.{key}", light.get(key))
+    settings = _require_mapping("render.visual_settings", render.get("visual_settings"))
+    if not {"headlight", "quality"} <= set(settings) or set(settings) - {"headlight", "quality", "map"}:
+        raise SceneConfigError("render.visual_settings requires headlight/quality and optional map")
+    if "map" in settings:
+        mapping = _require_mapping("render.visual_settings.map", settings["map"])
+        if set(mapping) != {"shadowscale"}:
+            raise SceneConfigError("render.visual_settings.map only supports shadowscale")
+        _number("render.visual_settings.map.shadowscale", mapping["shadowscale"], minimum=0, strict=True)
+    for key in ("ambient", "diffuse", "specular"):
+        _rgb(f"render.visual_settings.headlight.{key}", settings["headlight"].get(key))
+
+    cameras = _require_mapping("cameras", payload["cameras"])
+    if set(cameras) != {"overview", "assembly", "side"}:
+        raise SceneConfigError("cameras must provide overview, assembly, and side")
+    camera_names: set[str] = set()
+    for key, value in cameras.items():
+        camera = _require_mapping(f"cameras.{key}", value)
+        name = camera.get("name")
+        if not isinstance(name, str) or not name.strip() or name in camera_names:
+            raise SceneConfigError("camera names must be unique and non-empty")
+        camera_names.add(name)
+        _vector(f"cameras.{key}.pos_m", camera.get("pos_m"), 3)
+        _vector(f"cameras.{key}.lookat_m", camera.get("lookat_m"), 3)
+        _number(f"cameras.{key}.fovy_deg", camera.get("fovy_deg"), minimum=0.0, strict=True)
+        if not 1.0 <= float(camera["fovy_deg"]) < 180.0:
+            raise SceneConfigError("camera fovy must lie in [1, 180) degrees")
+
+    materials = _require_mapping("materials", payload["materials"])
+    for key in ("floor_texture", "wall_texture", "phenolic_texture", "steel_texture", "platen_texture"):
+        texture = materials.get(key)
+        if (
+            not isinstance(texture, str)
+            or not texture.strip()
+            or Path(texture).is_absolute()
+            or ".." in Path(texture).parts
+        ):
+            raise SceneConfigError(f"materials.{key} must be a package-relative asset path")
+        texture_path = _texture_path(texture)
+        if not texture_path.is_file():
+            raise SceneConfigError(f"scene texture is missing from the package: {texture_path}")
+    for key in (
+        "wall_rgb",
+        "frame_rgb",
+        "rubber_rgb",
+        "bolt_rgb",
+        "cabinet_rgb",
+        "cabinet_light_rgb",
+        "emergency_rgb",
+        "platen_rgb",
+    ):
+        _rgb(f"materials.{key}", materials.get(key))
+
+
+def _validate_laboratory_details(room: Mapping[str, Any], ownership: Mapping[str, Any]) -> None:
+    """Reject malformed or physically active authored decoration before MJCF assembly."""
+
+    fixtures = room.get("fixtures")
+    equipment = room.get("equipment")
+    if not isinstance(fixtures, Sequence) or not isinstance(equipment, Sequence):
+        raise SceneConfigError("room.fixtures and room.equipment must be lists")
+    names: set[str] = set()
+    body_names: set[str] = set()
+    records = list(fixtures)
+    for item in equipment:
+        item = _require_mapping("room.equipment item", item)
+        name = item.get("name")
+        if name not in ownership["world"]["bodies"] or name in body_names:
+            raise SceneConfigError("room.equipment body must be unique and declared in world ownership")
+        body_names.add(name)
+        _vector("room.equipment.pos_m", item.get("pos_m"), 3)
+        _number("room.equipment.yaw_deg", item.get("yaw_deg"))
+        geoms = item.get("geoms")
+        if not isinstance(geoms, Sequence) or not geoms:
+            raise SceneConfigError("room.equipment.geoms must be a non-empty list")
+        records.extend(geoms)
+    for record in records:
+        record = _require_mapping("room visual geom", record)
+        if set(record) - {"name", "type", "size", "pos", "material", "rgba", "quat", "bevel_m"}:
+            raise SceneConfigError("room visual geom contains unsupported fields")
+        name = record.get("name")
+        if not isinstance(name, str) or not name.startswith("shakebench_") or name in names:
+            raise SceneConfigError("room visual geom names must be unique and start with shakebench_")
+        names.add(name)
+        size_count = {"box": 3, "cylinder": 2, "capsule": 2, "sphere": 1}.get(record.get("type"))
+        if size_count is None:
+            raise SceneConfigError("room visual geom type must be box, cylinder, capsule, or sphere")
+        _vector("room visual geom size", record.get("size"), size_count, minimum=0.0, strict=True)
+        if "bevel_m" in record:
+            bevel = _number("room visual geom bevel_m", record["bevel_m"], minimum=0.0, strict=True)
+            if record["type"] != "box" or bevel >= min(record["size"]):
+                raise SceneConfigError("room visual geom bevel_m must fit strictly within box half sizes")
+        _vector("room visual geom pos", record.get("pos"), 3)
+        if "rgba" in record:
+            _rgba("room visual geom rgba", record["rgba"])
+        if "quat" in record:
+            quat = _vector("room visual geom quat", record["quat"], 4)
+            if np.linalg.norm(quat) == 0:
+                raise SceneConfigError("room visual geom quat must be non-zero")
 
 
 @dataclass(frozen=True)
@@ -179,6 +530,7 @@ def load_scene_visual_config(path: str | Path | None = None) -> SceneVisualConfi
         raise SceneConfigError(f"cannot read scene visual config {config_path}: {exc}") from exc
     if not isinstance(payload, Mapping):
         raise SceneConfigError("scene visual config root must be an object")
+    _validate_scene_payload(payload)
     return SceneVisualConfig(payload=payload, source_path=str(config_path))
 
 
@@ -189,6 +541,7 @@ def _coerce_config(config: SceneVisualConfig | Mapping[str, Any] | str | Path | 
         return load_scene_visual_config(config)
     if isinstance(config, Mapping):
         payload = dict(config)
+        _validate_scene_payload(payload)
         return SceneVisualConfig(payload=payload, source_path="<mapping>")
     raise SceneConfigError("config must be a SceneVisualConfig, mapping, path, or None")
 
@@ -553,6 +906,23 @@ def augment_scene_mjcf(
     return inventory
 
 
+def scene_visual_geom_names(
+    raw_model: Any, config: SceneVisualConfig | Mapping[str, Any] | str | Path | None = None
+) -> tuple[str, ...]:
+    """Return compiled display-only geom names recognized by the scene authority."""
+
+    scene_config = _coerce_config(config)
+    prefixes = tuple(
+        prefix for frame in scene_config.section("frame_ownership").values() for prefix in frame["geom_prefixes"]
+    )
+    names = []
+    for geom_id in range(int(raw_model.ngeom)):
+        name = mujoco.mj_id2name(raw_model, mujoco.mjtObj.mjOBJ_GEOM, geom_id)
+        if name is not None and (name == TABLE_VISUAL_GEOM_NAME or str(name).startswith(prefixes)):
+            names.append(str(name))
+    return tuple(names)
+
+
 def rotation_vector_to_quat(rotation_vector: Iterable[float]) -> np.ndarray:
     """Return a normalized MuJoCo ``wxyz`` quaternion for a rotation vector."""
 
@@ -566,14 +936,44 @@ def rotation_vector_to_quat(rotation_vector: Iterable[float]) -> np.ndarray:
     return np.concatenate(((math.cos(angle / 2.0),), axis * math.sin(angle / 2.0)))
 
 
+def compiled_physics_signature(sim_or_model: Any) -> dict[str, Any]:
+    from shakebench.models.arenas.scene_audit import compiled_physics_signature as audit
+
+    return audit(sim_or_model)
+
+
+def audit_compiled_scene(sim_or_model: Any, config: SceneVisualConfig | Mapping[str, Any] | str | Path | None = None):
+    from shakebench.models.arenas.scene_audit import audit_compiled_scene as audit
+
+    return audit(sim_or_model, config)
+
+
+def scene_clearance_report(
+    sim_or_model: Any,
+    config: SceneVisualConfig | Mapping[str, Any] | str | Path | None = None,
+    *,
+    envelope: Any = None,
+):
+    from shakebench.models.arenas.scene_audit import scene_clearance_report as audit
+
+    return audit(sim_or_model, config, envelope=envelope)
+
+
 __all__ = [
+    "SCENE_SCHEMA_ID",
+    "SCENE_SCHEMA_VERSION",
     "DEFAULT_SCENE_VISUAL_CONFIG_FILENAME",
     "SCENE_CONFIG_PATH",
     "SceneConfigError",
+    "SceneAuditError",
     "SceneVisualConfig",
     "SceneInventory",
     "load_scene_visual_config",
     "augment_scene_mjcf",
     "configure_scene_rendering",
+    "compiled_physics_signature",
+    "audit_compiled_scene",
+    "scene_visual_geom_names",
+    "scene_clearance_report",
     "rotation_vector_to_quat",
 ]

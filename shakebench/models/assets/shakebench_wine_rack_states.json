@@ -2,12 +2,16 @@
   "schema_id": "shakebench.wine_rack.states",
   "schema_version": 10,
   "generator": {
-    "seed": 42,
-    "split": "eval"
+    "seed": 930,
+    "split": "eval",
+    "randomized_fields": [
+      "object_xy_m"
+    ],
+    "source_seed": 42
   },
   "states": [
     {
-      "state_id": "wine-rack-s42-0000",
+      "state_id": "wine-rack-s930-0000",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -15,8 +19,8 @@
       "location": "middle",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.18808351611552293,
-        0.21010185439379678
+        -0.22373051171888933,
+        0.16444790238698367
       ],
       "rack_xy_m": [
         0.1047368029059364,
@@ -30,7 +34,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0001",
+      "state_id": "wine-rack-s930-0001",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -38,8 +42,8 @@
       "location": "left",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.23975090938595633,
-        0.1815270156526897
+        -0.20013211961280872,
+        -0.1918536550232383
       ],
       "rack_xy_m": [
         0.07207980242325812,
@@ -53,7 +57,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0002",
+      "state_id": "wine-rack-s930-0002",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -61,8 +65,8 @@
       "location": "right",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.23182090225721785,
-        -0.15446720792729227
+        -0.17980502699276124,
+        -0.16721239805870527
       ],
       "rack_xy_m": [
         0.11776311719925822,
@@ -76,7 +80,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0003",
+      "state_id": "wine-rack-s930-0003",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -84,8 +88,8 @@
       "location": "middle",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.1785503102942242,
-        0.20448684479516333
+        -0.19255598677791358,
+        0.2069348734710468
       ],
       "rack_xy_m": [
         0.054463870785196766,
@@ -99,7 +103,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0004",
+      "state_id": "wine-rack-s930-0004",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -107,8 +111,8 @@
       "location": "left",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.19041902752737463,
-        -0.17280777506967063
+        -0.2386313116900907,
+        -0.023782047522736355
       ],
       "rack_xy_m": [
         0.07204597060348689,
@@ -122,7 +126,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0005",
+      "state_id": "wine-rack-s930-0005",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -130,8 +134,8 @@
       "location": "right",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.23184725207592927,
-        -0.19688697962777574
+        -0.22765076608779317,
+        -0.036614071839858015
       ],
       "rack_xy_m": [
         0.07871519188723308,
@@ -145,7 +149,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0006",
+      "state_id": "wine-rack-s930-0006",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -153,8 +157,8 @@
       "location": "middle",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.18561885140025586,
-        0.1701829672751171
+        -0.2173180631155836,
+        -0.06022404652445901
       ],
       "rack_xy_m": [
         0.10324955039749756,
@@ -168,7 +172,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0007",
+      "state_id": "wine-rack-s930-0007",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -176,8 +180,8 @@
       "location": "left",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.19681193147263742,
-        0.19936157650384345
+        -0.21056755362577328,
+        -0.2105187945449434
       ],
       "rack_xy_m": [
         0.1130729031021968,
@@ -191,7 +195,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0008",
+      "state_id": "wine-rack-s930-0008",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -199,8 +203,8 @@
       "location": "right",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.19652776305676228,
-        0.18956652745368321
+        -0.2113267165299958,
+        0.015420804454907094
       ],
       "rack_xy_m": [
         0.11149988574160256,
@@ -214,7 +218,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0009",
+      "state_id": "wine-rack-s930-0009",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -222,8 +226,8 @@
       "location": "middle",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.24753457323456485,
-        -0.18057021724626537
+        -0.22262719299245087,
+        0.21479706461679762
       ],
       "rack_xy_m": [
         0.056458467281952925,
@@ -237,7 +241,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0010",
+      "state_id": "wine-rack-s930-0010",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -245,8 +249,8 @@
       "location": "left",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.22748928863824028,
-        0.19633415603088267
+        -0.1824463503598412,
+        0.02052664127313303
       ],
       "rack_xy_m": [
         0.09070321523412783,
@@ -260,7 +264,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0011",
+      "state_id": "wine-rack-s930-0011",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -268,8 +272,8 @@
       "location": "right",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.2366421664073837,
-        0.15158984511937024
+        -0.22651734358704217,
+        -0.010496288513598268
       ],
       "rack_xy_m": [
         0.04400478607756418,
@@ -283,7 +287,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0012",
+      "state_id": "wine-rack-s930-0012",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -291,8 +295,8 @@
       "location": "middle",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.23781503178294652,
-        -0.18123093929018214
+        -0.17939288034346823,
+        0.14365965529627236
       ],
       "rack_xy_m": [
         0.07310212260964825,
@@ -306,7 +310,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0013",
+      "state_id": "wine-rack-s930-0013",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -314,8 +318,8 @@
       "location": "left",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.24055952783035878,
-        -0.21733283651846602
+        -0.1847276538266343,
+        0.19575781977201376
       ],
       "rack_xy_m": [
         0.12585806907076072,
@@ -329,7 +333,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0014",
+      "state_id": "wine-rack-s930-0014",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -337,8 +341,8 @@
       "location": "right",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.19264878486728038,
-        0.16905690932916112
+        -0.20065086875004134,
+        -0.09159358643262391
       ],
       "rack_xy_m": [
         0.044639096215349935,
@@ -352,7 +356,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0015",
+      "state_id": "wine-rack-s930-0015",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -360,8 +364,8 @@
       "location": "middle",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.20366243448464832,
-        -0.16237409480574622
+        -0.22553277401273386,
+        0.1996649932138849
       ],
       "rack_xy_m": [
         0.12066142840923756,
@@ -375,7 +379,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0016",
+      "state_id": "wine-rack-s930-0016",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -383,8 +387,8 @@
       "location": "left",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.20327216248698116,
-        -0.15591110247979223
+        -0.21136748010714745,
+        -0.12412893402502687
       ],
       "rack_xy_m": [
         0.07658074021706096,
@@ -398,7 +402,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0017",
+      "state_id": "wine-rack-s930-0017",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -406,8 +410,8 @@
       "location": "right",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.24172776258219586,
-        -0.19113512005243985
+        -0.22161686943397,
+        -0.07140683596665853
       ],
       "rack_xy_m": [
         0.05205929685368861,
@@ -421,7 +425,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0018",
+      "state_id": "wine-rack-s930-0018",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -429,8 +433,8 @@
       "location": "middle",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.2481756903176242,
-        -0.18376124058600302
+        -0.18581360297621163,
+        0.19672480232154374
       ],
       "rack_xy_m": [
         0.11327352272502864,
@@ -444,7 +448,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0019",
+      "state_id": "wine-rack-s930-0019",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -452,8 +456,8 @@
       "location": "left",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.204261755809914,
-        0.18314425807398677
+        -0.19334655586093225,
+        -0.047474062493654934
       ],
       "rack_xy_m": [
         0.061697566309189364,
@@ -467,7 +471,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0020",
+      "state_id": "wine-rack-s930-0020",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -475,8 +479,8 @@
       "location": "right",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.18389664606445139,
-        -0.15981743622990274
+        -0.17269315881119685,
+        -0.14882820713182984
       ],
       "rack_xy_m": [
         0.09040361435390495,
@@ -490,7 +494,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0021",
+      "state_id": "wine-rack-s930-0021",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -498,8 +502,8 @@
       "location": "middle",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.1918404308570494,
-        0.203805324434236
+        -0.24096930143782866,
+        -0.10719601818094852
       ],
       "rack_xy_m": [
         0.04577409459558966,
@@ -513,7 +517,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0022",
+      "state_id": "wine-rack-s930-0022",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -521,8 +525,8 @@
       "location": "left",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.2203262172910049,
-        -0.20657760304450112
+        -0.17741421512395827,
+        -0.09105740253162545
       ],
       "rack_xy_m": [
         0.06671388928227154,
@@ -536,7 +540,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0023",
+      "state_id": "wine-rack-s930-0023",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -544,8 +548,8 @@
       "location": "right",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.17511651439608295,
-        -0.16152254723074128
+        -0.18454253033721663,
+        0.13992425734896866
       ],
       "rack_xy_m": [
         0.0394910619392329,
@@ -559,7 +563,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0024",
+      "state_id": "wine-rack-s930-0024",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -567,8 +571,8 @@
       "location": "middle",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.17873660072971803,
-        -0.18632008522705143
+        -0.2411229265486519,
+        0.11706446838780207
       ],
       "rack_xy_m": [
         0.06659290518307931,
@@ -582,7 +586,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0025",
+      "state_id": "wine-rack-s930-0025",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -590,8 +594,8 @@
       "location": "left",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.19025683109207792,
-        -0.16837223611460053
+        -0.23333580518679237,
+        0.047636883667749846
       ],
       "rack_xy_m": [
         0.12868131505337793,
@@ -605,7 +609,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0026",
+      "state_id": "wine-rack-s930-0026",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -613,8 +617,8 @@
       "location": "right",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.23565853534738088,
-        -0.2112193428586225
+        -0.24189799525026642,
+        0.005535603103264175
       ],
       "rack_xy_m": [
         0.05464346657145733,
@@ -628,7 +632,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0027",
+      "state_id": "wine-rack-s930-0027",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -636,8 +640,8 @@
       "location": "middle",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.23848819979589994,
-        0.1509755401395741
+        -0.23787560442876424,
+        0.09063180485679193
       ],
       "rack_xy_m": [
         0.05796560299988553,
@@ -651,7 +655,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0028",
+      "state_id": "wine-rack-s930-0028",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -659,8 +663,8 @@
       "location": "left",
       "bottle_variant": "wine_3",
       "object_xy_m": [
-        -0.1944590051485691,
-        0.16398429561620403
+        -0.22070347057054626,
+        -0.004571275363378924
       ],
       "rack_xy_m": [
         0.11541245261822627,
@@ -674,7 +678,7 @@
       "split": "eval"
     },
     {
-      "state_id": "wine-rack-s42-0029",
+      "state_id": "wine-rack-s930-0029",
       "task": {
         "task_type": "wine_rack",
         "version": 10
@@ -682,8 +686,8 @@
       "location": "right",
       "bottle_variant": "bottled_water_16",
       "object_xy_m": [
-        -0.1757949959194794,
-        -0.17783047356774584
+        -0.23064767628896057,
+        -0.136299913221682
       ],
       "rack_xy_m": [
         0.06509486917809398,

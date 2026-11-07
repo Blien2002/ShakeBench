@@ -185,6 +185,8 @@ class ShakeBenchCameraObservation:
         }
 
     def read(self, observation):
+        # Camera presets update model poses after the last forward pass.
+        mujoco.mj_camlight(self.env.sim.model._model, self.env.sim.data._data)
         result = {}
         for key, camera in self.cameras.items():
             self.renderer.update_scene(self.env.sim.data._data, camera=camera, scene_option=self.option)
@@ -503,6 +505,12 @@ def invalid_episode_result(
         "observation_identity": _task_hook(task, "observation_identity"),
         "task_context": _task_hook(task, "get_task_context"),
         "timing": "synchronous_simulation_paused_during_inference",
+        **(
+            {"vibration": task.env.deck_driver.trajectory.to_dict()}
+            if getattr(getattr(task, "env", None), "deck_driver", None) is not None
+            and hasattr(task.env.deck_driver.trajectory, "protocol_version")
+            else {}
+        ),
         **action_evidence([]),
     }
 
@@ -627,6 +635,12 @@ def rollout_policy(
         "observation_identity": task.observation_identity() if hasattr(task, "observation_identity") else None,
         "task_context": task.get_task_context() if hasattr(task, "get_task_context") else None,
         "timing": "synchronous_simulation_paused_during_inference",
+        **(
+            {"vibration": task.env.deck_driver.trajectory.to_dict()}
+            if getattr(getattr(task, "env", None), "deck_driver", None) is not None
+            and hasattr(task.env.deck_driver.trajectory, "protocol_version")
+            else {}
+        ),
         **action_evidence(executed),
     }
 

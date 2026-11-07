@@ -1,0 +1,53 @@
+{
+  "schema_id": "shakebench.edge_rescue.object_physics",
+  "schema_version": 1,
+  "variant": "boxed_drink",
+  "mass_kg": 0.2,
+  "collision_kind": "native convex mesh decomposition",
+  "collision_meshes": 4,
+  "collision_size_m": [
+    0.05221746640549333,
+    0.03354979140685592,
+    0.08491095083453001
+  ],
+  "bounds_kind": "box",
+  "center_of_mass_m": [
+    0.00018740267319756224,
+    -4.015929653110618e-05,
+    0.0003639046641020037
+  ],
+  "principal_inertia_kg_m2": [
+    0.00015075090100726964,
+    0.00013783836442965696,
+    4.941599562324698e-05
+  ],
+  "inertial_quat_wxyz": [
+    0.7073488251952432,
+    -0.00011496573564442956,
+    -0.0011397924349580166,
+    0.7068637260115952
+  ],
+  "mass_basis": "Existing Upright boxed_drink nominal200g; not independently measured",
+  "inertia_basis": "Exactly Upright collision-only inertia inference scaled to200g; native COM and inertia frame retained after recenter",
+  "bounds_basis": "Conservative centred collision AABB for initial clearance and full-footprint scoring only; no bounding-box collider added",
+  "source_collision_center_m": [
+    -3.6034563672890374e-07,
+    9.874922581032397e-11,
+    -4.733461142283901e-07
+  ],
+  "contact": {
+    "sliding_friction": 0.3,
+    "torsional_friction_m": 0.001,
+    "rolling_friction_m": 0.0001,
+    "solref": [
+      0.004,
+      4.0
+    ],
+    "solimp": [
+      0.998,
+      0.998,
+      0.001
+    ],
+    "basis": "Upright table_mu0.30 and existing EdgeRescue official device contacts; not a new measurement"
+  }
+}

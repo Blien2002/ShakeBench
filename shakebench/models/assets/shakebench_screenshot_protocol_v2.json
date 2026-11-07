@@ -1,0 +1,103 @@
+{
+  "protocol_version": "shakebench.screenshot_protocol.2",
+  "mode": "claude_screenshot_v2",
+  "selection": "explicit compatibility mode; superseded for claude_v1 by old standard L1 protocol 3",
+  "gamma_switch": {
+    "0": "paired Plain",
+    "1": "configured intensity",
+    "other": "reject"
+  },
+  "timing": {
+    "cosine_ramp_s": 0.5,
+    "additional_warmup_s": 1.0,
+    "first_observation_s": 1.5,
+    "control_hz": 20,
+    "descriptor_hz": 200
+  },
+  "rng": "PCG64 from the authenticated state excitation_seed; IMU retains its separate imu_seed",
+  "center_deck_m": [
+    0.11,
+    0.0,
+    0.299
+  ],
+  "driver": "existing mocap + equality weld + dynamic rigid deck, unchanged",
+  "camera_and_robot_mounts": "unchanged",
+  "intensities": {
+    "S1": {
+      "parameter": "amp_deg",
+      "unit": "degrees peak tilt",
+      "lower_exclusive": 0,
+      "upper_inclusive": 8,
+      "roll_hz": [
+        0.2,
+        2
+      ],
+      "roll_distribution": "log-uniform",
+      "axis_psi_rad": "uniform [0,pi)"
+    },
+    "S2": {
+      "parameter": "h_rms_per_axis_m_s2",
+      "unit": "m/s^2 RMS per horizontal axis",
+      "horizontal_vector_rms": "sqrt(2) times parameter",
+      "vertical_rms": "parameter; kappa_per_axis=1",
+      "constraint": "3*vertical_rms <= 0.8*9.81 m/s^2",
+      "center_hz": [
+        5,
+        30
+      ],
+      "center_distribution": "independent log-uniform per axis",
+      "relative_half_bandwidth": 0.1,
+      "tones_per_axis": 12,
+      "normalization_window_s": "[1.5,61.5) at 200Hz"
+    },
+    "S3": {
+      "parameter": "Gamma",
+      "definition": "R*(2*pi*f0)^2/9.81",
+      "f0_hz": [
+        2,
+        5
+      ],
+      "distribution": "uniform on radius-feasible interval",
+      "radius_max_m": 0.025,
+      "direction": "CW/CCW equiprobable"
+    },
+    "S4": {
+      "parameter": "gamma_peak",
+      "definition": "certified all-time vertical acceleration upper bound / 9.81, ramp included",
+      "upper_inclusive": 0.8,
+      "stroke_hz": [
+        0.5,
+        5
+      ],
+      "stroke_distribution": "log-uniform",
+      "fn_hz": [
+        20,
+        60
+      ],
+      "fn_distribution": "uniform",
+      "psi_rad": "uniform [0,2*pi)",
+      "rho_h": 1.5,
+      "rho_h_definition": "horizontal vector carrier peak / vertical carrier peak",
+      "peak_enclosure": "sampled scalar maximum plus global derivative bound times half the grid spacing; ramp boundary limits and full carrier period included",
+      "normalization": "common XYZ scaling; actual carrier peak may be below requested all-time upper bound"
+    }
+  },
+  "metadata": {
+    "window": "actual simulated episode [0,end], plus separate policy window [1.5,end]",
+    "motion_source": "commanded trajectory, not realized table tracking",
+    "horizontal": "specific acceleration including gravity tilt",
+    "vertical": "dynamic acceleration excluding gravity",
+    "dominant_frequency": "demeaned RFFT maximum summed power across horizontal specific x/y and vertical dynamic z, excluding DC",
+    "spectrum_resolution": "recorded per window",
+    "plain": "effective amplitudes and authored event rate zero; nominal arrays and nominal S4 event rate retained"
+  },
+  "compatibility": {
+    "legacy_modes": "unchanged",
+    "legacy_candidate_module": "unchanged",
+    "t0_s": "must be zero for this protocol",
+    "ambiguous_h_rms_alias": "rejected; explicit per-axis SI parameter or historical intensity alias required",
+    "dataset_resume": "mode, mode_params and gamma switch must match"
+  },
+  "nonplain_three_task_validation": "PAUSED_BY_USER_NOT_CERTIFIED",
+  "scoreable": false
+}

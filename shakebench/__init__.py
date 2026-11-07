@@ -7,7 +7,16 @@ until runtime, so command-line help also works without a graphics driver.
 Optional policy dependencies load inside the adapter that needs them.
 """
 
-__all__ = ["PanelOperation", "ShakeBenchArena", "VibrationPickPlace", "make"]
+__all__ = [
+    "CupTrap",
+    "HookReturn",
+    "PanelOperation",
+    "RailReturn",
+    "ShakeBenchArena",
+    "StackBridge",
+    "VibrationPickPlace",
+    "make",
+]
 
 
 def __getattr__(name):
@@ -16,11 +25,19 @@ def __getattr__(name):
 
     from robosuite.environments.base import make
 
+    from shakebench.environments.cup_trap import CupTrap
+    from shakebench.environments.hook_return import HookReturn
+    from shakebench.environments.rail_return import RailReturn
+    from shakebench.environments.stack_bridge import StackBridge
     from shakebench.environments.panel_operation import PanelOperation
     from shakebench.environments.vibration_pick_place import VibrationPickPlace
     from shakebench.models.arenas import ShakeBenchArena
 
     exports = {
+        "CupTrap": CupTrap,
+        "HookReturn": HookReturn,
+        "RailReturn": RailReturn,
+        "StackBridge": StackBridge,
         "PanelOperation": PanelOperation,
         "ShakeBenchArena": ShakeBenchArena,
         "VibrationPickPlace": VibrationPickPlace,

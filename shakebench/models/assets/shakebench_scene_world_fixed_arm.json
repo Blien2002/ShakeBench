@@ -87,7 +87,20 @@
     "detail_modeling": "Original deterministic chamfer meshes and primitives; visible handles, fasteners, rack modules, grilles, BNC sockets, instrument controls, keycaps, casters and maintenance tools. No external model downloads.",
     "assembly_policy": "Solid shore-connected robot foundation, with an opening in the adjacent guardrail; narrower shifted deck and worktable near the shore.",
     "finish_revision": "Moderate neutral illumination with one indoor shadow-casting source; inward-facing cabinet; continuous tubular yellow/black rails with curved elbows, couplers and anchors; blank computer monitor.",
-    "storage_layout_revision": "Added a massless low storage cabinet beside the control rack; sensor tray, coiled cable, reference weights and logbook are authored primitives. Trolley moved to the left of the computer bench by the rear wall."
+    "storage_layout_revision": "Added a massless low storage cabinet beside the control rack; sensor tray, coiled cable, reference weights and logbook are authored primitives. Trolley moved to the left of the computer bench by the rear wall.",
+    "visual_style_revision": {
+      "reference": "https://univtac.github.io/",
+      "intent": "Orderly laboratory with the original dark-gray epoxy floor and original lighting, warm white cabinets, oak worktops and satin metal.",
+      "asset_policy": "Retain all existing geometry and texture files; recolor, rearrange and add passive architectural detail only."
+    },
+    "vibration_lab_details": {
+      "intent": "Measurement bulkheads, IEPE conditioning, orderly signal routing, instrumented modal hammer and hydraulic supply identify one vibration-test laboratory. All additions are display-only.",
+      "references": [
+        "https://www.mts.com/en/products/automotive/subsystem-component-test-systems/multi-axial-simulation-table-systems",
+        "https://www.bksv.com/de/knowledge/blog/vibration/structural-testing-part-one"
+      ],
+      "lighting_policy": "Keep the original lights, shadow settings and dark-gray epoxy floor."
+    }
   },
   "frame_ownership": {
     "world": {
@@ -100,7 +113,8 @@
         "shakebench_emergency_stop",
         "shakebench_instrument_bench",
         "shakebench_tool_cart",
-        "shakebench_storage_cabinet"
+        "shakebench_storage_cabinet",
+        "shakebench_hydraulic_station"
       ],
       "geom_prefixes": [
         "shakebench_floor_slab_",
@@ -113,7 +127,9 @@
         "shakebench_emergency_stop_",
         "shakebench_instrument_bench_",
         "shakebench_tool_cart_",
-        "shakebench_storage_cabinet_"
+        "shakebench_storage_cabinet_",
+        "shakebench_hydraulic_station_",
+        "shakebench_lab_detail_"
       ]
     },
     "dynamic_deck": {
@@ -274,18 +290,620 @@
           3.02
         ],
         "material": "shakebench_lab_white"
+      },
+      {
+        "name": "shakebench_wall_service_raceway",
+        "type": "box",
+        "size": [
+          1.42,
+          0.015,
+          0.052
+        ],
+        "pos": [
+          0.45,
+          2.449,
+          1.22
+        ],
+        "material": "shakebench_lab_white"
+      },
+      {
+        "name": "shakebench_wall_service_raceway_reveal",
+        "type": "box",
+        "size": [
+          1.42,
+          0.001,
+          0.002
+        ],
+        "pos": [
+          0.45,
+          2.433,
+          1.185
+        ],
+        "material": "shakebench_lab_trim"
+      },
+      {
+        "name": "shakebench_wall_back_header",
+        "type": "box",
+        "size": [
+          2.94,
+          0.008,
+          0.026
+        ],
+        "pos": [
+          0,
+          2.456,
+          2.57
+        ],
+        "material": "shakebench_lab_accent"
+      },
+      {
+        "name": "shakebench_wall_left_header",
+        "type": "box",
+        "size": [
+          0.008,
+          2.45,
+          0.026
+        ],
+        "pos": [
+          -2.956,
+          0,
+          2.57
+        ],
+        "material": "shakebench_lab_accent"
+      },
+      {
+        "name": "shakebench_wall_window_frame",
+        "type": "box",
+        "size": [
+          0.017,
+          0.97,
+          0.59
+        ],
+        "pos": [
+          2.947,
+          0.55,
+          2.0
+        ],
+        "material": "shakebench_lab_satin_alloy"
+      },
+      {
+        "name": "shakebench_wall_window_glazing_0",
+        "type": "box",
+        "size": [
+          0.005,
+          0.454,
+          0.548
+        ],
+        "pos": [
+          2.924,
+          0.075,
+          2.0
+        ],
+        "material": "shakebench_lab_frosted_glass"
+      },
+      {
+        "name": "shakebench_wall_window_glazing_1",
+        "type": "box",
+        "size": [
+          0.005,
+          0.454,
+          0.548
+        ],
+        "pos": [
+          2.924,
+          1.025,
+          2.0
+        ],
+        "material": "shakebench_lab_frosted_glass"
+      },
+      {
+        "name": "shakebench_wall_window_mullion",
+        "type": "box",
+        "size": [
+          0.015,
+          0.012,
+          0.57
+        ],
+        "pos": [
+          2.911,
+          0.55,
+          2.0
+        ],
+        "material": "shakebench_lab_white"
+      },
+      {
+        "name": "shakebench_wall_window_sill",
+        "type": "box",
+        "size": [
+          0.105,
+          1.0,
+          0.017
+        ],
+        "pos": [
+          2.85,
+          0.55,
+          1.395
+        ],
+        "material": "shakebench_lab_white"
+      },
+      {
+        "name": "shakebench_wall_panel_joint_back_0",
+        "type": "box",
+        "size": [
+          0.0012,
+          0.0006,
+          1.35
+        ],
+        "pos": [
+          -1.8,
+          2.464,
+          1.51
+        ],
+        "material": "shakebench_lab_panel_joint"
+      },
+      {
+        "name": "shakebench_wall_panel_joint_back_1",
+        "type": "box",
+        "size": [
+          0.0012,
+          0.0006,
+          1.35
+        ],
+        "pos": [
+          -0.6,
+          2.464,
+          1.51
+        ],
+        "material": "shakebench_lab_panel_joint"
+      },
+      {
+        "name": "shakebench_wall_panel_joint_back_2",
+        "type": "box",
+        "size": [
+          0.0012,
+          0.0006,
+          1.35
+        ],
+        "pos": [
+          0.6,
+          2.464,
+          1.51
+        ],
+        "material": "shakebench_lab_panel_joint"
+      },
+      {
+        "name": "shakebench_wall_panel_joint_back_3",
+        "type": "box",
+        "size": [
+          0.0012,
+          0.0006,
+          1.35
+        ],
+        "pos": [
+          1.8,
+          2.464,
+          1.51
+        ],
+        "material": "shakebench_lab_panel_joint"
+      },
+      {
+        "name": "shakebench_wall_outlet_0",
+        "type": "box",
+        "size": [
+          0.045,
+          0.01,
+          0.04
+        ],
+        "pos": [
+          -0.65,
+          2.423,
+          1.22
+        ],
+        "material": "shakebench_lab_white"
+      },
+      {
+        "name": "shakebench_wall_outlet_0_slot_-1",
+        "type": "box",
+        "size": [
+          0.002,
+          0.001,
+          0.008
+        ],
+        "pos": [
+          -0.662,
+          2.412,
+          1.223
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_0_slot_1",
+        "type": "box",
+        "size": [
+          0.002,
+          0.001,
+          0.008
+        ],
+        "pos": [
+          -0.638,
+          2.412,
+          1.223
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_0_earth",
+        "type": "box",
+        "size": [
+          0.003,
+          0.001,
+          0.002
+        ],
+        "pos": [
+          -0.65,
+          2.412,
+          1.206
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_1",
+        "type": "box",
+        "size": [
+          0.045,
+          0.01,
+          0.04
+        ],
+        "pos": [
+          0.15,
+          2.423,
+          1.22
+        ],
+        "material": "shakebench_lab_white"
+      },
+      {
+        "name": "shakebench_wall_outlet_1_slot_-1",
+        "type": "box",
+        "size": [
+          0.002,
+          0.001,
+          0.008
+        ],
+        "pos": [
+          0.13799999999999998,
+          2.412,
+          1.223
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_1_slot_1",
+        "type": "box",
+        "size": [
+          0.002,
+          0.001,
+          0.008
+        ],
+        "pos": [
+          0.162,
+          2.412,
+          1.223
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_1_earth",
+        "type": "box",
+        "size": [
+          0.003,
+          0.001,
+          0.002
+        ],
+        "pos": [
+          0.15,
+          2.412,
+          1.206
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_2",
+        "type": "box",
+        "size": [
+          0.045,
+          0.01,
+          0.04
+        ],
+        "pos": [
+          0.95,
+          2.423,
+          1.22
+        ],
+        "material": "shakebench_lab_white"
+      },
+      {
+        "name": "shakebench_wall_outlet_2_slot_-1",
+        "type": "box",
+        "size": [
+          0.002,
+          0.001,
+          0.008
+        ],
+        "pos": [
+          0.938,
+          2.412,
+          1.223
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_2_slot_1",
+        "type": "box",
+        "size": [
+          0.002,
+          0.001,
+          0.008
+        ],
+        "pos": [
+          0.962,
+          2.412,
+          1.223
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_2_earth",
+        "type": "box",
+        "size": [
+          0.003,
+          0.001,
+          0.002
+        ],
+        "pos": [
+          0.95,
+          2.412,
+          1.206
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_3",
+        "type": "box",
+        "size": [
+          0.045,
+          0.01,
+          0.04
+        ],
+        "pos": [
+          1.65,
+          2.423,
+          1.22
+        ],
+        "material": "shakebench_lab_white"
+      },
+      {
+        "name": "shakebench_wall_outlet_3_slot_-1",
+        "type": "box",
+        "size": [
+          0.002,
+          0.001,
+          0.008
+        ],
+        "pos": [
+          1.638,
+          2.412,
+          1.223
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_3_slot_1",
+        "type": "box",
+        "size": [
+          0.002,
+          0.001,
+          0.008
+        ],
+        "pos": [
+          1.662,
+          2.412,
+          1.223
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_wall_outlet_3_earth",
+        "type": "box",
+        "size": [
+          0.003,
+          0.001,
+          0.002
+        ],
+        "pos": [
+          1.65,
+          2.412,
+          1.206
+        ],
+        "material": "shakebench_cabinet"
+      },
+      {
+        "name": "shakebench_lab_detail_wallboard_frame",
+        "type": "box",
+        "size": [
+          0.87,
+          0.014,
+          0.32
+        ],
+        "pos": [
+          0.68,
+          2.445,
+          2.0
+        ],
+        "material": "shakebench_lab_satin_alloy"
+      },
+      {
+        "name": "shakebench_lab_detail_wallboard_face",
+        "type": "box",
+        "size": [
+          0.84,
+          0.3,
+          0.0006
+        ],
+        "pos": [
+          0.68,
+          2.429,
+          2.0
+        ],
+        "material": "shakebench_vibration_lab_board",
+        "quat": [
+          0.7071067811865476,
+          0.7071067811865476,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "shakebench_lab_detail_floor_zone",
+        "type": "box",
+        "size": [
+          0.47,
+          0.1055,
+          0.0006
+        ],
+        "pos": [
+          0.14,
+          -1.48,
+          0.0011
+        ],
+        "material": "shakebench_vibration_zone_mark",
+        "quat": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "shakebench_lab_detail_rear_signal_raceway",
+        "type": "box",
+        "size": [
+          1.9,
+          0.015,
+          0.027
+        ],
+        "pos": [
+          -0.2,
+          2.42,
+          0.055
+        ],
+        "material": "shakebench_lab_trim"
+      },
+      {
+        "name": "shakebench_lab_detail_signal_drop",
+        "type": "box",
+        "size": [
+          0.027,
+          0.015,
+          0.355
+        ],
+        "pos": [
+          0.33,
+          2.42,
+          0.45
+        ],
+        "material": "shakebench_lab_trim"
+      },
+      {
+        "name": "shakebench_lab_detail_wallboard_fixing_0",
+        "type": "cylinder",
+        "size": [
+          0.005,
+          0.001
+        ],
+        "pos": [
+          -0.15,
+          2.427,
+          1.72
+        ],
+        "material": "shakebench_lab_satin_alloy",
+        "quat": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "name": "shakebench_lab_detail_wallboard_fixing_1",
+        "type": "cylinder",
+        "size": [
+          0.005,
+          0.001
+        ],
+        "pos": [
+          1.51,
+          2.427,
+          1.72
+        ],
+        "material": "shakebench_lab_satin_alloy",
+        "quat": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "name": "shakebench_lab_detail_wallboard_fixing_2",
+        "type": "cylinder",
+        "size": [
+          0.005,
+          0.001
+        ],
+        "pos": [
+          -0.15,
+          2.427,
+          2.28
+        ],
+        "material": "shakebench_lab_satin_alloy",
+        "quat": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "name": "shakebench_lab_detail_wallboard_fixing_3",
+        "type": "cylinder",
+        "size": [
+          0.005,
+          0.001
+        ],
+        "pos": [
+          1.51,
+          2.427,
+          2.28
+        ],
+        "material": "shakebench_lab_satin_alloy",
+        "quat": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0,
+          -0.0
+        ]
       }
     ],
     "equipment": [
       {
         "name": "shakebench_control_cabinet",
         "pos_m": [
-          -2.05,
-          -0.25,
+          -2.46,
+          -0.48,
           0
         ],
-        "yaw_deg": 96.95295746817392,
-        "purpose": "Vibration controller and amplifier rack; operator face points into the clear south service aisle.",
+        "yaw_deg": 101.04094018032374,
+        "purpose": "Controller rack facing the shaker, aligned with the west equipment zone and clear service aisle.",
         "geoms": [
           {
             "name": "shakebench_control_cabinet_body",
@@ -300,7 +918,7 @@
               0,
               0.95
             ],
-            "material": "shakebench_cabinet",
+            "material": "shakebench_lab_white",
             "bevel_m": 0.005
           },
           {
@@ -4268,8 +4886,8 @@
       {
         "name": "shakebench_instrument_bench",
         "pos_m": [
-          0.8,
-          2.02,
+          0.68,
+          2.1,
           0
         ],
         "yaw_deg": 0,
@@ -4288,7 +4906,7 @@
               0,
               0.88
             ],
-            "material": "shakebench_cabinet",
+            "material": "shakebench_lab_oak",
             "bevel_m": 0.0045
           },
           {
@@ -7897,18 +8515,704 @@
               0,
               0
             ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_body",
+            "type": "box",
+            "size": [
+              0.12,
+              0.1,
+              0.038
+            ],
+            "pos": [
+              -0.35,
+              0.025,
+              0.947
+            ],
+            "material": "shakebench_lab_satin_alloy"
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_face",
+            "type": "box",
+            "size": [
+              0.112,
+              0.0315,
+              0.0006
+            ],
+            "pos": [
+              -0.35,
+              -0.076,
+              0.947
+            ],
+            "material": "shakebench_vibration_daq_plate",
+            "quat": [
+              0.7071067811865476,
+              0.7071067811865476,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_cable_tray_base",
+            "type": "box",
+            "size": [
+              0.54,
+              0.047,
+              0.003
+            ],
+            "pos": [
+              -0.35,
+              0.232,
+              0.655
+            ],
+            "material": "shakebench_lab_satin_alloy"
+          },
+          {
+            "name": "shakebench_instrument_bench_cable_tray_rear",
+            "type": "box",
+            "size": [
+              0.54,
+              0.002,
+              0.021
+            ],
+            "pos": [
+              -0.35,
+              0.277,
+              0.679
+            ],
+            "material": "shakebench_lab_satin_alloy"
+          },
+          {
+            "name": "shakebench_instrument_bench_cable_tray_front",
+            "type": "box",
+            "size": [
+              0.54,
+              0.002,
+              0.012
+            ],
+            "pos": [
+              -0.35,
+              0.187,
+              0.67
+            ],
+            "material": "shakebench_lab_satin_alloy"
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_input_0_ring",
+            "type": "cylinder",
+            "size": [
+              0.0055,
+              0.003
+            ],
+            "pos": [
+              -0.44,
+              -0.08,
+              0.934
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_input_0_socket",
+            "type": "cylinder",
+            "size": [
+              0.0031,
+              0.0006
+            ],
+            "pos": [
+              -0.44,
+              -0.084,
+              0.934
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_input_1_ring",
+            "type": "cylinder",
+            "size": [
+              0.0055,
+              0.003
+            ],
+            "pos": [
+              -0.38,
+              -0.08,
+              0.934
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_input_1_socket",
+            "type": "cylinder",
+            "size": [
+              0.0031,
+              0.0006
+            ],
+            "pos": [
+              -0.38,
+              -0.084,
+              0.934
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_input_2_ring",
+            "type": "cylinder",
+            "size": [
+              0.0055,
+              0.003
+            ],
+            "pos": [
+              -0.32,
+              -0.08,
+              0.934
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_input_2_socket",
+            "type": "cylinder",
+            "size": [
+              0.0031,
+              0.0006
+            ],
+            "pos": [
+              -0.32,
+              -0.084,
+              0.934
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_input_3_ring",
+            "type": "cylinder",
+            "size": [
+              0.0055,
+              0.003
+            ],
+            "pos": [
+              -0.26,
+              -0.08,
+              0.934
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_input_3_socket",
+            "type": "cylinder",
+            "size": [
+              0.0031,
+              0.0006
+            ],
+            "pos": [
+              -0.26,
+              -0.084,
+              0.934
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_foot_0",
+            "type": "cylinder",
+            "size": [
+              0.009,
+              0.002
+            ],
+            "pos": [
+              -0.45,
+              -0.055,
+              0.907
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_foot_1",
+            "type": "cylinder",
+            "size": [
+              0.009,
+              0.002
+            ],
+            "pos": [
+              -0.25,
+              -0.055,
+              0.907
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_foot_2",
+            "type": "cylinder",
+            "size": [
+              0.009,
+              0.002
+            ],
+            "pos": [
+              -0.45,
+              0.105,
+              0.907
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_foot_3",
+            "type": "cylinder",
+            "size": [
+              0.009,
+              0.002
+            ],
+            "pos": [
+              -0.25,
+              0.105,
+              0.907
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_vent_0",
+            "type": "box",
+            "size": [
+              0.002,
+              0.032,
+              0.0006
+            ],
+            "pos": [
+              -0.44,
+              0.05,
+              0.9856
+            ],
+            "material": "shakebench_cabinet"
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_vent_1",
+            "type": "box",
+            "size": [
+              0.002,
+              0.032,
+              0.0006
+            ],
+            "pos": [
+              -0.4142857142857143,
+              0.05,
+              0.9856
+            ],
+            "material": "shakebench_cabinet"
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_vent_2",
+            "type": "box",
+            "size": [
+              0.002,
+              0.032,
+              0.0006
+            ],
+            "pos": [
+              -0.38857142857142857,
+              0.05,
+              0.9856
+            ],
+            "material": "shakebench_cabinet"
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_vent_3",
+            "type": "box",
+            "size": [
+              0.002,
+              0.032,
+              0.0006
+            ],
+            "pos": [
+              -0.3628571428571429,
+              0.05,
+              0.9856
+            ],
+            "material": "shakebench_cabinet"
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_vent_4",
+            "type": "box",
+            "size": [
+              0.002,
+              0.032,
+              0.0006
+            ],
+            "pos": [
+              -0.33714285714285713,
+              0.05,
+              0.9856
+            ],
+            "material": "shakebench_cabinet"
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_vent_5",
+            "type": "box",
+            "size": [
+              0.002,
+              0.032,
+              0.0006
+            ],
+            "pos": [
+              -0.31142857142857144,
+              0.05,
+              0.9856
+            ],
+            "material": "shakebench_cabinet"
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_vent_6",
+            "type": "box",
+            "size": [
+              0.002,
+              0.032,
+              0.0006
+            ],
+            "pos": [
+              -0.2857142857142857,
+              0.05,
+              0.9856
+            ],
+            "material": "shakebench_cabinet"
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_vent_7",
+            "type": "box",
+            "size": [
+              0.002,
+              0.032,
+              0.0006
+            ],
+            "pos": [
+              -0.26,
+              0.05,
+              0.9856
+            ],
+            "material": "shakebench_cabinet"
+          },
+          {
+            "name": "shakebench_instrument_bench_signal_grommet",
+            "type": "cylinder",
+            "size": [
+              0.016,
+              0.0015
+            ],
+            "pos": [
+              -0.35,
+              0.25,
+              0.9065
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_signal_grommet_recess",
+            "type": "cylinder",
+            "size": [
+              0.01,
+              0.0005
+            ],
+            "pos": [
+              -0.35,
+              0.25,
+              0.9085
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_signal_lead_0_0",
+            "type": "capsule",
+            "size": [
+              0.0022,
+              0.030907118921051184
+            ],
+            "pos": [
+              -0.356,
+              0.1595,
+              0.952
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7621597690335278,
+              -0.647388976170246,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_signal_lead_0_1",
+            "type": "capsule",
+            "size": [
+              0.0022,
+              0.034481879299133315
+            ],
+            "pos": [
+              -0.356,
+              0.22,
+              0.94
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5034815925230637,
+              -0.8640059525202589,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_signal_lead_0_2",
+            "type": "capsule",
+            "size": [
+              0.0022,
+              0.09150000000000003
+            ],
+            "pos": [
+              -0.356,
+              0.25,
+              0.8315
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_signal_lead_0_3",
+            "type": "capsule",
+            "size": [
+              0.0022,
+              0.03749999999999997
+            ],
+            "pos": [
+              -0.356,
+              0.27249999999999996,
+              0.71
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.31622776601683805,
+              -0.9486832980505138,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_signal_lead_1_0",
+            "type": "capsule",
+            "size": [
+              0.0022,
+              0.030907118921051184
+            ],
+            "pos": [
+              -0.344,
+              0.1595,
+              0.952
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7621597690335278,
+              -0.647388976170246,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_signal_lead_1_1",
+            "type": "capsule",
+            "size": [
+              0.0022,
+              0.034481879299133315
+            ],
+            "pos": [
+              -0.344,
+              0.22,
+              0.94
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5034815925230637,
+              -0.8640059525202589,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_signal_lead_1_2",
+            "type": "capsule",
+            "size": [
+              0.0022,
+              0.09150000000000003
+            ],
+            "pos": [
+              -0.344,
+              0.25,
+              0.8315
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_daq_signal_lead_1_3",
+            "type": "capsule",
+            "size": [
+              0.0022,
+              0.03749999999999997
+            ],
+            "pos": [
+              -0.344,
+              0.27249999999999996,
+              0.71
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.31622776601683805,
+              -0.9486832980505138,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_instrument_bench_tray_support_0",
+            "type": "box",
+            "size": [
+              0.011,
+              0.055,
+              0.008
+            ],
+            "pos": [
+              -0.83,
+              0.235,
+              0.642
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_instrument_bench_tray_support_1",
+            "type": "box",
+            "size": [
+              0.011,
+              0.055,
+              0.008
+            ],
+            "pos": [
+              -0.35,
+              0.235,
+              0.642
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_instrument_bench_tray_support_2",
+            "type": "box",
+            "size": [
+              0.011,
+              0.055,
+              0.008
+            ],
+            "pos": [
+              0.14,
+              0.235,
+              0.642
+            ],
+            "material": "shakebench_lab_trim"
           }
         ]
       },
       {
         "name": "shakebench_tool_cart",
         "pos_m": [
-          -0.78,
-          2.12,
+          -2.12,
+          -1.55,
           0
         ],
-        "yaw_deg": 0,
-        "purpose": "Maintenance trolley parked to the left of the computer/instrument bench, near the back wall and outside the guardrail.",
+        "yaw_deg": -18,
+        "purpose": "Maintenance trolley casually parked at an angle beside the emergency stop, outside the guardrail.",
         "geoms": [
           {
             "name": "shakebench_tool_cart_shelf_0",
@@ -9164,6 +10468,221 @@
               0
             ],
             "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_head",
+            "type": "cylinder",
+            "size": [
+              0.022,
+              0.04
+            ],
+            "pos": [
+              -0.205,
+              0.082,
+              0.224
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_tip",
+            "type": "cylinder",
+            "size": [
+              0.018,
+              0.007
+            ],
+            "pos": [
+              -0.252,
+              0.082,
+              0.224
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_force_ring",
+            "type": "cylinder",
+            "size": [
+              0.023,
+              0.003
+            ],
+            "pos": [
+              -0.242,
+              0.082,
+              0.224
+            ],
+            "material": "shakebench_lab_blue",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_stem",
+            "type": "cylinder",
+            "size": [
+              0.007,
+              0.041
+            ],
+            "pos": [
+              -0.205,
+              0.022,
+              0.224
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              -0.7071067811865475,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_grip",
+            "type": "capsule",
+            "size": [
+              0.012,
+              0.058
+            ],
+            "pos": [
+              -0.205,
+              -0.068,
+              0.224
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              -0.7071067811865475,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_cradle",
+            "type": "box",
+            "size": [
+              0.025,
+              0.025,
+              0.007
+            ],
+            "pos": [
+              -0.205,
+              -0.09,
+              0.2045
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_connector",
+            "type": "cylinder",
+            "size": [
+              0.004,
+              0.007
+            ],
+            "pos": [
+              -0.16,
+              0.082,
+              0.224
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_lead_0",
+            "type": "capsule",
+            "size": [
+              0.002,
+              0.01617096162879623
+            ],
+            "pos": [
+              -0.1355,
+              0.0785,
+              0.221
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.6381544780729302,
+              0.16958068333992968,
+              0.7510001690768308,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_lead_1",
+            "type": "capsule",
+            "size": [
+              0.002,
+              0.0243977457975117
+            ],
+            "pos": [
+              -0.105,
+              0.057499999999999996,
+              0.21000000000000002
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5796985658358806,
+              0.6186658231808504,
+              0.5302849912978718,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_lead_2",
+            "type": "capsule",
+            "size": [
+              0.002,
+              0.029154759474226504
+            ],
+            "pos": [
+              -0.105,
+              0.015,
+              0.202
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.6063390625908324,
+              -0.3638034375544994,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_tool_cart_modal_hammer_lead_3",
+            "type": "capsule",
+            "size": [
+              0.002,
+              0.02150581316760657
+            ],
+            "pos": [
+              -0.1375,
+              0.0024999999999999996,
+              0.202
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865476,
+              -0.41099746826339323,
+              -0.5753964555687505,
+              0.0
+            ]
           }
         ]
       },
@@ -9550,8 +11069,8 @@
       {
         "name": "shakebench_storage_cabinet",
         "pos_m": [
-          -2.2,
-          0.72,
+          -2.46,
+          0.76,
           0
         ],
         "yaw_deg": 90,
@@ -9601,7 +11120,7 @@
               0,
               0.86
             ],
-            "material": "shakebench_cabinet",
+            "material": "shakebench_lab_oak",
             "bevel_m": 0.004
           },
           {
@@ -12661,6 +14180,4697 @@
             "bevel_m": 0.003
           }
         ]
+      },
+      {
+        "name": "shakebench_hydraulic_station",
+        "pos_m": [
+          -0.98,
+          2.1,
+          0
+        ],
+        "yaw_deg": 0,
+        "purpose": "Passive hydraulic supply skid, pressure/return hoses and fixed service junction for the six-axis vibration rig; outside the platform swept envelope.",
+        "geoms": [
+          {
+            "name": "shakebench_hydraulic_station_reservoir",
+            "type": "box",
+            "size": [
+              0.35,
+              0.25,
+              0.25
+            ],
+            "pos": [
+              0,
+              0,
+              0.32
+            ],
+            "material": "shakebench_lab_white",
+            "bevel_m": 0.016
+          },
+          {
+            "name": "shakebench_hydraulic_station_top_deck",
+            "type": "box",
+            "size": [
+              0.365,
+              0.265,
+              0.018
+            ],
+            "pos": [
+              0,
+              0,
+              0.588
+            ],
+            "material": "shakebench_lab_trim",
+            "bevel_m": 0.006
+          },
+          {
+            "name": "shakebench_hydraulic_station_identification",
+            "type": "box",
+            "size": [
+              0.27,
+              0.074,
+              0.0006
+            ],
+            "pos": [
+              0,
+              -0.252,
+              0.335
+            ],
+            "material": "shakebench_vibration_hydraulic_plate",
+            "quat": [
+              0.7071067811865476,
+              0.7071067811865476,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_manifold",
+            "type": "box",
+            "size": [
+              0.28,
+              0.07,
+              0.05
+            ],
+            "pos": [
+              0,
+              -0.16,
+              0.67
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "bevel_m": 0.005
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor",
+            "type": "cylinder",
+            "size": [
+              0.087,
+              0.13
+            ],
+            "pos": [
+              -0.145,
+              0.065,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_cap",
+            "type": "cylinder",
+            "size": [
+              0.102,
+              0.023
+            ],
+            "pos": [
+              -0.145,
+              0.065,
+              0.941
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_filter",
+            "type": "cylinder",
+            "size": [
+              0.051,
+              0.13
+            ],
+            "pos": [
+              0.205,
+              0.06,
+              0.75
+            ],
+            "material": "shakebench_lab_blue",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_filter_cap",
+            "type": "cylinder",
+            "size": [
+              0.056,
+              0.012
+            ],
+            "pos": [
+              0.205,
+              0.06,
+              0.892
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_breather",
+            "type": "cylinder",
+            "size": [
+              0.027,
+              0.025
+            ],
+            "pos": [
+              0.1,
+              0.17,
+              0.63
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_sight_glass",
+            "type": "box",
+            "size": [
+              0.016,
+              0.003,
+              0.077
+            ],
+            "pos": [
+              0.292,
+              -0.253,
+              0.33
+            ],
+            "material": "shakebench_cabinet",
+            "bevel_m": 0.0008
+          },
+          {
+            "name": "shakebench_hydraulic_station_oil_level",
+            "type": "box",
+            "size": [
+              0.007,
+              0.001,
+              0.053
+            ],
+            "pos": [
+              0.292,
+              -0.257,
+              0.31
+            ],
+            "rgba": [
+              0.5,
+              0.33,
+              0.1,
+              1
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_junction",
+            "type": "box",
+            "size": [
+              0.105,
+              0.12,
+              0.05
+            ],
+            "pos": [
+              0,
+              -0.75,
+              0.07
+            ],
+            "material": "shakebench_lab_trim",
+            "bevel_m": 0.006
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid",
+            "type": "box",
+            "size": [
+              0.11,
+              0.125,
+              0.006
+            ],
+            "pos": [
+              0,
+              -0.75,
+              0.126
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "bevel_m": 0.0025
+          },
+          {
+            "name": "shakebench_hydraulic_station_foot_0",
+            "type": "cylinder",
+            "size": [
+              0.043,
+              0.035
+            ],
+            "pos": [
+              -0.29,
+              -0.19,
+              0.035
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_foot_1",
+            "type": "cylinder",
+            "size": [
+              0.043,
+              0.035
+            ],
+            "pos": [
+              0.29,
+              -0.19,
+              0.035
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_foot_2",
+            "type": "cylinder",
+            "size": [
+              0.043,
+              0.035
+            ],
+            "pos": [
+              -0.29,
+              0.19,
+              0.035
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_foot_3",
+            "type": "cylinder",
+            "size": [
+              0.043,
+              0.035
+            ],
+            "pos": [
+              0.29,
+              0.19,
+              0.035
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_0",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.04999999999999999,
+              0.065,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              1.0,
+              0,
+              0,
+              0.0
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_1",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.057231444411427745,
+              0.10135492607468354,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.9807852804032304,
+              0,
+              0,
+              0.19509032201612825
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_2",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.07782485578727796,
+              0.13217514421272203,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.9238795325112867,
+              0,
+              0,
+              0.3826834323650898
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_3",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.10864507392531646,
+              0.15276855558857225,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.8314696123025452,
+              0,
+              0,
+              0.5555702330196022
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_4",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.145,
+              0.16,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.7071067811865476,
+              0,
+              0,
+              0.7071067811865475
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_5",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.1813549260746835,
+              0.15276855558857225,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.5555702330196023,
+              0,
+              0,
+              0.8314696123025452
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_6",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.212175144212722,
+              0.13217514421272203,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.38268343236508984,
+              0,
+              0,
+              0.9238795325112867
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_7",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.23276855558857223,
+              0.10135492607468355,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.19509032201612833,
+              0,
+              0,
+              0.9807852804032304
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_8",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.24,
+              0.06500000000000002,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              6.123233995736766e-17,
+              0,
+              0,
+              1.0
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_stem",
+            "type": "cylinder",
+            "size": [
+              0.009,
+              0.035
+            ],
+            "pos": [
+              -0.13,
+              -0.16,
+              0.75
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_rim",
+            "type": "cylinder",
+            "size": [
+              0.043,
+              0.011
+            ],
+            "pos": [
+              -0.13,
+              -0.16,
+              0.8
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_face",
+            "type": "cylinder",
+            "size": [
+              0.038,
+              0.001
+            ],
+            "pos": [
+              -0.13,
+              -0.172,
+              0.8
+            ],
+            "material": "shakebench_vibration_hydraulic_gauge_0",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_needle_0",
+            "type": "capsule",
+            "size": [
+              0.001,
+              0.016999999999999994
+            ],
+            "pos": [
+              -0.12631875447315322,
+              -0.175,
+              0.8092977648588826
+            ],
+            "material": "shakebench_emergency",
+            "quat": [
+              0.9822872507286887,
+              0.0,
+              0.1873813145857246,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_tick_0_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.0021999999999999884
+            ],
+            "pos": [
+              -0.15298097038856281,
+              -0.1739,
+              0.7770190296114372
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.382683432365094,
+              -0.0,
+              -0.923879532511285,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_tick_1_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.0021999999999999975
+            ],
+            "pos": [
+              -0.16209987106934198,
+              -0.1739,
+              0.8050841201138075
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.7604059656000297,
+              0.0,
+              -0.6494480483301851,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_tick_2_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.002199999999999963
+            ],
+            "pos": [
+              -0.14475469124153528,
+              -0.1739,
+              0.828957712036122
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.972369920397675,
+              0.0,
+              -0.2334453638559122,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_tick_3_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.0022000000000000092
+            ],
+            "pos": [
+              -0.11524530875846473,
+              -0.1739,
+              0.828957712036122
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.9723699203976766,
+              0.0,
+              0.23344536385590525,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_tick_4_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.0021999999999999975
+            ],
+            "pos": [
+              -0.09790012893065803,
+              -0.1739,
+              0.8050841201138075
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.7604059656000297,
+              0.0,
+              0.6494480483301851,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_manifold_standoff_0",
+            "type": "box",
+            "size": [
+              0.024,
+              0.04,
+              0.012
+            ],
+            "pos": [
+              -0.13,
+              -0.16,
+              0.62
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "bevel_m": 0.002
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_stem",
+            "type": "cylinder",
+            "size": [
+              0.009,
+              0.035
+            ],
+            "pos": [
+              0.13,
+              -0.16,
+              0.75
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_rim",
+            "type": "cylinder",
+            "size": [
+              0.043,
+              0.011
+            ],
+            "pos": [
+              0.13,
+              -0.16,
+              0.8
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_face",
+            "type": "cylinder",
+            "size": [
+              0.038,
+              0.001
+            ],
+            "pos": [
+              0.13,
+              -0.172,
+              0.8
+            ],
+            "material": "shakebench_vibration_hydraulic_gauge_1",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_needle_0",
+            "type": "capsule",
+            "size": [
+              0.001,
+              0.01699999999999998
+            ],
+            "pos": [
+              0.1224988893036954,
+              -0.175,
+              0.8066131186532366
+            ],
+            "material": "shakebench_emergency",
+            "quat": [
+              0.9114032766354451,
+              0.0,
+              -0.4115143586051092,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_tick_0_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.0021999999999999832
+            ],
+            "pos": [
+              0.1070190296114372,
+              -0.1739,
+              0.7770190296114372
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.38268343236509283,
+              -0.0,
+              -0.9238795325112855,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_tick_1_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.0021999999999999975
+            ],
+            "pos": [
+              0.09790012893065803,
+              -0.1739,
+              0.8050841201138075
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.7604059656000297,
+              0.0,
+              -0.6494480483301851,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_tick_2_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.00219999999999996
+            ],
+            "pos": [
+              0.11524530875846473,
+              -0.1739,
+              0.828957712036122
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.9723699203976753,
+              0.0,
+              -0.23344536385591083,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_tick_3_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.002200000000000006
+            ],
+            "pos": [
+              0.14475469124153528,
+              -0.1739,
+              0.828957712036122
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.972369920397677,
+              0.0,
+              0.2334453638559039,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_tick_4_0",
+            "type": "capsule",
+            "size": [
+              0.00035,
+              0.0021999999999999975
+            ],
+            "pos": [
+              0.16209987106934198,
+              -0.1739,
+              0.8050841201138075
+            ],
+            "material": "shakebench_cabinet",
+            "quat": [
+              0.7604059656000297,
+              0.0,
+              0.6494480483301851,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_manifold_standoff_1",
+            "type": "box",
+            "size": [
+              0.024,
+              0.04,
+              0.012
+            ],
+            "pos": [
+              0.13,
+              -0.16,
+              0.62
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "bevel_m": 0.002
+          },
+          {
+            "name": "shakebench_hydraulic_station_pressure_port_0",
+            "type": "cylinder",
+            "size": [
+              0.019,
+              0.018
+            ],
+            "pos": [
+              -0.085,
+              -0.268,
+              0.5
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_port_0",
+            "type": "cylinder",
+            "size": [
+              0.017,
+              0.014
+            ],
+            "pos": [
+              -0.085,
+              -0.618,
+              0.09
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              -0.7071067811865475,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_0",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.005161240161046573
+            ],
+            "pos": [
+              -0.085,
+              -0.295,
+              0.49872
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.613187405984036,
+              0.7899374691344682,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_1",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.005031262267065796
+            ],
+            "pos": [
+              -0.085,
+              -0.305,
+              0.49688
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.6665943007379679,
+              0.7454207122314619,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_2",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.005083935483461611
+            ],
+            "pos": [
+              -0.085,
+              -0.315,
+              0.49539999999999995
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.6399366489952726,
+              0.7684276708140471,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_3",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.005528978205780875
+            ],
+            "pos": [
+              -0.085,
+              -0.32499999999999996,
+              0.49211999999999995
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5353307486292535,
+              0.8446425217641149,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_4",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.0069867302796086245
+            ],
+            "pos": [
+              -0.085,
+              -0.33499999999999996,
+              0.48488
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.3882866705366055,
+              0.9215386380850223,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_pressure_port_1",
+            "type": "cylinder",
+            "size": [
+              0.019,
+              0.018
+            ],
+            "pos": [
+              0.085,
+              -0.268,
+              0.5
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_port_1",
+            "type": "cylinder",
+            "size": [
+              0.017,
+              0.014
+            ],
+            "pos": [
+              0.085,
+              -0.618,
+              0.09
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              -0.7071067811865475,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_0",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.005161240161046573
+            ],
+            "pos": [
+              0.085,
+              -0.295,
+              0.49872
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.613187405984036,
+              0.7899374691344682,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_1",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.005031262267065796
+            ],
+            "pos": [
+              0.085,
+              -0.305,
+              0.49688
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.6665943007379679,
+              0.7454207122314619,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_2",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.005083935483461611
+            ],
+            "pos": [
+              0.085,
+              -0.315,
+              0.49539999999999995
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.6399366489952726,
+              0.7684276708140471,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_3",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.005528978205780875
+            ],
+            "pos": [
+              0.085,
+              -0.32499999999999996,
+              0.49211999999999995
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5353307486292535,
+              0.8446425217641149,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_4",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.0069867302796086245
+            ],
+            "pos": [
+              0.085,
+              -0.33499999999999996,
+              0.48488
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.3882866705366055,
+              0.9215386380850223,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_mount_0",
+            "type": "cylinder",
+            "size": [
+              0.026,
+              0.024
+            ],
+            "pos": [
+              -0.22499999999999998,
+              0.065,
+              0.631
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_mount_1",
+            "type": "cylinder",
+            "size": [
+              0.026,
+              0.024
+            ],
+            "pos": [
+              -0.06499999999999999,
+              0.065,
+              0.631
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_9",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.23276855558857223,
+              0.028645073925316483,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              -0.1950903220161282,
+              0,
+              0,
+              0.9807852804032304
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_10",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.21217514421272202,
+              -0.0021751442127220105,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              -0.3826834323650897,
+              0,
+              0,
+              0.9238795325112867
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_11",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.18135492607468356,
+              -0.022768555588572215,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              -0.555570233019602,
+              0,
+              0,
+              0.8314696123025455
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_12",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.14500000000000002,
+              -0.03,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              -0.7071067811865475,
+              0,
+              0,
+              0.7071067811865476
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_13",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.10864507392531644,
+              -0.02276855558857223,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              -0.8314696123025453,
+              0,
+              0,
+              0.5555702330196022
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_14",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.07782485578727799,
+              -0.0021751442127220244,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              -0.9238795325112867,
+              0,
+              0,
+              0.3826834323650899
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fin_15",
+            "type": "box",
+            "size": [
+              0.0115,
+              0.0025,
+              0.11
+            ],
+            "pos": [
+              -0.05723144441142777,
+              0.028645073925316414,
+              0.786
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              -0.9807852804032304,
+              0,
+              0,
+              0.1950903220161286
+            ],
+            "bevel_m": 0.001
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_lower_flange",
+            "type": "cylinder",
+            "size": [
+              0.104,
+              0.008
+            ],
+            "pos": [
+              -0.145,
+              0.065,
+              0.648
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_upper_seam",
+            "type": "cylinder",
+            "size": [
+              0.101,
+              0.002
+            ],
+            "pos": [
+              -0.145,
+              0.065,
+              0.919
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_recess",
+            "type": "cylinder",
+            "size": [
+              0.086,
+              0.0006
+            ],
+            "pos": [
+              -0.145,
+              0.065,
+              0.9647
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_guard_0",
+            "type": "box",
+            "size": [
+              0.05100000000000001,
+              0.0022,
+              0.0012
+            ],
+            "pos": [
+              -0.145,
+              -0.0030000000000000027,
+              0.9665
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_guard_1",
+            "type": "box",
+            "size": [
+              0.068,
+              0.0022,
+              0.0012
+            ],
+            "pos": [
+              -0.145,
+              0.013999999999999999,
+              0.9665
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_guard_2",
+            "type": "box",
+            "size": [
+              0.0779037868142493,
+              0.0022,
+              0.0012
+            ],
+            "pos": [
+              -0.145,
+              0.031,
+              0.9665
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_guard_3",
+            "type": "box",
+            "size": [
+              0.08328265125462807,
+              0.0022,
+              0.0012
+            ],
+            "pos": [
+              -0.145,
+              0.048,
+              0.9665
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_guard_4",
+            "type": "box",
+            "size": [
+              0.085,
+              0.0022,
+              0.0012
+            ],
+            "pos": [
+              -0.145,
+              0.065,
+              0.9665
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_guard_5",
+            "type": "box",
+            "size": [
+              0.08328265125462807,
+              0.0022,
+              0.0012
+            ],
+            "pos": [
+              -0.145,
+              0.082,
+              0.9665
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_guard_6",
+            "type": "box",
+            "size": [
+              0.0779037868142493,
+              0.0022,
+              0.0012
+            ],
+            "pos": [
+              -0.145,
+              0.099,
+              0.9665
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_guard_7",
+            "type": "box",
+            "size": [
+              0.068,
+              0.0022,
+              0.0012
+            ],
+            "pos": [
+              -0.145,
+              0.116,
+              0.9665
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_guard_8",
+            "type": "box",
+            "size": [
+              0.05100000000000001,
+              0.0022,
+              0.0012
+            ],
+            "pos": [
+              -0.145,
+              0.133,
+              0.9665
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_0_washer",
+            "type": "cylinder",
+            "size": [
+              0.0034999999999999996,
+              0.0006
+            ],
+            "pos": [
+              -0.07853196256846452,
+              0.13146803743153546,
+              0.9646
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_0_head",
+            "type": "cylinder",
+            "size": [
+              0.0025,
+              0.0014
+            ],
+            "pos": [
+              -0.07853196256846452,
+              0.13146803743153546,
+              0.9662999999999999
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_0_socket",
+            "type": "cylinder",
+            "size": [
+              0.0012,
+              0.00015
+            ],
+            "pos": [
+              -0.07853196256846452,
+              0.13146803743153546,
+              0.96785
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_1_washer",
+            "type": "cylinder",
+            "size": [
+              0.0034999999999999996,
+              0.0006
+            ],
+            "pos": [
+              -0.21146803743153547,
+              0.13146803743153546,
+              0.9646
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_1_head",
+            "type": "cylinder",
+            "size": [
+              0.0025,
+              0.0014
+            ],
+            "pos": [
+              -0.21146803743153547,
+              0.13146803743153546,
+              0.9662999999999999
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_1_socket",
+            "type": "cylinder",
+            "size": [
+              0.0012,
+              0.00015
+            ],
+            "pos": [
+              -0.21146803743153547,
+              0.13146803743153546,
+              0.96785
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_2_washer",
+            "type": "cylinder",
+            "size": [
+              0.0034999999999999996,
+              0.0006
+            ],
+            "pos": [
+              -0.21146803743153547,
+              -0.0014680374315354655,
+              0.9646
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_2_head",
+            "type": "cylinder",
+            "size": [
+              0.0025,
+              0.0014
+            ],
+            "pos": [
+              -0.21146803743153547,
+              -0.0014680374315354655,
+              0.9662999999999999
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_2_socket",
+            "type": "cylinder",
+            "size": [
+              0.0012,
+              0.00015
+            ],
+            "pos": [
+              -0.21146803743153547,
+              -0.0014680374315354655,
+              0.96785
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_3_washer",
+            "type": "cylinder",
+            "size": [
+              0.0034999999999999996,
+              0.0006
+            ],
+            "pos": [
+              -0.07853196256846454,
+              -0.0014680374315354794,
+              0.9646
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_3_head",
+            "type": "cylinder",
+            "size": [
+              0.0025,
+              0.0014
+            ],
+            "pos": [
+              -0.07853196256846454,
+              -0.0014680374315354794,
+              0.9662999999999999
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_fan_fixing_3_socket",
+            "type": "cylinder",
+            "size": [
+              0.0012,
+              0.00015
+            ],
+            "pos": [
+              -0.07853196256846454,
+              -0.0014680374315354794,
+              0.96785
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_terminal_box",
+            "type": "box",
+            "size": [
+              0.04,
+              0.043,
+              0.034
+            ],
+            "pos": [
+              -0.023,
+              0.065,
+              0.788
+            ],
+            "material": "shakebench_lab_trim",
+            "bevel_m": 0.005
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_terminal_lid",
+            "type": "box",
+            "size": [
+              0.041,
+              0.044,
+              0.003
+            ],
+            "pos": [
+              -0.023,
+              0.065,
+              0.825
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "bevel_m": 0.0013
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_cable_gland_hex",
+            "type": "cylinder",
+            "size": [
+              0.011,
+              0.009
+            ],
+            "pos": [
+              -0.023,
+              0.014,
+              0.782
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_power_lead_0",
+            "type": "capsule",
+            "size": [
+              0.004,
+              0.02480423350962493
+            ],
+            "pos": [
+              -0.004,
+              -0.0075,
+              0.77
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5080411488519997,
+              0.41661471254301263,
+              0.7538742417444991,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_power_lead_1",
+            "type": "capsule",
+            "size": [
+              0.004,
+              0.029381116384507938
+            ],
+            "pos": [
+              0.0335,
+              -0.028999999999999998,
+              0.738
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.3995564238372616,
+              0.46850720981012756,
+              0.7879439437715781,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_power_lead_2",
+            "type": "capsule",
+            "size": [
+              0.004,
+              0.03023656726548168
+            ],
+            "pos": [
+              0.0605,
+              -0.041,
+              0.6890000000000001
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.14299723260310607,
+              0.11564048038050007,
+              0.9829440832342501,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_motor_power_lead_3",
+            "type": "capsule",
+            "size": [
+              0.004,
+              0.026000000000000023
+            ],
+            "pos": [
+              0.069,
+              -0.042,
+              0.634
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_gasket",
+            "type": "box",
+            "size": [
+              0.354,
+              0.254,
+              0.0014
+            ],
+            "pos": [
+              0,
+              0,
+              0.57
+            ],
+            "material": "shakebench_mount_rubber"
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_gasket",
+            "type": "box",
+            "size": [
+              0.001,
+              0.167,
+              0.169
+            ],
+            "pos": [
+              0.3505,
+              0.012,
+              0.32
+            ],
+            "material": "shakebench_mount_rubber"
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel",
+            "type": "box",
+            "size": [
+              0.0013,
+              0.162,
+              0.164
+            ],
+            "pos": [
+              0.352,
+              0.012,
+              0.32
+            ],
+            "material": "shakebench_lab_white",
+            "bevel_m": 0.0008
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_0_washer",
+            "type": "cylinder",
+            "size": [
+              0.00448,
+              0.0006
+            ],
+            "pos": [
+              0.3539,
+              -0.132,
+              0.178
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_0_head",
+            "type": "cylinder",
+            "size": [
+              0.0032,
+              0.0014
+            ],
+            "pos": [
+              0.3556,
+              -0.132,
+              0.178
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_0_socket",
+            "type": "cylinder",
+            "size": [
+              0.001536,
+              0.00015
+            ],
+            "pos": [
+              0.35715,
+              -0.132,
+              0.178
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_1_washer",
+            "type": "cylinder",
+            "size": [
+              0.00448,
+              0.0006
+            ],
+            "pos": [
+              0.3539,
+              0.156,
+              0.178
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_1_head",
+            "type": "cylinder",
+            "size": [
+              0.0032,
+              0.0014
+            ],
+            "pos": [
+              0.3556,
+              0.156,
+              0.178
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_1_socket",
+            "type": "cylinder",
+            "size": [
+              0.001536,
+              0.00015
+            ],
+            "pos": [
+              0.35715,
+              0.156,
+              0.178
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_2_washer",
+            "type": "cylinder",
+            "size": [
+              0.00448,
+              0.0006
+            ],
+            "pos": [
+              0.3539,
+              -0.132,
+              0.462
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_2_head",
+            "type": "cylinder",
+            "size": [
+              0.0032,
+              0.0014
+            ],
+            "pos": [
+              0.3556,
+              -0.132,
+              0.462
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_2_socket",
+            "type": "cylinder",
+            "size": [
+              0.001536,
+              0.00015
+            ],
+            "pos": [
+              0.35715,
+              -0.132,
+              0.462
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_3_washer",
+            "type": "cylinder",
+            "size": [
+              0.00448,
+              0.0006
+            ],
+            "pos": [
+              0.3539,
+              0.156,
+              0.462
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_3_head",
+            "type": "cylinder",
+            "size": [
+              0.0032,
+              0.0014
+            ],
+            "pos": [
+              0.3556,
+              0.156,
+              0.462
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_fixing_3_socket",
+            "type": "cylinder",
+            "size": [
+              0.001536,
+              0.00015
+            ],
+            "pos": [
+              0.35715,
+              0.156,
+              0.462
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_handle_standoff_0",
+            "type": "cylinder",
+            "size": [
+              0.006,
+              0.007
+            ],
+            "pos": [
+              0.36,
+              0.107,
+              0.28
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_handle_standoff_1",
+            "type": "cylinder",
+            "size": [
+              0.006,
+              0.007
+            ],
+            "pos": [
+              0.36,
+              0.107,
+              0.36
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_service_panel_pull",
+            "type": "capsule",
+            "size": [
+              0.0045,
+              0.03999999999999998
+            ],
+            "pos": [
+              0.368,
+              0.107,
+              0.32
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_0_washer",
+            "type": "cylinder",
+            "size": [
+              0.0056,
+              0.0006
+            ],
+            "pos": [
+              -0.325,
+              -0.225,
+              0.6066
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_0_head",
+            "type": "cylinder",
+            "size": [
+              0.004,
+              0.0014
+            ],
+            "pos": [
+              -0.325,
+              -0.225,
+              0.6083
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_0_socket",
+            "type": "cylinder",
+            "size": [
+              0.00192,
+              0.00015
+            ],
+            "pos": [
+              -0.325,
+              -0.225,
+              0.60985
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_1_washer",
+            "type": "cylinder",
+            "size": [
+              0.0056,
+              0.0006
+            ],
+            "pos": [
+              0.325,
+              -0.225,
+              0.6066
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_1_head",
+            "type": "cylinder",
+            "size": [
+              0.004,
+              0.0014
+            ],
+            "pos": [
+              0.325,
+              -0.225,
+              0.6083
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_1_socket",
+            "type": "cylinder",
+            "size": [
+              0.00192,
+              0.00015
+            ],
+            "pos": [
+              0.325,
+              -0.225,
+              0.60985
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_2_washer",
+            "type": "cylinder",
+            "size": [
+              0.0056,
+              0.0006
+            ],
+            "pos": [
+              -0.325,
+              0.225,
+              0.6066
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_2_head",
+            "type": "cylinder",
+            "size": [
+              0.004,
+              0.0014
+            ],
+            "pos": [
+              -0.325,
+              0.225,
+              0.6083
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_2_socket",
+            "type": "cylinder",
+            "size": [
+              0.00192,
+              0.00015
+            ],
+            "pos": [
+              -0.325,
+              0.225,
+              0.60985
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_3_washer",
+            "type": "cylinder",
+            "size": [
+              0.0056,
+              0.0006
+            ],
+            "pos": [
+              0.325,
+              0.225,
+              0.6066
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_3_head",
+            "type": "cylinder",
+            "size": [
+              0.004,
+              0.0014
+            ],
+            "pos": [
+              0.325,
+              0.225,
+              0.6083
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_3_socket",
+            "type": "cylinder",
+            "size": [
+              0.00192,
+              0.00015
+            ],
+            "pos": [
+              0.325,
+              0.225,
+              0.60985
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_4_washer",
+            "type": "cylinder",
+            "size": [
+              0.0056,
+              0.0006
+            ],
+            "pos": [
+              0.0,
+              0.225,
+              0.6066
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_4_head",
+            "type": "cylinder",
+            "size": [
+              0.004,
+              0.0014
+            ],
+            "pos": [
+              0.0,
+              0.225,
+              0.6083
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_4_socket",
+            "type": "cylinder",
+            "size": [
+              0.00192,
+              0.00015
+            ],
+            "pos": [
+              0.0,
+              0.225,
+              0.60985
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_5_washer",
+            "type": "cylinder",
+            "size": [
+              0.0056,
+              0.0006
+            ],
+            "pos": [
+              0.0,
+              -0.242,
+              0.6066
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_5_head",
+            "type": "cylinder",
+            "size": [
+              0.004,
+              0.0014
+            ],
+            "pos": [
+              0.0,
+              -0.242,
+              0.6083
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_deck_fixing_5_socket",
+            "type": "cylinder",
+            "size": [
+              0.00192,
+              0.00015
+            ],
+            "pos": [
+              0.0,
+              -0.242,
+              0.60985
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_0_washer",
+            "type": "cylinder",
+            "size": [
+              0.0032199999999999998,
+              0.0006
+            ],
+            "pos": [
+              -0.254,
+              -0.2536,
+              0.276
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_0_head",
+            "type": "cylinder",
+            "size": [
+              0.0023,
+              0.0014
+            ],
+            "pos": [
+              -0.254,
+              -0.2553,
+              0.276
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_0_socket",
+            "type": "cylinder",
+            "size": [
+              0.001104,
+              0.00015
+            ],
+            "pos": [
+              -0.254,
+              -0.25685,
+              0.276
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_1_washer",
+            "type": "cylinder",
+            "size": [
+              0.0032199999999999998,
+              0.0006
+            ],
+            "pos": [
+              0.254,
+              -0.2536,
+              0.276
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_1_head",
+            "type": "cylinder",
+            "size": [
+              0.0023,
+              0.0014
+            ],
+            "pos": [
+              0.254,
+              -0.2553,
+              0.276
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_1_socket",
+            "type": "cylinder",
+            "size": [
+              0.001104,
+              0.00015
+            ],
+            "pos": [
+              0.254,
+              -0.25685,
+              0.276
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_2_washer",
+            "type": "cylinder",
+            "size": [
+              0.0032199999999999998,
+              0.0006
+            ],
+            "pos": [
+              -0.254,
+              -0.2536,
+              0.394
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_2_head",
+            "type": "cylinder",
+            "size": [
+              0.0023,
+              0.0014
+            ],
+            "pos": [
+              -0.254,
+              -0.2553,
+              0.394
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_2_socket",
+            "type": "cylinder",
+            "size": [
+              0.001104,
+              0.00015
+            ],
+            "pos": [
+              -0.254,
+              -0.25685,
+              0.394
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_3_washer",
+            "type": "cylinder",
+            "size": [
+              0.0032199999999999998,
+              0.0006
+            ],
+            "pos": [
+              0.254,
+              -0.2536,
+              0.394
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_3_head",
+            "type": "cylinder",
+            "size": [
+              0.0023,
+              0.0014
+            ],
+            "pos": [
+              0.254,
+              -0.2553,
+              0.394
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_plate_fixing_3_socket",
+            "type": "cylinder",
+            "size": [
+              0.001104,
+              0.00015
+            ],
+            "pos": [
+              0.254,
+              -0.25685,
+              0.394
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_oil_level_mark_0",
+            "type": "box",
+            "size": [
+              0.0055,
+              0.0006,
+              0.0007
+            ],
+            "pos": [
+              0.319,
+              -0.2512,
+              0.272
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_oil_level_mark_1",
+            "type": "box",
+            "size": [
+              0.0035,
+              0.0006,
+              0.0007
+            ],
+            "pos": [
+              0.319,
+              -0.2512,
+              0.29900000000000004
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_oil_level_mark_2",
+            "type": "box",
+            "size": [
+              0.0055,
+              0.0006,
+              0.0007
+            ],
+            "pos": [
+              0.319,
+              -0.2512,
+              0.326
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_oil_level_mark_3",
+            "type": "box",
+            "size": [
+              0.0035,
+              0.0006,
+              0.0007
+            ],
+            "pos": [
+              0.319,
+              -0.2512,
+              0.35300000000000004
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_oil_level_mark_4",
+            "type": "box",
+            "size": [
+              0.0055,
+              0.0006,
+              0.0007
+            ],
+            "pos": [
+              0.319,
+              -0.2512,
+              0.38
+            ],
+            "material": "shakebench_lab_trim"
+          },
+          {
+            "name": "shakebench_hydraulic_station_tank_drain_hex",
+            "type": "cylinder",
+            "size": [
+              0.012,
+              0.009
+            ],
+            "pos": [
+              0.25,
+              -0.258,
+              0.128
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_tank_drain_socket",
+            "type": "cylinder",
+            "size": [
+              0.004,
+              0.0005
+            ],
+            "pos": [
+              0.25,
+              -0.2675,
+              0.128
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_breather_seal",
+            "type": "cylinder",
+            "size": [
+              0.031,
+              0.002
+            ],
+            "pos": [
+              0.1,
+              0.17,
+              0.607
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_filter_lower_collar",
+            "type": "cylinder",
+            "size": [
+              0.056,
+              0.007
+            ],
+            "pos": [
+              0.205,
+              0.06,
+              0.625
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_filter_seal",
+            "type": "cylinder",
+            "size": [
+              0.053,
+              0.002
+            ],
+            "pos": [
+              0.205,
+              0.06,
+              0.879
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_filter_service_band",
+            "type": "cylinder",
+            "size": [
+              0.053,
+              0.008
+            ],
+            "pos": [
+              0.205,
+              0.06,
+              0.805
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_filter_band_screw_hex",
+            "type": "cylinder",
+            "size": [
+              0.006,
+              0.006
+            ],
+            "pos": [
+              0.261,
+              0.06,
+              0.805
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.0,
+              0.7071067811865475,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_filter_feed_tube_0",
+            "type": "capsule",
+            "size": [
+              0.006,
+              0.03
+            ],
+            "pos": [
+              0.205,
+              0.03,
+              0.614
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_filter_feed_tube_1",
+            "type": "capsule",
+            "size": [
+              0.006,
+              0.029807717121577763
+            ],
+            "pos": [
+              0.205,
+              -0.0275,
+              0.6255
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.8324079920455116,
+              0.5541632744767191,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_filter_feed_tube_2",
+            "type": "capsule",
+            "size": [
+              0.006,
+              0.022410934831014976
+            ],
+            "pos": [
+              0.205,
+              -0.0725,
+              0.651
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.9013032363068559,
+              0.43318873048913414,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_pressure_adjuster_hex",
+            "type": "cylinder",
+            "size": [
+              0.027,
+              0.006
+            ],
+            "pos": [
+              0,
+              -0.16,
+              0.726
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_pressure_adjuster_knob",
+            "type": "cylinder",
+            "size": [
+              0.023,
+              0.018
+            ],
+            "pos": [
+              0,
+              -0.16,
+              0.75
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_pressure_adjuster_index",
+            "type": "box",
+            "size": [
+              0.001,
+              0.014,
+              0.0005
+            ],
+            "pos": [
+              0,
+              -0.16,
+              0.7685
+            ],
+            "material": "shakebench_lab_white"
+          },
+          {
+            "name": "shakebench_hydraulic_station_manifold_fixing_0_washer",
+            "type": "cylinder",
+            "size": [
+              0.0049,
+              0.0006
+            ],
+            "pos": [
+              -0.25,
+              -0.2306,
+              0.65
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_manifold_fixing_0_head",
+            "type": "cylinder",
+            "size": [
+              0.0035,
+              0.0014
+            ],
+            "pos": [
+              -0.25,
+              -0.2323,
+              0.65
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_manifold_fixing_0_socket",
+            "type": "cylinder",
+            "size": [
+              0.00168,
+              0.00015
+            ],
+            "pos": [
+              -0.25,
+              -0.23385,
+              0.65
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_manifold_fixing_1_washer",
+            "type": "cylinder",
+            "size": [
+              0.0049,
+              0.0006
+            ],
+            "pos": [
+              0.25,
+              -0.2306,
+              0.65
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_manifold_fixing_1_head",
+            "type": "cylinder",
+            "size": [
+              0.0035,
+              0.0014
+            ],
+            "pos": [
+              0.25,
+              -0.2323,
+              0.65
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_manifold_fixing_1_socket",
+            "type": "cylinder",
+            "size": [
+              0.00168,
+              0.00015
+            ],
+            "pos": [
+              0.25,
+              -0.23385,
+              0.65
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_5",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.009197738852565892
+            ],
+            "pos": [
+              -0.085,
+              -0.34500000000000003,
+              0.47228
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.2834283645327415,
+              0.9589934109149527,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_6",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.01103746347672328
+            ],
+            "pos": [
+              -0.085,
+              -0.35500000000000004,
+              0.45471999999999996
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.23290644174783004,
+              0.9724991462167792,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_7",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.012521597342192402
+            ],
+            "pos": [
+              -0.085,
+              -0.36500000000000005,
+              0.43339999999999995
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.2039412452172255,
+              0.9789831298338331,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_8",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.013592998197601548
+            ],
+            "pos": [
+              -0.085,
+              -0.37500000000000006,
+              0.40928
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.18722912693000393,
+              0.9823162698586583,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_9",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.014227522623422549
+            ],
+            "pos": [
+              -0.085,
+              -0.385,
+              0.38332
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.1785866907902547,
+              0.9839241809573468,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_10",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.015748269746229296
+            ],
+            "pos": [
+              -0.085,
+              -0.39492000000000005,
+              0.35503999999999997
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.15819982872730673,
+              0.9874071167409373,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_11",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.017598636310805407
+            ],
+            "pos": [
+              -0.085,
+              -0.40468000000000004,
+              0.32316
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.13885580499144473,
+              0.9903126099470703,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_12",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.018109886802517603
+            ],
+            "pos": [
+              -0.085,
+              -0.4144,
+              0.28879999999999995
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.13599653559850583,
+              0.9907093127175116,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_13",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.017271710974886077
+            ],
+            "pos": [
+              -0.085,
+              -0.42432,
+              0.25483999999999996
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.14751723606427683,
+              0.9890594850988269,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_14",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.015126400761582353
+            ],
+            "pos": [
+              -0.085,
+              -0.43467999999999996,
+              0.22415999999999997
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.1787293322029146,
+              0.983898280215135,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_15",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.012877550077557465
+            ],
+            "pos": [
+              -0.085,
+              -0.445336,
+              0.19827999999999998
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.21200117728562323,
+              0.9772694105667638,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_16",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.011517446939317756
+            ],
+            "pos": [
+              -0.085,
+              -0.455944,
+              0.17631999999999998
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.23549317614351864,
+              0.9718760023736761,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_17",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.010500438847972006
+            ],
+            "pos": [
+              -0.085,
+              -0.46682,
+              0.15719999999999998
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.2777778424164259,
+              0.9606453405198379,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_18",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.009922893932719435
+            ],
+            "pos": [
+              -0.085,
+              -0.47875599999999996,
+              0.14067999999999997
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.3391631768509162,
+              0.9407275585781434,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_19",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.009904662336495883
+            ],
+            "pos": [
+              -0.085,
+              -0.492544,
+              0.12651999999999997
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.41335466119895714,
+              0.9105701093628625,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_20",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.010190396263148936
+            ],
+            "pos": [
+              -0.085,
+              -0.5089239999999999,
+              0.11507999999999999
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5085235859135107,
+              0.8610480605457888,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_21",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.01063362515795998
+            ],
+            "pos": [
+              -0.085,
+              -0.527976,
+              0.10691999999999999
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5896211358823369,
+              0.8076799589694069,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_22",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.01105369874747814
+            ],
+            "pos": [
+              -0.085,
+              -0.5489199999999999,
+              0.10139999999999999
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.6299738888901446,
+              0.7766163140937923,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_23",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.01117576592453516
+            ],
+            "pos": [
+              -0.085,
+              -0.570724,
+              0.09708
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.639320801870726,
+              0.7689401226983618,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_0_24",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.010938241906266275
+            ],
+            "pos": [
+              -0.085,
+              -0.592356,
+              0.09251999999999999
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.6203287947941252,
+              0.7843418810373879,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_pressure_union_hex_0",
+            "type": "cylinder",
+            "size": [
+              0.024,
+              0.009
+            ],
+            "pos": [
+              -0.085,
+              -0.286,
+              0.5
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_crimp_0",
+            "type": "cylinder",
+            "size": [
+              0.014,
+              0.022
+            ],
+            "pos": [
+              -0.085,
+              -0.315,
+              0.49
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.5606288093051838,
+              0.8280672304692728,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_id_band_0",
+            "type": "cylinder",
+            "size": [
+              0.0144,
+              0.004
+            ],
+            "pos": [
+              -0.085,
+              -0.319,
+              0.4884
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.5606288093051838,
+              0.8280672304692728,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_union_hex_0",
+            "type": "cylinder",
+            "size": [
+              0.021,
+              0.009
+            ],
+            "pos": [
+              -0.085,
+              -0.626,
+              0.09
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              -0.7071067811865475,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_crimp_0",
+            "type": "cylinder",
+            "size": [
+              0.0135,
+              0.017
+            ],
+            "pos": [
+              -0.085,
+              -0.599,
+              0.092
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.8022929282893952,
+              -0.5969305296404493,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_5",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.009197738852565892
+            ],
+            "pos": [
+              0.085,
+              -0.34500000000000003,
+              0.47228
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.2834283645327415,
+              0.9589934109149527,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_6",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.01103746347672328
+            ],
+            "pos": [
+              0.085,
+              -0.35500000000000004,
+              0.45471999999999996
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.23290644174783004,
+              0.9724991462167792,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_7",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.012521597342192402
+            ],
+            "pos": [
+              0.085,
+              -0.36500000000000005,
+              0.43339999999999995
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.2039412452172255,
+              0.9789831298338331,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_8",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.013592998197601548
+            ],
+            "pos": [
+              0.085,
+              -0.37500000000000006,
+              0.40928
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.18722912693000393,
+              0.9823162698586583,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_9",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.014227522623422549
+            ],
+            "pos": [
+              0.085,
+              -0.385,
+              0.38332
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.1785866907902547,
+              0.9839241809573468,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_10",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.015748269746229296
+            ],
+            "pos": [
+              0.085,
+              -0.39492000000000005,
+              0.35503999999999997
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.15819982872730673,
+              0.9874071167409373,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_11",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.017598636310805407
+            ],
+            "pos": [
+              0.085,
+              -0.40468000000000004,
+              0.32316
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.13885580499144473,
+              0.9903126099470703,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_12",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.018109886802517603
+            ],
+            "pos": [
+              0.085,
+              -0.4144,
+              0.28879999999999995
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.13599653559850583,
+              0.9907093127175116,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_13",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.017271710974886077
+            ],
+            "pos": [
+              0.085,
+              -0.42432,
+              0.25483999999999996
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.14751723606427683,
+              0.9890594850988269,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_14",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.015126400761582353
+            ],
+            "pos": [
+              0.085,
+              -0.43467999999999996,
+              0.22415999999999997
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.1787293322029146,
+              0.983898280215135,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_15",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.012877550077557465
+            ],
+            "pos": [
+              0.085,
+              -0.445336,
+              0.19827999999999998
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.21200117728562323,
+              0.9772694105667638,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_16",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.011517446939317756
+            ],
+            "pos": [
+              0.085,
+              -0.455944,
+              0.17631999999999998
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.23549317614351864,
+              0.9718760023736761,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_17",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.010500438847972006
+            ],
+            "pos": [
+              0.085,
+              -0.46682,
+              0.15719999999999998
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.2777778424164259,
+              0.9606453405198379,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_18",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.009922893932719435
+            ],
+            "pos": [
+              0.085,
+              -0.47875599999999996,
+              0.14067999999999997
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.3391631768509162,
+              0.9407275585781434,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_19",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.009904662336495883
+            ],
+            "pos": [
+              0.085,
+              -0.492544,
+              0.12651999999999997
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.41335466119895714,
+              0.9105701093628625,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_20",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.010190396263148936
+            ],
+            "pos": [
+              0.085,
+              -0.5089239999999999,
+              0.11507999999999999
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5085235859135107,
+              0.8610480605457888,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_21",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.01063362515795998
+            ],
+            "pos": [
+              0.085,
+              -0.527976,
+              0.10691999999999999
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.5896211358823369,
+              0.8076799589694069,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_22",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.01105369874747814
+            ],
+            "pos": [
+              0.085,
+              -0.5489199999999999,
+              0.10139999999999999
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.6299738888901446,
+              0.7766163140937923,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_23",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.01117576592453516
+            ],
+            "pos": [
+              0.085,
+              -0.570724,
+              0.09708
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.639320801870726,
+              0.7689401226983618,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_1_24",
+            "type": "capsule",
+            "size": [
+              0.0095,
+              0.010938241906266275
+            ],
+            "pos": [
+              0.085,
+              -0.592356,
+              0.09251999999999999
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              0.6203287947941252,
+              0.7843418810373879,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_pressure_union_hex_1",
+            "type": "cylinder",
+            "size": [
+              0.024,
+              0.009
+            ],
+            "pos": [
+              0.085,
+              -0.286,
+              0.5
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_crimp_1",
+            "type": "cylinder",
+            "size": [
+              0.014,
+              0.022
+            ],
+            "pos": [
+              0.085,
+              -0.315,
+              0.49
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.5606288093051838,
+              0.8280672304692728,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_hose_id_band_1",
+            "type": "cylinder",
+            "size": [
+              0.0144,
+              0.004
+            ],
+            "pos": [
+              0.085,
+              -0.319,
+              0.4884
+            ],
+            "material": "shakebench_lab_blue",
+            "quat": [
+              0.5606288093051838,
+              0.8280672304692728,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_union_hex_1",
+            "type": "cylinder",
+            "size": [
+              0.021,
+              0.009
+            ],
+            "pos": [
+              0.085,
+              -0.626,
+              0.09
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.7071067811865475,
+              -0.7071067811865475,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_crimp_1",
+            "type": "cylinder",
+            "size": [
+              0.0135,
+              0.017
+            ],
+            "pos": [
+              0.085,
+              -0.599,
+              0.092
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              0.8022929282893952,
+              -0.5969305296404493,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_gasket",
+            "type": "box",
+            "size": [
+              0.107,
+              0.122,
+              0.0008
+            ],
+            "pos": [
+              0,
+              -0.75,
+              0.12
+            ],
+            "material": "shakebench_mount_rubber"
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_0_washer",
+            "type": "cylinder",
+            "size": [
+              0.0042,
+              0.0006
+            ],
+            "pos": [
+              -0.085,
+              -0.845,
+              0.1326
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_0_head",
+            "type": "cylinder",
+            "size": [
+              0.003,
+              0.0014
+            ],
+            "pos": [
+              -0.085,
+              -0.845,
+              0.1343
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_0_socket",
+            "type": "cylinder",
+            "size": [
+              0.0014399999999999999,
+              0.00015
+            ],
+            "pos": [
+              -0.085,
+              -0.845,
+              0.13585
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_1_washer",
+            "type": "cylinder",
+            "size": [
+              0.0042,
+              0.0006
+            ],
+            "pos": [
+              0.085,
+              -0.845,
+              0.1326
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_1_head",
+            "type": "cylinder",
+            "size": [
+              0.003,
+              0.0014
+            ],
+            "pos": [
+              0.085,
+              -0.845,
+              0.1343
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_1_socket",
+            "type": "cylinder",
+            "size": [
+              0.0014399999999999999,
+              0.00015
+            ],
+            "pos": [
+              0.085,
+              -0.845,
+              0.13585
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_2_washer",
+            "type": "cylinder",
+            "size": [
+              0.0042,
+              0.0006
+            ],
+            "pos": [
+              -0.085,
+              -0.655,
+              0.1326
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_2_head",
+            "type": "cylinder",
+            "size": [
+              0.003,
+              0.0014
+            ],
+            "pos": [
+              -0.085,
+              -0.655,
+              0.1343
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_2_socket",
+            "type": "cylinder",
+            "size": [
+              0.0014399999999999999,
+              0.00015
+            ],
+            "pos": [
+              -0.085,
+              -0.655,
+              0.13585
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_3_washer",
+            "type": "cylinder",
+            "size": [
+              0.0042,
+              0.0006
+            ],
+            "pos": [
+              0.085,
+              -0.655,
+              0.1326
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_3_head",
+            "type": "cylinder",
+            "size": [
+              0.003,
+              0.0014
+            ],
+            "pos": [
+              0.085,
+              -0.655,
+              0.1343
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_junction_lid_fixing_3_socket",
+            "type": "cylinder",
+            "size": [
+              0.0014399999999999999,
+              0.00015
+            ],
+            "pos": [
+              0.085,
+              -0.655,
+              0.13585
+            ],
+            "material": "shakebench_mount_rubber",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_needle_pivot",
+            "type": "cylinder",
+            "size": [
+              0.003,
+              0.0008
+            ],
+            "pos": [
+              -0.13,
+              -0.1762,
+              0.8
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_0_stem_hex",
+            "type": "cylinder",
+            "size": [
+              0.013,
+              0.008
+            ],
+            "pos": [
+              -0.13,
+              -0.16,
+              0.734
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_needle_pivot",
+            "type": "cylinder",
+            "size": [
+              0.003,
+              0.0008
+            ],
+            "pos": [
+              0.13,
+              -0.1762,
+              0.8
+            ],
+            "material": "shakebench_lab_trim",
+            "quat": [
+              0.7071067811865475,
+              0.7071067811865475,
+              0.0,
+              -0.0
+            ]
+          },
+          {
+            "name": "shakebench_hydraulic_station_gauge_1_stem_hex",
+            "type": "cylinder",
+            "size": [
+              0.013,
+              0.008
+            ],
+            "pos": [
+              0.13,
+              -0.16,
+              0.734
+            ],
+            "material": "shakebench_lab_satin_alloy",
+            "quat": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
       }
     ]
   },
@@ -12947,14 +19157,14 @@
       "cabinet": {
         "name": "shakebench_camera_cabinet_detail",
         "pos_m": [
-          -0.25,
-          -0.2,
-          1.35
+          -0.65,
+          -1.0,
+          1.48
         ],
         "lookat_m": [
-          -2.05,
-          -0.25,
-          0.95
+          -2.46,
+          -0.48,
+          0.97
         ],
         "fovy_deg": 58
       },
@@ -12975,16 +19185,16 @@
       "cart": {
         "name": "shakebench_camera_cart_detail",
         "pos_m": [
-          0.1,
-          0.72,
+          -0.87,
+          -1.95,
           1.3
         ],
         "lookat_m": [
-          -0.78,
-          2.12,
+          -1.95,
+          -1.38,
           0.46
         ],
-        "fovy_deg": 48
+        "fovy_deg": 50
       },
       "guardrail": {
         "name": "shakebench_camera_guardrail_detail",
@@ -13003,16 +19213,72 @@
       "storage": {
         "name": "shakebench_camera_storage_detail",
         "pos_m": [
-          -0.85,
-          -0.2,
-          1.46
+          -0.95,
+          -0.05,
+          1.47
         ],
         "lookat_m": [
-          -2.2,
-          0.72,
-          0.65
+          -2.46,
+          0.76,
+          0.63
         ],
         "fovy_deg": 48
+      },
+      "laboratory": {
+        "name": "shakebench_camera_laboratory",
+        "pos_m": [
+          2.5,
+          -2.32,
+          2.15
+        ],
+        "lookat_m": [
+          -0.35,
+          0.55,
+          0.65
+        ],
+        "fovy_deg": 65
+      },
+      "hydraulics": {
+        "name": "shakebench_camera_hydraulics_detail",
+        "pos_m": [
+          0.1,
+          0.72,
+          1.45
+        ],
+        "lookat_m": [
+          -0.98,
+          1.93,
+          0.48
+        ],
+        "fovy_deg": 50
+      },
+      "acquisition": {
+        "name": "shakebench_camera_acquisition_detail",
+        "pos_m": [
+          0.33,
+          1.3,
+          1.28
+        ],
+        "lookat_m": [
+          0.31,
+          2.1,
+          0.95
+        ],
+        "fovy_deg": 45
+      },
+      "lab_board": {
+        "name": "shakebench_camera_lab_board_detail",
+        "pos_m": [
+          0.68,
+          0.95,
+          2.0
+        ],
+        "lookat_m": [
+          0.68,
+          2.43,
+          2.0
+        ],
+        "fovy_deg": 43
       }
     },
     "lighting_reference": {
@@ -13074,14 +19340,14 @@
     "steel_texture": "textures/steel-brushed.png",
     "platen_texture": "textures/shakebench_platen_threaded_holes_1k.png",
     "wall_rgb": [
-      1,
-      1,
-      1
+      1.0,
+      0.995,
+      0.98
     ],
     "frame_rgb": [
-      0.12,
-      0.14,
-      0.16
+      0.18,
+      0.215,
+      0.235
     ],
     "rubber_rgb": [
       0.055,
@@ -13089,19 +19355,19 @@
       0.075
     ],
     "bolt_rgb": [
-      0.28,
-      0.3,
-      0.32
+      0.54,
+      0.58,
+      0.6
     ],
     "cabinet_rgb": [
-      0.075,
-      0.085,
-      0.095
+      0.14,
+      0.18,
+      0.205
     ],
     "cabinet_light_rgb": [
-      0.48,
-      0.52,
-      0.55
+      0.8,
+      0.84,
+      0.85
     ],
     "emergency_rgb": [
       0.82,
@@ -13133,27 +19399,28 @@
         ],
         "texuniform": "false",
         "reflectance": 0,
-        "shininess": 0.05,
-        "specular": 0.05
+        "shininess": 0.06,
+        "specular": 0.035
       },
       "shakebench_lab_white": {
         "rgba": [
-          0.78,
-          0.81,
-          0.82,
+          0.92,
+          0.935,
+          0.93,
           1
         ],
         "specular": 0.18,
-        "shininess": 0.2
+        "shininess": 0.24
       },
       "shakebench_lab_trim": {
         "rgba": [
-          0.23,
-          0.28,
-          0.31,
+          0.48,
+          0.55,
+          0.58,
           1
         ],
-        "specular": 0.12
+        "specular": 0.2,
+        "shininess": 0.26
       },
       "shakebench_lab_screen": {
         "rgba": [
@@ -13196,23 +19463,23 @@
       },
       "shakebench_lab_satin_alloy": {
         "rgba": [
-          0.58,
-          0.63,
-          0.66,
+          0.67,
+          0.72,
+          0.74,
           1
         ],
-        "specular": 0.25,
-        "shininess": 0.3
+        "specular": 0.32,
+        "shininess": 0.34
       },
       "shakebench_lab_blue": {
         "rgba": [
-          0.08,
-          0.26,
+          0.12,
+          0.33,
           0.4,
           1
         ],
-        "specular": 0.25,
-        "shininess": 0.25
+        "specular": 0.16,
+        "shininess": 0.22
       },
       "shakebench_lab_amber": {
         "rgba": [
@@ -13244,6 +19511,53 @@
         ],
         "specular": 0.3,
         "shininess": 0.3
+      },
+      "shakebench_lab_accent": {
+        "rgba": [
+          0.52,
+          0.67,
+          0.69,
+          1
+        ],
+        "specular": 0.1,
+        "shininess": 0.12
+      },
+      "shakebench_lab_panel_joint": {
+        "rgba": [
+          0.66,
+          0.7,
+          0.7,
+          1
+        ],
+        "specular": 0.03
+      },
+      "shakebench_lab_frosted_glass": {
+        "rgba": [
+          0.79,
+          0.88,
+          0.92,
+          1
+        ],
+        "emission": 0,
+        "specular": 0.32,
+        "shininess": 0.4
+      },
+      "shakebench_lab_oak": {
+        "texture": "shakebench_lab_oak_tex",
+        "rgba": [
+          1,
+          0.97,
+          0.91,
+          1
+        ],
+        "texrepeat": [
+          1,
+          1
+        ],
+        "texuniform": "false",
+        "reflectance": 0,
+        "specular": 0.16,
+        "shininess": 0.22
       }
     }
   },

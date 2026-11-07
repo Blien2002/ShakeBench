@@ -1,0 +1,79 @@
+{
+  "schema_id": "shakebench.hook_return.states",
+  "schema_version": 11,
+  "generator_seed": 42,
+  "states": [
+    {
+      "state_id": "hook-return-v11-train-42-0000",
+      "task": {
+        "task_type": "hook_return",
+        "version": 11
+      },
+      "peg_xy_m": [
+        0.1327420891586661,
+        -0.02884937643703131
+      ],
+      "goal_xy_m": [
+        -0.1,
+        0.0
+      ],
+      "tool_xy_m": [
+        0.02,
+        0.2
+      ],
+      "tool_yaw_rad": 0.0,
+      "excitation_seed": 1859786276,
+      "imu_seed": 3687649986,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "hook-return-v11-train-42-0001",
+      "task": {
+        "task_type": "hook_return",
+        "version": 11
+      },
+      "peg_xy_m": [
+        0.11198673587508763,
+        -0.19154829179702942
+      ],
+      "goal_xy_m": [
+        -0.1,
+        0.0
+      ],
+      "tool_xy_m": [
+        0.02,
+        0.2
+      ],
+      "tool_yaw_rad": 0.0,
+      "excitation_seed": 2261209996,
+      "imu_seed": 4190266093,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "hook-return-v11-train-42-0002",
+      "task": {
+        "task_type": "hook_return",
+        "version": 11
+      },
+      "peg_xy_m": [
+        0.1292688592393857,
+        0.13502235209072222
+      ],
+      "goal_xy_m": [
+        -0.1,
+        0.0
+      ],
+      "tool_xy_m": [
+        0.02,
+        0.2
+      ],
+      "tool_yaw_rad": 0.0,
+      "excitation_seed": 2204291347,
+      "imu_seed": 550243862,
+      "t0_s": 0.0,
+      "split": "train"
+    }
+  ]
+}

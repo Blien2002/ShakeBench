@@ -262,6 +262,10 @@ class PhysicsProfile:
         return self.isolator_c
 
     @property
+    def contact_profile(self) -> Mapping[str, Any]:
+        return self.contact
+
+    @property
     def contact_condim(self) -> int:
         return int(self.contact["condim"])
 
@@ -381,6 +385,33 @@ class PhysicsProfile:
             option.set("ls_iterations", str(int(self.timestep["ls_iterations"])))
         return ET.tostring(root, encoding="unicode")
 
+    def audit(self) -> dict[str, Any]:
+        parameters = derive_isolator_parameters(self.isolator_config())
+        return {
+            "profile_id": self.profile_id,
+            "source": self.source,
+            "status": self.status,
+            "scoreable": self.scoreable,
+            "dt_condition": {
+                "dt_s": self.model_timestep_s,
+                "f_max_hz": self.f_max_hz,
+                "limit_s": 1.0 / (20.0 * self.f_max_hz),
+                "passed": self.model_timestep_s <= 1.0 / (20.0 * self.f_max_hz),
+            },
+            "eq_solref_condition": {
+                "time_constant_s": self.deck_eq_solref[0],
+                "minimum_s": 2.0 * self.model_timestep_s,
+                "passed": self.deck_eq_solref[0] >= 2.0 * self.model_timestep_s,
+            },
+            "derived_isolator": {
+                "k_matches": _same_vector(parameters.stiffness, self.isolator_k, atol=1.0e-10),
+                "c_matches": _same_vector(parameters.damping, self.isolator_c, atol=1.0e-10),
+                "springref_matches": _same_vector(parameters.springref, self.isolator_springref, atol=1.0e-12),
+            },
+            "scheduler": _thaw(self.scheduler),
+            "contact": _thaw(self.contact),
+        }
+
     def assert_valid(self) -> "PhysicsProfile":
         if self.schema_id != PHYSICS_PROFILE_SCHEMA_ID:
             raise PhysicsProfileError("unexpected physics profile schema")
@@ -471,6 +502,26 @@ class PhysicsProfile:
             elif actual != wanted:
                 raise PhysicsProfileError(f"deck_config.{field_name} differs from the official physics profile")
 
+    def assert_matches_isolator_config(self, config: IsolatorConfig) -> None:
+        expected = self.isolator_config()
+        for field_name in (
+            "fn_hz",
+            "zeta",
+            "mass_kg",
+            "inertia_kg_m2",
+            "gravity_m_s2",
+            "travel_limits_m",
+            "angle_limits_rad",
+        ):
+            actual = getattr(config, field_name)
+            wanted = getattr(expected, field_name)
+            if isinstance(wanted, tuple):
+                same = _same_vector(actual, wanted, atol=1.0e-12)
+            else:
+                same = bool(np.isclose(float(actual), float(wanted), rtol=0.0, atol=1.0e-12))
+            if not same:
+                raise PhysicsProfileError(f"isolator config {field_name} differs from the official physics profile")
+
 
 def _validate_payload(payload: Mapping[str, Any], *, source: str, require_official: bool) -> PhysicsProfile:
     required = {"schema_id", "schema_version", "profile_id", "status", "scoreable", "physics"}
@@ -502,11 +553,19 @@ def load_official_physics_profile(path: Optional[str | Path] = None) -> PhysicsP
             raise PhysicsProfileIntegrityError(
                 "scoreable official physics must be loaded from the packaged canonical asset"
             )
+    from shakebench.physics.runtime_contract import verify_runtime_publication_bundle
+
+    runtime = verify_runtime_publication_bundle(Path(models.assets_root), include_profile=True)
+    if runtime.get("passed") is not True:
+        detail = "; ".join(str(error) for error in runtime.get("errors", ()))
+        raise PhysicsProfileIntegrityError("official physics is blocked by the runtime publication contract: " + detail)
     profile_path = _asset_path(OFFICIAL_PHYSICS_PROFILE_FILENAME)
-    try:
-        payload = _load_yaml_text(profile_path.read_text(encoding="utf-8"))
-    except OSError as exc:
-        raise PhysicsProfileIntegrityError(f"cannot read physics profile: {profile_path}") from exc
+    payload = runtime.get("profile_payload")
+    if payload is None:
+        try:
+            payload = _load_yaml_text(profile_path.read_text(encoding="utf-8"))
+        except OSError as exc:
+            raise PhysicsProfileIntegrityError(f"cannot read physics profile: {profile_path}") from exc
     profile = _validate_payload(payload, source=str(profile_path), require_official=True)
     return profile
 

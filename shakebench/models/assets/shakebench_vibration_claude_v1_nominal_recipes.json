@@ -1,0 +1,261 @@
+{
+  "schema_id": "shakebench.claude_v1.nominal_recipes",
+  "schema_version": 1,
+  "version": "shakebench.claude_v1.nominal200us.1",
+  "specification": "shakebench/models/assets/shakebench_vibration_claude_v1.json",
+  "physics_dt_s": 0.0002,
+  "control_hz": 20,
+  "imu_hz": 200,
+  "ramp_s": 0.5,
+  "warmup_after_ramp_s": 1,
+  "first_observation_s": 1.5,
+  "runtime_factory": "shakebench.utils.vibration_v1_runtime.make_candidate_environment",
+  "warmup_function": "shakebench.utils.vibration_v1_runtime.warmup",
+  "scoreable": false,
+  "full_space_guarantee": false,
+  "strength_level_mapping": "these are explicit recipe probes; six source critical multipliers are retained separately, not filled with arbitrary values",
+  "accepted_main_suite_membership": [],
+  "precision_reference_gate": "CANCELED_BY_USER_NOT_REQUIRED_NOT_PASS",
+  "recipes": [
+    {
+      "scenario": "S1",
+      "intensity": 3.5,
+      "seed": 100,
+      "state_id": "shakebench-official-v3-002.pick_place.can",
+      "plain": false,
+      "program_sha256": "68f0ee924427cff78dd46ab7ccb3caddb338b6eeeae81270ac573bfa2d3ef01f",
+      "sampled_latents": {
+        "intensity_unit": "deg",
+        "roll_hz": 0.7899216601760628,
+        "axis_psi_rad": 0.907490637989218,
+        "pivot_deck_m": [
+          0.11,
+          0.0,
+          0.299
+        ]
+      },
+      "center_descriptors": {
+        "center_deck_m": [
+          0.11,
+          0.0,
+          0.299
+        ],
+        "window_s": [
+          1.5,
+          3.5
+        ],
+        "horizontal_including_gravity_tilt_peak_g": 0.06104818642345607,
+        "horizontal_including_gravity_tilt_rms_g": 0.042370578434043946,
+        "vertical_dynamic_peak_g": 1.4628416855125786e-18,
+        "vertical_dynamic_rms_g": 4.855949429723748e-19,
+        "normal_specific_force_min_g": 0.9981348200190229,
+        "tilt_peak_rad": 0.0610861700485498,
+        "center_displacement_peak_m": 0.0,
+        "center_speed_peak_m_s": 0.0,
+        "active_line_max_hz": 0.7899216601760628,
+        "dominant_line_hz": 0.7899216601760628,
+        "event_rate_hz": null,
+        "sample_dt_s": 0.005,
+        "definition": "horizontal=norm of table-frame specific force xy; vertical=table-frame dynamic acceleration z"
+      },
+      "smoke_status": "PASS_SINGLE_RECIPE",
+      "evidence": "out/vibration_formal_200us_20261020/smoke/S1_s100_passive.json",
+      "expert_probe": {
+        "goal_reached": false,
+        "policy_steps": 300,
+        "probe_budget_steps": 300,
+        "collection_budget_steps": 1200,
+        "termination": "bounded_probe_budget_exhausted",
+        "conditional_hold_5s": "NOT_TESTED",
+        "first_hold_failure_absolute_s": null,
+        "evidence": "out/vibration_formal_200us_20261020/expert_S1/S1_s100_oracle.json"
+      },
+      "completion_validation_status": "NOT_COMPLETED_WITHIN_BOUNDED_PROBE_NOT_UNSOLVABLE_PROOF",
+      "claim_scope": "single can state and seed100; smoke validated only, no expert-rate or full-parameter-space certificate",
+      "intensity_unit": "deg"
+    },
+    {
+      "scenario": "S2",
+      "intensity": 1.0,
+      "seed": 100,
+      "state_id": "shakebench-official-v3-002.pick_place.can",
+      "plain": false,
+      "program_sha256": "b223367baacb64d7d3b3d14a7b91f01107328af9962625ba4b62eaae5880fa60",
+      "sampled_latents": {
+        "intensity_unit": "m/s^2 per horizontal axis",
+        "center_frequencies_hz": [
+          14.560599831814166,
+          8.389755355924928,
+          5.3999883488291625
+        ],
+        "relative_half_bandwidth": 0.1,
+        "kappa": 1.0,
+        "rms_window_s": [
+          1.5,
+          61.5
+        ],
+        "tones_per_axis": 12
+      },
+      "center_descriptors": {
+        "center_deck_m": [
+          0.11,
+          0.0,
+          0.299
+        ],
+        "window_s": [
+          1.5,
+          3.5
+        ],
+        "horizontal_including_gravity_tilt_peak_g": 0.24743463841556268,
+        "horizontal_including_gravity_tilt_rms_g": 0.14401486706648492,
+        "vertical_dynamic_peak_g": 0.26972623059309175,
+        "vertical_dynamic_rms_g": 0.12999507107923514,
+        "normal_specific_force_min_g": 0.7327036237857117,
+        "tilt_peak_rad": 0.0,
+        "center_displacement_peak_m": 0.002520730211249314,
+        "center_speed_peak_m_s": 0.08829225961316355,
+        "active_line_max_hz": 15.962724384682852,
+        "dominant_line_hz": 15.939938252958482,
+        "event_rate_hz": null,
+        "sample_dt_s": 0.005,
+        "definition": "horizontal=norm of table-frame specific force xy; vertical=table-frame dynamic acceleration z"
+      },
+      "smoke_status": "PASS_SINGLE_RECIPE",
+      "evidence": "out/vibration_formal_200us_20261020/smoke/S2_s100_passive.json",
+      "expert_probe": {
+        "goal_reached": true,
+        "policy_steps": 189,
+        "probe_budget_steps": 300,
+        "collection_budget_steps": 1200,
+        "termination": "expert_goal_reached",
+        "conditional_hold_5s": "FAIL_SINGLE_CONDITIONAL_TRIAL",
+        "first_hold_failure_absolute_s": 13.033599999996301,
+        "evidence": "out/vibration_formal_200us_20261020/expert_S2/S2_s100_oracle.json"
+      },
+      "completion_validation_status": "GOAL_REACHED_BUT_CONTINUOUS_HOLD_FAILED",
+      "claim_scope": "single can state and seed100; smoke validated only, no expert-rate or full-parameter-space certificate",
+      "intensity_unit": "m/s^2 per horizontal axis"
+    },
+    {
+      "scenario": "S3",
+      "intensity": 0.3,
+      "seed": 100,
+      "state_id": "shakebench-official-v3-002.pick_place.can",
+      "plain": false,
+      "program_sha256": "517a228c1d000f8f8418f724a90b6af9cc8a3a6ae68fbb0d44c72d80c3bc7123",
+      "sampled_latents": {
+        "intensity_unit": "Gamma=R*omega^2/g",
+        "f0_hz": 3.789662080903662,
+        "radius_m": 0.005190743310119729,
+        "direction": "cw",
+        "feasible_frequency_lower_hz": 2.0
+      },
+      "center_descriptors": {
+        "center_deck_m": [
+          0.11,
+          0.0,
+          0.299
+        ],
+        "window_s": [
+          1.5,
+          3.5
+        ],
+        "horizontal_including_gravity_tilt_peak_g": 0.3000000000000008,
+        "horizontal_including_gravity_tilt_rms_g": 0.3,
+        "vertical_dynamic_peak_g": 0.0,
+        "vertical_dynamic_rms_g": 0.0,
+        "normal_specific_force_min_g": 1.0,
+        "tilt_peak_rad": 0.0,
+        "center_displacement_peak_m": 0.005190743310119748,
+        "center_speed_peak_m_s": 0.12359756292776346,
+        "active_line_max_hz": 3.789662080903662,
+        "dominant_line_hz": 3.789662080903662,
+        "event_rate_hz": null,
+        "sample_dt_s": 0.005,
+        "definition": "horizontal=norm of table-frame specific force xy; vertical=table-frame dynamic acceleration z"
+      },
+      "smoke_status": "PASS_SINGLE_RECIPE",
+      "evidence": "out/vibration_formal_200us_20261020/smoke/S3_s100_passive.json",
+      "expert_probe": {
+        "goal_reached": false,
+        "policy_steps": 300,
+        "probe_budget_steps": 300,
+        "collection_budget_steps": 1200,
+        "termination": "bounded_probe_budget_exhausted",
+        "conditional_hold_5s": "NOT_TESTED",
+        "first_hold_failure_absolute_s": null,
+        "evidence": "out/vibration_formal_200us_20261020/expert_S3/S3_s100_oracle.json"
+      },
+      "completion_validation_status": "NOT_COMPLETED_WITHIN_BOUNDED_PROBE_NOT_UNSOLVABLE_PROOF",
+      "claim_scope": "single can state and seed100; smoke validated only, no expert-rate or full-parameter-space certificate",
+      "intensity_unit": "Gamma=R*omega^2/g"
+    },
+    {
+      "scenario": "S4",
+      "intensity": 0.5,
+      "seed": 100,
+      "state_id": "shakebench-official-v3-002.pick_place.can",
+      "plain": false,
+      "program_sha256": "416f33725b26520bacb79c0784d129eecbea5a79aab7de2216019b2dd56a5b73",
+      "sampled_latents": {
+        "intensity_unit": "vertical carrier peak/g",
+        "stroke_hz": 1.974804150440157,
+        "fn_hz": 31.554529667648143,
+        "psi_rad": 0.2698726779061544,
+        "rho_h": 1.5,
+        "zeta": 0.1,
+        "event_rate_hz": 1.974804150440157,
+        "spectrum_cutoff_hz": 80.0
+      },
+      "center_descriptors": {
+        "center_deck_m": [
+          0.11,
+          0.0,
+          0.299
+        ],
+        "window_s": [
+          1.5,
+          3.5
+        ],
+        "horizontal_including_gravity_tilt_peak_g": 0.7415417043097868,
+        "horizontal_including_gravity_tilt_rms_g": 0.12893612470423108,
+        "vertical_dynamic_peak_g": 0.4943598523080135,
+        "vertical_dynamic_rms_g": 0.08595883158362096,
+        "normal_specific_force_min_g": 0.6992428503095953,
+        "tilt_peak_rad": 0.0,
+        "center_displacement_peak_m": 0.00019703181116638874,
+        "center_speed_peak_m_s": 0.035671796725392765,
+        "active_line_max_hz": 79.97956809282636,
+        "dominant_line_hz": 32.58426848226259,
+        "event_rate_hz": 1.974804150440157,
+        "sample_dt_s": 0.005,
+        "definition": "horizontal=norm of table-frame specific force xy; vertical=table-frame dynamic acceleration z"
+      },
+      "smoke_status": "PASS_SINGLE_RECIPE",
+      "evidence": "out/vibration_formal_200us_20261020/smoke/S4_s100_passive.json",
+      "expert_probe": {
+        "goal_reached": false,
+        "policy_steps": 300,
+        "probe_budget_steps": 300,
+        "collection_budget_steps": 1200,
+        "termination": "bounded_probe_budget_exhausted",
+        "conditional_hold_5s": "NOT_TESTED",
+        "first_hold_failure_absolute_s": null,
+        "evidence": "out/vibration_formal_200us_20261020/expert_S4/S4_s100_oracle.json"
+      },
+      "completion_validation_status": "NOT_COMPLETED_WITHIN_BOUNDED_PROBE_NOT_UNSOLVABLE_PROOF",
+      "claim_scope": "single can state and seed100; smoke validated only, no expert-rate or full-parameter-space certificate",
+      "intensity_unit": "vertical carrier peak/g"
+    }
+  ],
+  "status": "SPECIFICATION_FROZEN_FOUR_RECIPES_SMOKE_VALIDATED_COMPLETION_LIMITED",
+  "E1_rates": "NOT_CERTIFIED",
+  "all_planned_cases_complete": true,
+  "active_workers": 0,
+  "unit_clarification": {
+    "S2_v_rms": "vertical acceleration RMS, m/s²; v does not mean velocity",
+    "constraint_SI": "3*a_v_rms<=7.848m/s²",
+    "source_notation_preserved": true,
+    "numeric_values_changed": false
+  }
+}

@@ -1,0 +1,978 @@
+{
+  "schema_id": "shakebench.edge_rescue.states",
+  "schema_version": 1,
+  "states": [
+    {
+      "state_id": "edge-train-potted_meat_can-000",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.03663637379657064,
+      "edge_offset_m": -0.01955889927934326,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1859786276,
+      "imu_seed": 3687649986,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-001",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.03380261707519647,
+      "edge_offset_m": -0.18681517129572908,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2261209996,
+      "imu_seed": 4190266093,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-002",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.036162168973643063,
+      "edge_offset_m": -0.08995099726122646,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2204291347,
+      "imu_seed": 550243862,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-003",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.024664279702135982,
+      "edge_offset_m": -0.04134463224557401,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 784044719,
+      "imu_seed": 3980425318,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-004",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.031823009442984586,
+      "edge_offset_m": -0.0848133741420838,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2342600227,
+      "imu_seed": 1904449482,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-005",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.016407832706036747,
+      "edge_offset_m": -0.12235812981778313,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3813457839,
+      "imu_seed": 274093027,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-006",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.038622353363725534,
+      "edge_offset_m": 0.042132607719060744,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 709653493,
+      "imu_seed": 3255962051,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-007",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.02111746082080513,
+      "edge_offset_m": -0.06410227658471354,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1914213180,
+      "imu_seed": 3835926007,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-008",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.03680018939172919,
+      "edge_offset_m": -0.17275058090072454,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1562964503,
+      "imu_seed": 2004551447,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-009",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.009620739334127465,
+      "edge_offset_m": -0.1106273625383847,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3192775211,
+      "imu_seed": 2933672915,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-010",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.03555619976858923,
+      "edge_offset_m": -0.0645486374592106,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1764588834,
+      "imu_seed": 1399409257,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-011",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.021707009123290148,
+      "edge_offset_m": -0.13426218642138688,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3417419472,
+      "imu_seed": 813773290,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-012",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.012807095697412452,
+      "edge_offset_m": -0.0077744236077011974,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1418182453,
+      "imu_seed": 974568233,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-013",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.03278311780325288,
+      "edge_offset_m": -0.1387987313578737,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 690150401,
+      "imu_seed": 3576325620,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-014",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.033909808774083214,
+      "edge_offset_m": -0.15626867020651425,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3297864501,
+      "imu_seed": 3574528628,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-015",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.037776281227381664,
+      "edge_offset_m": -0.03600691871034417,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3857256982,
+      "imu_seed": 1238359776,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-016",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.03325233364707409,
+      "edge_offset_m": -0.18043465229469663,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3576577093,
+      "imu_seed": 858599191,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-potted_meat_can-017",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.008272403980787204,
+      "edge_offset_m": -0.08983058714970063,
+      "variant": "potted_meat_can",
+      "mass_kg": 0.37,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3351639227,
+      "imu_seed": 2855512685,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-000",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.0340911190091744,
+      "edge_offset_m": 0.08983328992702971,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2386485525,
+      "imu_seed": 1971028247,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-001",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.029043424250257067,
+      "edge_offset_m": -0.18042842026212796,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1054333582,
+      "imu_seed": 491902920,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-002",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.03273090958624745,
+      "edge_offset_m": -0.13404653113996146,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3672540668,
+      "imu_seed": 2427670591,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-003",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.03630495772439295,
+      "edge_offset_m": 0.04310986240018905,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2428259943,
+      "imu_seed": 2377605421,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-004",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.0286906649475803,
+      "edge_offset_m": -0.1574469862712343,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2589170542,
+      "imu_seed": 132361591,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-005",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.024158543401597406,
+      "edge_offset_m": -0.16995814580526591,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1187766038,
+      "imu_seed": 1754617164,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-006",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.039575913710922145,
+      "edge_offset_m": -0.08513936452309097,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3529064890,
+      "imu_seed": 250408368,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-007",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.018411204004813872,
+      "edge_offset_m": -0.1588968739126643,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1865376476,
+      "imu_seed": 2842909783,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-008",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.028610189636627297,
+      "edge_offset_m": -0.09025425072510211,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 4278246588,
+      "imu_seed": 2853204929,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-009",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.02303631387328261,
+      "edge_offset_m": 0.10048652309313108,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1379611066,
+      "imu_seed": 717143230,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-010",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.008840346705952839,
+      "edge_offset_m": -0.18739329949141018,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3313792384,
+      "imu_seed": 3102509786,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-011",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.025089457519301334,
+      "edge_offset_m": -0.17742195093529575,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3868140666,
+      "imu_seed": 2151970922,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-012",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.013635547800387232,
+      "edge_offset_m": 0.06282252002487554,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2128696906,
+      "imu_seed": 1916226612,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-013",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.02209778536556985,
+      "edge_offset_m": -0.1577883075192973,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2936471984,
+      "imu_seed": 2707043124,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-014",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.021387066590475446,
+      "edge_offset_m": -0.18772901129574587,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1471416172,
+      "imu_seed": 506831490,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-015",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.04359021358833204,
+      "edge_offset_m": 0.13074582102643426,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2126290813,
+      "imu_seed": 3005219256,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-016",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.017837188574002225,
+      "edge_offset_m": -0.06431530717131864,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1131830658,
+      "imu_seed": 3344709664,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-tomato_soup_can-017",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.03452493699888284,
+      "edge_offset_m": -0.13708938969986958,
+      "variant": "tomato_soup_can",
+      "mass_kg": 0.349,
+      "sliding_friction": 0.25,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3165045576,
+      "imu_seed": 1169268604,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-000",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.011566465599679474,
+      "edge_offset_m": 0.1288327668940293,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 547938397,
+      "imu_seed": 1957544259,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-001",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.015487444497423522,
+      "edge_offset_m": -0.15716607261890866,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3473171460,
+      "imu_seed": 2487729105,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-002",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.014540592968751574,
+      "edge_offset_m": -0.08007400022706743,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 83854907,
+      "imu_seed": 3257816574,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-003",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.03462012937018466,
+      "edge_offset_m": -0.0217302272719668,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1325715532,
+      "imu_seed": 2694270955,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-004",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.029611624849771215,
+      "edge_offset_m": -0.1090214757823252,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2700440445,
+      "imu_seed": 362685597,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-005",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.023384873880312556,
+      "edge_offset_m": -0.19417401565933506,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 770759792,
+      "imu_seed": 2121674413,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-006",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.020204864856313058,
+      "edge_offset_m": -0.113752259562865,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2910711969,
+      "imu_seed": 444112364,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-007",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.029742849170575344,
+      "edge_offset_m": -0.17611698440483595,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1288459226,
+      "imu_seed": 3973360653,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-008",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.029499262168914613,
+      "edge_offset_m": -0.1514382273651228,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2630460965,
+      "imu_seed": 2537962710,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-009",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.008843743228098808,
+      "edge_offset_m": 0.1467389482372625,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1795961676,
+      "imu_seed": 2071477488,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-010",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.03696120340826059,
+      "edge_offset_m": -0.18841780001085862,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1184754900,
+      "imu_seed": 2090181615,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-011",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.026156158791117275,
+      "edge_offset_m": -0.06870429630350239,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 691571099,
+      "imu_seed": 2455553287,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-012",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.02551910783910729,
+      "edge_offset_m": -0.07456778781059406,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 4096423253,
+      "imu_seed": 1424077999,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-013",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.0272648788914469,
+      "edge_offset_m": -0.13855239555729348,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1222171423,
+      "imu_seed": 92823176,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-014",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.03857280119519124,
+      "edge_offset_m": -0.07453749194243267,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2331424605,
+      "imu_seed": 602365250,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-015",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "near",
+      "edge_gap_m": 0.02849933731094483,
+      "edge_offset_m": -0.12525576283665807,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2860400475,
+      "imu_seed": 2887249214,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-016",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "left",
+      "edge_gap_m": 0.018405650002043306,
+      "edge_offset_m": -0.10768083114313376,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3136595662,
+      "imu_seed": 3122418092,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-train-sugar_box-017",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 1
+      },
+      "edge": "right",
+      "edge_gap_m": 0.036439957200953305,
+      "edge_offset_m": -0.1849162675661745,
+      "variant": "sugar_box",
+      "mass_kg": 0.514,
+      "sliding_friction": 0.35,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2639870846,
+      "imu_seed": 3934240917,
+      "t0_s": 0.0,
+      "split": "train"
+    }
+  ]
+}

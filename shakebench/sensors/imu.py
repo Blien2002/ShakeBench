@@ -35,6 +35,7 @@ IMU_CHANNELS = (
 IMU_SAMPLE_RATE_HZ = 200.0
 IMU_POLICY_RATE_HZ = 20.0
 IMU_WINDOW_SAMPLES = 10
+IMU_WINDOW_SHAPE = (IMU_WINDOW_SAMPLES, len(IMU_CHANNELS))
 IMU_DELIVERY_DELAY_SAMPLES = 1
 
 BUTTERWORTH_ORDER = 2
@@ -71,6 +72,16 @@ def _finite_vector(name: str, value: Any, length: int) -> np.ndarray:
     return np.array(result, dtype=float, copy=True)
 
 
+def _finite_matrix(name: str, value: Any, shape: tuple[int, int]) -> np.ndarray:
+    try:
+        result = np.asarray(value, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ShakeBenchSensorError(f"{name} must be a finite {shape[0]}x{shape[1]} matrix") from exc
+    if result.shape != shape or not np.all(np.isfinite(result)):
+        raise ShakeBenchSensorError(f"{name} must be a finite {shape[0]}x{shape[1]} matrix")
+    return np.array(result, dtype=float, copy=True)
+
+
 def _normalise_quaternion_wxyz(value: Any, name: str = "quaternion_wxyz") -> np.ndarray:
     quaternion = _finite_vector(name, value, 4)
     norm = float(np.linalg.norm(quaternion))
@@ -83,6 +94,12 @@ def _quat_wxyz_to_matrix(value: Any) -> np.ndarray:
     from shakebench.utils.rotations import wxyz_to_matrix
 
     return wxyz_to_matrix(value, error_type=ShakeBenchSensorError)
+
+
+def _matrix_to_quaternion_wxyz(matrix: Any) -> np.ndarray:
+    from shakebench.utils.rotations import matrix_to_wxyz
+
+    return matrix_to_wxyz(matrix, error_type=ShakeBenchSensorError)
 
 
 def rigid_body_point_acceleration(
@@ -107,6 +124,44 @@ def rigid_body_point_acceleration(
     omega = _finite_vector("angular_velocity_world_rad_s", angular_velocity_world_rad_s, 3)
     lever = _finite_vector("lever_arm_world_m", lever_arm_world_m, 3)
     return origin + np.cross(alpha, lever) + np.cross(omega, np.cross(omega, lever))
+
+
+def specific_force_from_rigid_body_motion(
+    origin_acceleration_world_m_s2: Iterable[float],
+    angular_acceleration_world_rad_s2: Iterable[float],
+    angular_velocity_world_rad_s: Iterable[float],
+    lever_arm_world_m: Iterable[float] = (0.0, 0.0, 0.0),
+    gravity_world_m_s2: Iterable[float] = GRAVITY_WORLD_M_S2,
+    rotation_world_to_sensor: Iterable[Iterable[float]] = np.eye(3),
+) -> np.ndarray:
+    """Compute sensor-frame accelerometer specific force.
+
+    ``rotation_world_to_sensor`` is ``R_SW``.  Gravity is subtracted from
+    inertial point acceleration before the frame rotation, so an aligned
+    stationary sensor reports ``[0, 0, +g0]`` and a freely falling sensor
+    reports zero.
+    """
+
+    gravity = _finite_vector("gravity_world_m_s2", gravity_world_m_s2, 3)
+    rotation = _finite_matrix("rotation_world_to_sensor", rotation_world_to_sensor, (3, 3))
+    point_acceleration = rigid_body_point_acceleration(
+        origin_acceleration_world_m_s2,
+        angular_acceleration_world_rad_s2,
+        angular_velocity_world_rad_s,
+        lever_arm_world_m,
+    )
+    return rotation.dot(point_acceleration - gravity)
+
+
+def gyro_from_rigid_body_motion(
+    angular_velocity_world_rad_s: Iterable[float],
+    rotation_world_to_sensor: Iterable[Iterable[float]] = np.eye(3),
+) -> np.ndarray:
+    """Return spatial angular velocity in sensor coordinates."""
+
+    omega = _finite_vector("angular_velocity_world_rad_s", angular_velocity_world_rad_s, 3)
+    rotation = _finite_matrix("rotation_world_to_sensor", rotation_world_to_sensor, (3, 3))
+    return rotation.dot(omega)
 
 
 @dataclass(frozen=True)
@@ -166,6 +221,10 @@ class CanonicalIMUProfile:
     @property
     def dt_s(self) -> float:
         return 1.0 / self.sample_rate_hz
+
+    @property
+    def window_shape(self) -> tuple[int, int]:
+        return IMU_WINDOW_SHAPE
 
     @property
     def accel_quantization_step_m_s2(self) -> float:
@@ -267,6 +326,21 @@ class CanonicalIMUProfile:
 CANONICAL_IMU_PROFILE = CanonicalIMUProfile()
 
 
+def canonical_imu_profile_hash(profile: CanonicalIMUProfile = CANONICAL_IMU_PROFILE) -> str:
+    """Return the stable SHA-256 of a serialized IMU profile."""
+
+    if not isinstance(profile, CanonicalIMUProfile):
+        raise ShakeBenchSensorError("profile must be a CanonicalIMUProfile")
+    import hashlib
+    import json
+
+    encoded = json.dumps(profile.to_dict(), sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+CANONICAL_IMU_PROFILE_HASH = canonical_imu_profile_hash()
+
+
 class ButterworthLowpass:
     """Causal second-order IIR filter with the frozen canonical coefficients."""
 
@@ -323,6 +397,19 @@ class ButterworthLowpass:
         result = np.concatenate((self.x1, self.x2, self.y1, self.y2))
         result.setflags(write=False)
         return result
+
+    def frequency_response(self, frequency_hz: Any) -> np.ndarray:
+        frequencies = np.asarray(frequency_hz, dtype=float)
+        if (
+            not np.all(np.isfinite(frequencies))
+            or np.any(frequencies < 0.0)
+            or np.any(frequencies > IMU_SAMPLE_RATE_HZ / 2.0)
+        ):
+            raise ShakeBenchSensorError("frequency_hz must lie in the finite Nyquist interval")
+        z_inverse = np.exp(-2j * pi * frequencies / IMU_SAMPLE_RATE_HZ)
+        numerator = self.b[0] + self.b[1] * z_inverse + self.b[2] * z_inverse**2
+        denominator = self.a[0] + self.a[1] * z_inverse + self.a[2] * z_inverse**2
+        return numerator / denominator
 
 
 @dataclass(frozen=True)
@@ -581,6 +668,10 @@ class CanonicalIMU:
         return self._bias.copy()
 
     @property
+    def last_sample(self) -> Optional[IMUSample]:
+        return self._last_sample
+
+    @property
     def last_kinematics(self) -> dict[str, np.ndarray]:
         return {key: value.copy() for key, value in self._last_kinematics.items()}
 
@@ -662,6 +753,19 @@ class CanonicalIMU:
         codes[3:] = np.clip(codes[3:], IMU_CODE_MIN, IMU_CODE_MAX)
         quantized = codes * steps
         return clipped, codes.astype(np.int16), quantized, clipping, quantizer_saturation
+
+    def quantize_measurement(self, filtered_measurement: Iterable[float]) -> dict[str, np.ndarray]:
+        """Apply the canonical clip-and-round stage to a filtered reading."""
+
+        filtered = _finite_vector("filtered_measurement", filtered_measurement, len(IMU_CHANNELS))
+        clipped, codes, quantized, clipping, quantizer_saturation = self._quantize(filtered)
+        return {
+            "clipped_measurement": clipped,
+            "quantized_codes": codes,
+            "quantized_measurement": quantized,
+            "clipping": clipping,
+            "quantizer_saturation": quantizer_saturation,
+        }
 
     def acquire(self, clean_measurement: Iterable[float], timestamp_s: Optional[float] = None) -> IMUSample:
         clean = _finite_vector("clean_measurement", clean_measurement, len(IMU_CHANNELS))
@@ -757,6 +861,12 @@ class CanonicalIMU:
         return np.asarray([item.acquisition_time_s for item in self._window], dtype=float)
 
     @property
+    def pending_delivery_acquisition_timestamps_s(self) -> np.ndarray:
+        """Acquisition timestamps still waiting in the delivery queue."""
+
+        return np.asarray([item.acquisition_time_s for item in self._delivery_queue], dtype=float)
+
+    @property
     def records(self) -> tuple[IMUSample, ...]:
         return tuple(self._records)
 
@@ -815,6 +925,7 @@ __all__ = [
     "BUTTERWORTH_ENBW_HZ",
     "ButterworthLowpass",
     "CANONICAL_IMU_PROFILE",
+    "CANONICAL_IMU_PROFILE_HASH",
     "CanonicalIMU",
     "CanonicalIMUProfile",
     "G0_M_S2",
@@ -827,6 +938,9 @@ __all__ = [
     "IMU_WINDOW_SAMPLES",
     "IMUSample",
     "ShakeBenchSensorError",
+    "canonical_imu_profile_hash",
     "clean_imu_measurement_from_sim",
+    "gyro_from_rigid_body_motion",
     "rigid_body_point_acceleration",
+    "specific_force_from_rigid_body_motion",
 ]

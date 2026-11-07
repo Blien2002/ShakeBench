@@ -244,7 +244,7 @@ def load_states(payload):
     )["states"]
     if states != expected:
         raise ValueError("upright states do not match deterministic generation")
-    return {"states": states}
+    return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
 class Upright(ShakeBenchTask):

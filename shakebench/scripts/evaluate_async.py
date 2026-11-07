@@ -36,7 +36,7 @@ def main(argv=None):
 
     from shakebench.policies.async_policy import AsyncPolicy, PacedTask
     from shakebench.rollout.task_env import ShakeBenchTaskEnv, invalid_episode_result, rollout_policy
-    from shakebench.tasks.states.train import assert_split_disjoint, split_overlap
+    from shakebench.tasks.registry import assert_split_disjoint, split_overlap
 
     if args.sway_v1:
         from shakebench.physics.excitation import SWAY_V1

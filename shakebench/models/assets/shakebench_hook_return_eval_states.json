@@ -1,0 +1,79 @@
+{
+  "schema_id": "shakebench.hook_return.states",
+  "schema_version": 11,
+  "generator_seed": 136,
+  "states": [
+    {
+      "state_id": "hook-return-v11-eval-136-0000",
+      "task": {
+        "task_type": "hook_return",
+        "version": 11
+      },
+      "peg_xy_m": [
+        -0.042463212330698136,
+        -0.20285406295294092
+      ],
+      "goal_xy_m": [
+        -0.1,
+        0.0
+      ],
+      "tool_xy_m": [
+        0.02,
+        0.2
+      ],
+      "tool_yaw_rad": 0.0,
+      "excitation_seed": 613082748,
+      "imu_seed": 500281540,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "hook-return-v11-eval-136-0001",
+      "task": {
+        "task_type": "hook_return",
+        "version": 11
+      },
+      "peg_xy_m": [
+        -0.01903876460456741,
+        -0.15332504004919129
+      ],
+      "goal_xy_m": [
+        -0.1,
+        0.0
+      ],
+      "tool_xy_m": [
+        0.02,
+        0.2
+      ],
+      "tool_yaw_rad": 0.0,
+      "excitation_seed": 2949492773,
+      "imu_seed": 3475738760,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "hook-return-v11-eval-136-0002",
+      "task": {
+        "task_type": "hook_return",
+        "version": 11
+      },
+      "peg_xy_m": [
+        0.06438043134162759,
+        -0.16350500247519292
+      ],
+      "goal_xy_m": [
+        -0.1,
+        0.0
+      ],
+      "tool_xy_m": [
+        0.02,
+        0.2
+      ],
+      "tool_yaw_rad": 0.0,
+      "excitation_seed": 3920076722,
+      "imu_seed": 578400644,
+      "t0_s": 0.0,
+      "split": "eval"
+    }
+  ]
+}

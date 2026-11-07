@@ -23,6 +23,7 @@ import operator
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
+from types import MappingProxyType
 from typing import Any, Iterable, Optional
 
 import mujoco
@@ -381,6 +382,48 @@ def _normalise_body_handles(body_handles: Any) -> dict[str, str]:
     return normalized
 
 
+@dataclass(frozen=True)
+class DeckXMLAudit:
+    """Uncompiled deck audit returned by :func:`audit_deck_xml`."""
+
+    parent_graph: Mapping[str, Optional[str]]
+    role_body_names: Mapping[str, str]
+    driver_body_name: str
+    deck_body_name: str
+    freejoint_name: str
+    site_names: tuple[str, str]
+    weld_name: str
+    weld_body1: str
+    weld_body2: str
+    eq_solref: tuple[float, float]
+    eq_solimp: tuple[float, float, float, float, float]
+    deck_mass_kg: float
+    deck_inertia_kg_m2: tuple[float, float, float]
+    driver_geom_names: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "parent_graph", MappingProxyType(dict(self.parent_graph)))
+        object.__setattr__(self, "role_body_names", MappingProxyType(dict(self.role_body_names)))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "parent_graph": dict(self.parent_graph),
+            "role_body_names": dict(self.role_body_names),
+            "driver_body_name": self.driver_body_name,
+            "deck_body_name": self.deck_body_name,
+            "freejoint_name": self.freejoint_name,
+            "site_names": list(self.site_names),
+            "weld_name": self.weld_name,
+            "weld_body1": self.weld_body1,
+            "weld_body2": self.weld_body2,
+            "eq_solref": list(self.eq_solref),
+            "eq_solimp": list(self.eq_solimp),
+            "deck_mass_kg": self.deck_mass_kg,
+            "deck_inertia_kg_m2": list(self.deck_inertia_kg_m2),
+            "driver_geom_names": list(self.driver_geom_names),
+        }
+
+
 def _body_entries(worldbody: ET.Element):
     entries = []
 
@@ -419,6 +462,13 @@ def _named_elements(root: ET.Element, tag: str) -> dict[str, ET.Element]:
             raise DeckXMLProcessingError(f"duplicate {tag} name {name!r} in XML")
         result[name] = element
     return result
+
+
+def _find_named_child(parent: ET.Element, tag: str, name: str) -> Optional[ET.Element]:
+    matches = [child for child in list(parent) if child.tag == tag and child.get("name") == name]
+    if len(matches) > 1:
+        raise DeckAuditError(f"duplicate {tag} {name!r}")
+    return matches[0] if matches else None
 
 
 class ShakeBenchDeckXMLProcessor:
@@ -632,6 +682,7 @@ class ShakeBenchDeckXMLProcessor:
             custom = ET.SubElement(root, "custom")
         ET.SubElement(custom, "text", {"name": self.PROCESSOR_MARKER_NAME, "data": "v1"})
         result = ET.tostring(root, encoding="utf8").decode("utf8")
+        audit_deck_xml(result, self.config, self.body_handles)
         return result
 
     @staticmethod
@@ -648,6 +699,103 @@ class ShakeBenchDeckXMLProcessor:
         if parent_name not in body_index:
             raise DeckXMLProcessingError(f"cannot resolve parent pose for body {body.get('name')!r}")
         return _pose_compose(ShakeBenchDeckXMLProcessor._world_pose(parent, body_index, worldbody), local)
+
+
+def make_deck_xml_processor(
+    config: Optional[DeckDriverConfig] = None,
+    body_handles: Any = None,
+    required_roles: Iterable[str] = (),
+) -> ShakeBenchDeckXMLProcessor:
+    """Build the explicit XML processor used by a ShakeBench environment."""
+
+    return ShakeBenchDeckXMLProcessor(config=config, body_handles=body_handles, required_roles=required_roles)
+
+
+def audit_deck_xml(
+    xml_string: str,
+    config: Optional[DeckDriverConfig] = None,
+    body_handles: Any = None,
+) -> DeckXMLAudit:
+    """Validate generated MJCF and return its inspectable parent/model audit."""
+
+    config = config if config is not None else DeckDriverConfig()
+    handles = _normalise_body_handles(body_handles)
+    try:
+        root = ET.fromstring(xml_string)
+    except (TypeError, ET.ParseError) as exc:
+        raise DeckAuditError("invalid MJCF XML") from exc
+    worldbody = root.find("worldbody")
+    if root.tag != "mujoco" or worldbody is None:
+        raise DeckAuditError("MJCF must contain a <mujoco><worldbody> root")
+    body_index = _body_index(worldbody, DeckAuditError)
+    for name in (config.driver_body_name, config.deck_body_name):
+        if name not in body_index:
+            raise DeckAuditError(f"missing generated body {name!r}")
+    driver, driver_parent, _ = body_index[config.driver_body_name]
+    deck, deck_parent, _ = body_index[config.deck_body_name]
+    if driver_parent is not worldbody or deck_parent is not worldbody:
+        raise DeckAuditError("driver and deck must both be direct worldbody children")
+    if driver.get("mocap", "false").lower() != "true":
+        raise DeckAuditError("deck driver must be a mocap body")
+    driver_geom_names = tuple(element.get("name") for element in driver.iter("geom") if element.get("name") is not None)
+    if driver_geom_names:
+        raise DeckAuditError("deck driver must not contain geoms or task contact")
+    if any(element.tag in {"joint", "freejoint"} for element in driver.iter()):
+        raise DeckAuditError("deck driver must not contain dynamic joints")
+
+    freejoint = _find_named_child(deck, "freejoint", config.deck_freejoint_name)
+    if freejoint is None:
+        raise DeckAuditError(f"deck is missing freejoint {config.deck_freejoint_name!r}")
+    inertials = [child for child in list(deck) if child.tag == "inertial"]
+    if len(inertials) != 1:
+        raise DeckAuditError("deck must have exactly one explicit direct inertial")
+    inertial = inertials[0]
+    deck_mass = _finite_float("deck inertial mass", inertial.get("mass"), minimum=0.0, strict=True)
+    deck_inertia = _parse_vector("deck inertial diaginertia", inertial.get("diaginertia"), 3)
+    for name in (config.driver_site_name, config.deck_site_name):
+        if _find_named_child(driver if name == config.driver_site_name else deck, "site", name) is None:
+            raise DeckAuditError(f"missing generated site {name!r}")
+
+    equality = root.find("equality")
+    if equality is None:
+        raise DeckAuditError("MJCF is missing <equality>")
+    weld = _find_named_child(equality, "weld", config.weld_name)
+    if weld is None:
+        raise DeckAuditError(f"missing generated weld {config.weld_name!r}")
+    if weld.get("body1") != config.driver_body_name or weld.get("body2") != config.deck_body_name:
+        raise DeckAuditError("weld must connect driver body1 to dynamic deck body2")
+    weld_solref = _parse_vector("weld solref", weld.get("solref"), 2)
+    weld_solimp = _parse_vector("weld solimp", weld.get("solimp"), 5)
+    if not np.allclose(weld_solref, config.eq_solref, rtol=0.0, atol=1e-14):
+        raise DeckAuditError("compiled XML weld solref differs from requested configuration")
+    if not np.allclose(weld_solimp, config.eq_solimp, rtol=0.0, atol=1e-14):
+        raise DeckAuditError("compiled XML weld solimp differs from requested configuration")
+    for role, body_name in handles.items():
+        if body_name not in body_index:
+            raise DeckAuditError(f"role {role!r} refers to missing body {body_name!r}")
+        _, parent, _ = body_index[body_name]
+        if parent is not deck:
+            raise DeckAuditError(f"role {role!r} body {body_name!r} was not reparented under deck")
+
+    parent_graph = {}
+    for name, (_, parent, _) in body_index.items():
+        parent_graph[name] = None if parent is worldbody else parent.get("name")
+    return DeckXMLAudit(
+        parent_graph=parent_graph,
+        role_body_names=handles,
+        driver_body_name=config.driver_body_name,
+        deck_body_name=config.deck_body_name,
+        freejoint_name=config.deck_freejoint_name,
+        site_names=(config.driver_site_name, config.deck_site_name),
+        weld_name=config.weld_name,
+        weld_body1=weld.get("body1"),
+        weld_body2=weld.get("body2"),
+        eq_solref=weld_solref,
+        eq_solimp=weld_solimp,
+        deck_mass_kg=deck_mass,
+        deck_inertia_kg_m2=deck_inertia,
+        driver_geom_names=driver_geom_names,
+    )
 
 
 def _raw_model_and_data(sim_or_model: Any, data: Any = None):
@@ -669,6 +817,90 @@ def _mujoco_id(raw_model: Any, objtype: Any, name: str) -> int:
     if object_id < 0:
         raise DeckAuditError(f"compiled model is missing {name!r}")
     return object_id
+
+
+def audit_compiled_deck_model(
+    sim_or_model: Any,
+    config: Optional[DeckDriverConfig] = None,
+    body_handles: Any = None,
+) -> dict[str, Any]:
+    """Audit parent graph, inertia, freejoint, sites, and equality parameters."""
+
+    config = config if config is not None else DeckDriverConfig()
+    handles = _normalise_body_handles(body_handles)
+    raw_model, _ = _raw_model_and_data(sim_or_model)
+    driver_id = _mujoco_id(raw_model, mujoco.mjtObj.mjOBJ_BODY, config.driver_body_name)
+    deck_id = _mujoco_id(raw_model, mujoco.mjtObj.mjOBJ_BODY, config.deck_body_name)
+    parent_graph = {}
+    for body_id in range(int(raw_model.nbody)):
+        parent_id = int(raw_model.body_parentid[body_id])
+        parent_graph[_mujoco_name(raw_model, mujoco.mjtObj.mjOBJ_BODY, body_id)] = (
+            None if parent_id == 0 else _mujoco_name(raw_model, mujoco.mjtObj.mjOBJ_BODY, parent_id)
+        )
+    if parent_graph[config.driver_body_name] is not None or parent_graph[config.deck_body_name] is not None:
+        raise DeckAuditError("compiled driver and deck must be worldbody children")
+    if int(raw_model.body_mocapid[driver_id]) < 0:
+        raise DeckAuditError("compiled deck driver is not mocap")
+    if int(raw_model.body_mocapid[deck_id]) >= 0:
+        raise DeckAuditError("dynamic deck must not be mocap")
+
+    freejoint_ids = [
+        joint_id
+        for joint_id in range(int(raw_model.njnt))
+        if int(raw_model.jnt_bodyid[joint_id]) == deck_id
+        and int(raw_model.jnt_type[joint_id]) == int(mujoco.mjtJoint.mjJNT_FREE)
+    ]
+    freejoint_names = tuple(_mujoco_name(raw_model, mujoco.mjtObj.mjOBJ_JOINT, joint_id) for joint_id in freejoint_ids)
+    if freejoint_names != (config.deck_freejoint_name,):
+        raise DeckAuditError("compiled deck must have exactly its generated freejoint")
+
+    if not np.isclose(float(raw_model.body_mass[deck_id]), config.deck_mass_kg, rtol=0.0, atol=1e-10):
+        raise DeckAuditError("compiled deck mass differs from explicit inertial")
+    if not np.allclose(raw_model.body_inertia[deck_id], config.deck_inertia_kg_m2, rtol=0.0, atol=1e-10):
+        raise DeckAuditError("compiled deck inertia differs from explicit inertial")
+    driver_geom_names = tuple(
+        _mujoco_name(raw_model, mujoco.mjtObj.mjOBJ_GEOM, geom_id)
+        for geom_id in range(int(raw_model.ngeom))
+        if int(raw_model.geom_bodyid[geom_id]) == driver_id
+    )
+    if driver_geom_names:
+        raise DeckAuditError("compiled driver contains contact geometry")
+
+    for site_name in (config.driver_site_name, config.deck_site_name):
+        site_id = _mujoco_id(raw_model, mujoco.mjtObj.mjOBJ_SITE, site_name)
+        expected_body = driver_id if site_name == config.driver_site_name else deck_id
+        if int(raw_model.site_bodyid[site_id]) != expected_body:
+            raise DeckAuditError(f"site {site_name!r} is attached to the wrong body")
+
+    weld_id = _mujoco_id(raw_model, mujoco.mjtObj.mjOBJ_EQUALITY, config.weld_name)
+    if int(raw_model.eq_type[weld_id]) != int(mujoco.mjtEq.mjEQ_WELD):
+        raise DeckAuditError("generated equality is not a weld")
+    if int(raw_model.eq_obj1id[weld_id]) != driver_id or int(raw_model.eq_obj2id[weld_id]) != deck_id:
+        raise DeckAuditError("compiled weld connects the wrong bodies")
+    if not np.allclose(raw_model.eq_solref[weld_id], config.eq_solref, rtol=0.0, atol=1e-14):
+        raise DeckAuditError("compiled equality solref differs from configuration")
+    if not np.allclose(raw_model.eq_solimp[weld_id], config.eq_solimp, rtol=0.0, atol=1e-14):
+        raise DeckAuditError("compiled equality solimp differs from configuration")
+
+    for role, body_name in handles.items():
+        body_id = _mujoco_id(raw_model, mujoco.mjtObj.mjOBJ_BODY, body_name)
+        if int(raw_model.body_parentid[body_id]) != deck_id:
+            raise DeckAuditError(f"compiled role {role!r} body is not a deck child")
+    return {
+        "parent_graph": parent_graph,
+        "role_body_names": handles,
+        "driver_body_id": driver_id,
+        "deck_body_id": deck_id,
+        "freejoint_names": list(freejoint_names),
+        "driver_site_name": config.driver_site_name,
+        "deck_site_name": config.deck_site_name,
+        "weld_name": config.weld_name,
+        "eq_solref": np.asarray(raw_model.eq_solref[weld_id], dtype=float).tolist(),
+        "eq_solimp": np.asarray(raw_model.eq_solimp[weld_id], dtype=float).tolist(),
+        "deck_mass_kg": float(raw_model.body_mass[deck_id]),
+        "deck_inertia_kg_m2": np.asarray(raw_model.body_inertia[deck_id], dtype=float).tolist(),
+        "driver_geom_names": list(driver_geom_names),
+    }
 
 
 @dataclass(frozen=True)
@@ -847,6 +1079,24 @@ class DeckDriverTrace:
             value.setflags(write=False)
             object.__setattr__(self, name, value)
 
+    @property
+    def command_timestamps_s(self) -> np.ndarray:
+        """Compatibility view of the left-limit integration target times."""
+
+        return self.integration_target_time_s
+
+    @property
+    def application_timestamps_s(self) -> np.ndarray:
+        """Compatibility view of the left-limit mocap application times."""
+
+        return self.integration_application_time_s
+
+    @property
+    def sample_timestamps_s(self) -> np.ndarray:
+        """Compatibility view of post-integration sample times."""
+
+        return self.sample_time_s
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "axis_order": list(AXES),
@@ -929,6 +1179,10 @@ class DeckDriver:
 
     def bind(self, sim: Any) -> None:
         raw_model, _ = _raw_model_and_data(sim)
+        # Validate the complete compiled contract before mutating any bind
+        # state.  This keeps a failed bind fail-closed: no partially bound
+        # driver can write mocap data or publish a misleading trace.
+        audit_compiled_deck_model(sim, self.config, self.role_handles)
         driver_id = _mujoco_id(raw_model, mujoco.mjtObj.mjOBJ_BODY, self.config.driver_body_name)
         deck_id = _mujoco_id(raw_model, mujoco.mjtObj.mjOBJ_BODY, self.config.deck_body_name)
         mocap_id = int(raw_model.body_mocapid[driver_id])

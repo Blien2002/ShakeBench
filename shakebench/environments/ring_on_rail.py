@@ -170,7 +170,7 @@ def load_states(payload):
     states = [validate_state(state) for state in payload["states"]]
     if len({state["state_id"] for state in states}) != len(states):
         raise ValueError("duplicate ring state_id")
-    return {"states": states}
+    return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
 class RingOnRail(ShakeBenchTask):

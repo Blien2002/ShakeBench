@@ -19,15 +19,17 @@ from shakebench.environments.base import ShakeBenchEnv
 from shakebench.models import xml_path_completion
 from shakebench.models.arenas import ShakeBenchArena
 from shakebench.physics.calibration import CalibrationError, build_vibration_program, vibration_record
-from shakebench.physics.deck import DeckDriver, DeckDriverConfig
+from shakebench.physics.deck import DeckDriver, DeckDriverConfig, audit_compiled_deck_model
 from shakebench.physics.isolator import AXES as ISOLATOR_AXES
 from shakebench.physics.isolator import static_equilibrium_offset
 from shakebench.physics.profile import PhysicsProfileError, resolve_physics_profile
 from shakebench.scene.config import (
     DECK_VISUAL_BODY_NAME,
     SceneVisualConfig,
+    audit_compiled_scene,
     configure_scene_rendering,
     load_scene_visual_config,
+    scene_clearance_report,
 )
 from shakebench.scene.geometry import (
     DEFAULT_GEOMETRY_PROFILE,
@@ -35,8 +37,15 @@ from shakebench.scene.geometry import (
     load_geometry_profile,
     worktable_mount,
 )
-from shakebench.sensors.imu import CANONICAL_IMU_PROFILE, ShakeBenchSensorError
-from shakebench.sensors.providers import POLICY_FIELD_CONTRACT, ShakeBenchProviderError, TableIMUProvider
+from shakebench.sensors.imu import (
+    CANONICAL_IMU_PROFILE,
+    ShakeBenchSensorError,
+)
+from shakebench.sensors.providers import (
+    POLICY_FIELD_CONTRACT,
+    ShakeBenchProviderError,
+    TableIMUProvider,
+)
 from shakebench.tasks.metrics import (
     CANONICAL_OBJECT_COLLISION_ENVELOPE,
     CANONICAL_OBJECT_COM_M,
@@ -48,6 +57,8 @@ from shakebench.tasks.metrics import (
     ShakeBenchMetrics,
     ShakeBenchMetricsError,
     VibrationSuccessEvaluator,
+    audit_can_compiled_model,
+    audit_contact_pairs,
     collision_support_points_in_frame,
     equivalent_cylinder_inertia,
     extract_can_collision_envelope,
@@ -249,7 +260,7 @@ class VibrationPickPlace(ShakeBenchEnv):
             or float(model_timestep) <= 0.0
         ):
             raise ValueError("model_timestep must be finite and positive")
-        self._model_timestep = float(model_timestep)
+        self._phase04_model_timestep = float(model_timestep)
 
         self.reward_scale = reward_scale
         self.reward_shaping = reward_shaping
@@ -284,10 +295,14 @@ class VibrationPickPlace(ShakeBenchEnv):
             self.privileged_recorder = make_privileged_recorder(privileged_recorder)
         except ShakeBenchPrivilegeError as exc:
             raise ValueError(str(exc)) from exc
-        self._last_action = np.zeros(0, dtype=np.float32)
+        self._phase05_last_action = np.zeros(0, dtype=np.float32)
+        self._imu_mount_audit = None
+        self._scene_audit = None
+        self._scene_clearance = None
         self.policy_task_state_frame = "robot_base"
         self.placement_initializer = placement_initializer
         self._requested_load_model_on_init = bool(load_model_on_init)
+        self._compiled_contract = None
         self.metrics = None
         self.success_evaluator = VibrationSuccessEvaluator(DEFAULT_SUCCESS_THRESHOLDS)
 
@@ -296,7 +311,7 @@ class VibrationPickPlace(ShakeBenchEnv):
         if deck_config is None:
             deck_config = self.physics_profile.deck_driver_config()
         elif deck_config.physics_timestep_s is not None and not np.isclose(
-            deck_config.physics_timestep_s, self._model_timestep, rtol=0.0, atol=1e-14
+            deck_config.physics_timestep_s, self._phase04_model_timestep, rtol=0.0, atol=1e-14
         ):
             raise ValueError("deck_config.physics_timestep_s must equal model_timestep")
         if self.physics_profile.scoreable:
@@ -371,17 +386,18 @@ class VibrationPickPlace(ShakeBenchEnv):
             renderer=renderer,
             renderer_config=renderer_config,
             seed=seed,
-            model_timestep=self._model_timestep,
+            model_timestep=self._phase04_model_timestep,
         )
         # ``MujocoEnv`` fills ``model_timestep`` after compilation.  Keep the
         # requested value available during the pre-compile task assembly too.
-        self.model_timestep = self._model_timestep
+        self.model_timestep = self._phase04_model_timestep
         self.load_model_on_init = self._requested_load_model_on_init
         # Set environment-owned solver/timestep options before the deck XML
         # processor generates the dynamic deck.  This profile is the only
         # source of score-affecting physics for the official environment.
         self.set_xml_processor(self.physics_profile.process_xml)
         self.deck_driver.install(self)
+        self.add_sim_initialization_hook(self._audit_compiled_contract)
         self.add_post_physics_step_hook(self._record_post_physics_metrics)
         # The sole table IMU is sampled independently of model-input selection.
         self.add_post_physics_step_hook(self._update_phase05_provider)
@@ -692,6 +708,8 @@ class VibrationPickPlace(ShakeBenchEnv):
             ],
             dtype=float,
         )
+        from shakebench.tasks.catalog import grasp_opening_gate_m
+
         self.metrics = ShakeBenchMetrics(
             can_body_name=self.can.root_body,
             can_geom_names=self.can.contact_geoms,
@@ -699,11 +717,17 @@ class VibrationPickPlace(ShakeBenchEnv):
             worktable_body_name=self.arena.worktable_body_name,
             target_frame_local_origin_m=target_frame_local_origin,
             target_inner_xy_m=target_spec["inner_xy_m"],
+            target_rim_height_m=target_spec["wall_height_m"],
             table_geom_names=self.table_contact_geom_names,
             target_bottom_geom_names=self.target_bottom_geom_names,
             target_wall_geom_names=self.target_wall_geom_names,
             finger_pad_geom_names=self.finger_pad_geom_names,
             gripper_body_name=self.gripper_body_name,
+            gripper_joint_names=self.robots[0].gripper["right"].joints,
+            gripper_actuator_names=self.robots[0].gripper["right"].actuators,
+            release_opening_m=(
+                grasp_opening_gate_m(self.task_spec, self.grasp_region) if self.task_spec is not None else 0.0602
+            ),
             deck_body_name=self.deck_config.deck_body_name,
             deck_driver=self.deck_driver,
         )
@@ -804,7 +828,7 @@ class VibrationPickPlace(ShakeBenchEnv):
         self.table_imu_provider.reset(self.sim, timestamp_s=0.0)
         if self.privileged_recorder is not None:
             self.privileged_recorder.reset()
-        self._last_action = np.zeros(self.action_dim if hasattr(self, "action_dim") else 0, dtype=np.float32)
+        self._phase05_last_action = np.zeros(self.action_dim if hasattr(self, "action_dim") else 0, dtype=np.float32)
         if self.metrics is not None:
             self.metrics.reset()
         self.success_evaluator.reset()
@@ -911,7 +935,7 @@ class VibrationPickPlace(ShakeBenchEnv):
     def _pre_action(self, action, policy_step=False):
         super()._pre_action(action, policy_step=policy_step)
         # The privileged snapshot reports the action the policy actually sent.
-        self._last_action = np.asarray(action, dtype=np.float32).reshape(-1).copy()
+        self._phase05_last_action = np.asarray(action, dtype=np.float32).reshape(-1).copy()
 
     def _update_phase05_provider(self, sample_time_s, policy_step=False):
         self.table_imu_provider.on_physics_sample(self.sim, sample_time_s, policy_step=policy_step)
@@ -937,7 +961,7 @@ class VibrationPickPlace(ShakeBenchEnv):
         table_response = metrics_report.get("table_response", {})
         snapshot = {
             "privileged_time_s": float(sample_time_s),
-            "privileged_actions": self._last_action.copy(),
+            "privileged_actions": self._phase05_last_action.copy(),
             "privileged_can_pose_world": can_pose_world,
             "privileged_goal_center_world": np.asarray(target_world, dtype=float),
             "privileged_contacts": metrics_report.get("contacts", {}),
@@ -955,6 +979,20 @@ class VibrationPickPlace(ShakeBenchEnv):
             for key, value in response.items():
                 snapshot[f"{PRIVILEGED_NAMESPACE}{prefix}{key}"] = value
         self.privileged_recorder.record(snapshot)
+
+    def _audit_compiled_contract(self, sim):
+        # This callback executes after the Phase 02 driver has validated and
+        # bound the compiled deck.  It is intentionally an assertion seam, not
+        # a recovery path.
+        self._scene_audit = audit_compiled_scene(sim, self.scene_config)
+        self._scene_clearance = scene_clearance_report(sim, self.scene_config)
+        if not self._scene_clearance.passed:
+            raise ShakeBenchMetricsError("world-fixed scene failed support/clearance audit")
+        self._compiled_contract = self.audit_compiled_model(sim)
+        self._compiled_contract["scene"] = self._scene_audit.to_dict()
+        self._compiled_contract["scene_clearance"] = self._scene_clearance.to_dict()
+        self._imu_mount_audit = self.table_imu_provider.audit_compiled_mount(sim)
+        self._compiled_contract["imu_mount"] = self._imu_mount_audit
 
     def _record_post_physics_metrics(self, sample_time_s, policy_step=False):
         if self.metrics is None:
@@ -994,6 +1032,12 @@ class VibrationPickPlace(ShakeBenchEnv):
         return tuple(self._observables.keys())
 
     @property
+    def vibration_observation_keys(self):
+        """Return only the dedicated vibration keys visible at this tier."""
+
+        return tuple(self.table_imu_provider.policy_keys)
+
+    @property
     def policy_task_context(self):
         """Return public static task/physics metadata, never current runtime truth."""
 
@@ -1009,7 +1053,11 @@ class VibrationPickPlace(ShakeBenchEnv):
         grasp_offset_object = (0.0, 0.0)
         object_pose_yaw_offset_rad = 0.0
         if self.task_spec is not None:
-            from shakebench.tasks.catalog import grasp_opening_gate_m, object_frame_grasp_offset, relative_yaw_rad_wxyz
+            from shakebench.tasks.catalog import (
+                grasp_opening_gate_m,
+                object_frame_grasp_offset,
+                relative_yaw_rad_wxyz,
+            )
 
             grasp = self.task_spec.grasp_plan(self.grasp_region)
             task_grasp_opening_gate_m = float(grasp_opening_gate_m(self.task_spec, self.grasp_region))
@@ -1122,7 +1170,7 @@ class VibrationPickPlace(ShakeBenchEnv):
                 ),
             },
             "support_topology_id": self.geometry_profile["profile_id"],
-            "success_semantics": "phase04_vibration_success_evaluator",
+            "success_semantics": "pick_place.released_entry.v5",
             **({"task": self.task_spec.contract(self.grasp_region)} if self.task_spec is not None else {}),
         }
         if hasattr(self, "sim"):
@@ -1149,6 +1197,192 @@ class VibrationPickPlace(ShakeBenchEnv):
         observations.update(self.table_imu_provider.observation(self.sim))
         assert_policy_observation_is_clean(observations)
         return observations
+
+    def audit_compiled_model(self, sim_or_model=None):
+        """Audit compiled topology, canonical Can inertia, target, and pairs."""
+
+        if sim_or_model is None:
+            sim_or_model = self.sim
+        model = getattr(sim_or_model, "model", sim_or_model)
+        raw_model = getattr(model, "_model", model)
+
+        def parent_name(body_name):
+            body_id = int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_BODY, body_name))
+            if body_id < 0:
+                raise ShakeBenchMetricsError(f"compiled model is missing body {body_name!r}")
+            parent_id = int(raw_model.body_parentid[body_id])
+            return None if parent_id == 0 else mujoco.mj_id2name(raw_model, mujoco.mjtObj.mjOBJ_BODY, parent_id)
+
+        can_audit = audit_can_compiled_model(
+            sim_or_model,
+            self.can.root_body,
+            self.can.contact_geoms,
+            expected_mass_kg=self.object_mass_kg,
+            expected_com_m=self.can_com,
+            expected_inertia_kg_m2=self.can_inertia,
+        )
+        compiled_envelope = extract_can_collision_envelope(
+            sim_or_model,
+            self.can.root_body,
+            self.can.contact_geoms,
+        )
+        compiled_envelope.assert_matches(self.can_collision_envelope)
+        can_audit["collision_envelope"] = compiled_envelope.to_dict()
+        can_audit["placement_correction_z_offset_m"] = float(self.can_placement_z_offset_m)
+        contact_audit = audit_contact_pairs(
+            sim_or_model,
+            can_geom_names=self.can.contact_geoms,
+            table_geom_names=self.table_contact_geom_names,
+            target_bottom_geom_names=self.target_bottom_geom_names,
+            target_wall_geom_names=self.target_wall_geom_names,
+            finger_pad_geom_names=self.finger_pad_geom_names,
+            table_sliding_mu=self.table_object_sliding_mu,
+            target_sliding_mu=self.target_object_sliding_mu,
+            finger_sliding_mu=self.finger_object_sliding_mu,
+            contact_profile=self.physics_profile.contact,
+        )
+        target_spec = self.arena.target_container_spec
+        target_collision_names = list(self.target_collision_geom_names)
+        target_geometry = {}
+        target_body_names = {
+            mujoco.mj_id2name(
+                raw_model,
+                mujoco.mjtObj.mjOBJ_BODY,
+                int(raw_model.geom_bodyid[int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_GEOM, name))]),
+            )
+            for name in target_collision_names
+        }
+        if target_body_names != {self.arena.worktable_body_name}:
+            raise ShakeBenchMetricsError("target collision geoms are not rigid children of worktable")
+        for name in target_collision_names:
+            geom_id = int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_GEOM, name))
+            target_geometry[name] = {
+                "size_m": np.asarray(raw_model.geom_size[geom_id], dtype=float).tolist(),
+                "pos_m_in_worktable": np.asarray(raw_model.geom_pos[geom_id], dtype=float).tolist(),
+            }
+        if parent_name(self.can.root_body) is not None:
+            raise ShakeBenchMetricsError("Can must remain a direct world child")
+        if parent_name(self.robot_base_body_name) is not None:
+            raise ShakeBenchMetricsError("Panda base must be a direct world child")
+        for name in (self.robot_base_body_name, "robot_support"):
+            body_id = int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_BODY, name))
+            if (
+                body_id < 0
+                or raw_model.body_parentid[body_id] != 0
+                or raw_model.body_jntnum[body_id]
+                or raw_model.body_mocapid[body_id] >= 0
+            ):
+                raise ShakeBenchMetricsError(f"{name} must be rigidly fixed to world")
+        if parent_name(self.arena.worktable_body_name) != self.deck_config.deck_body_name:
+            raise ShakeBenchMetricsError("worktable is not a rigid child of the dynamic deck")
+        deck_audit = audit_compiled_deck_model(
+            sim_or_model,
+            self.deck_config,
+            self.deck_driver.role_handles,
+        )
+        worktable_audit = self.arena.audit_compiled_model(sim_or_model)
+        robot_base_id = int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_BODY, self.robot_base_body_name))
+
+        def body_ancestors(body_id):
+            ancestors = set()
+            current = int(body_id)
+            while current != 0:
+                ancestors.add(current)
+                current = int(raw_model.body_parentid[current])
+            return ancestors
+
+        mount_body_ids = [
+            body_id
+            for body_id in range(int(raw_model.nbody))
+            if body_id != robot_base_id and robot_base_id in body_ancestors(body_id)
+        ]
+        mount_bodies = {}
+        for body_id in mount_body_ids:
+            body_name = mujoco.mj_id2name(raw_model, mujoco.mjtObj.mjOBJ_BODY, body_id)
+            if body_name is None or not str(body_name).startswith("fixed_mount"):
+                continue
+            mount_bodies[str(body_name)] = {
+                "body_id": body_id,
+                "parent": parent_name(str(body_name)),
+                "mass_kg": float(raw_model.body_mass[body_id]),
+                "inertia_kg_m2": np.asarray(raw_model.body_inertia[body_id], dtype=float).tolist(),
+            }
+        mount_geoms = {}
+        for geom_id in range(int(raw_model.ngeom)):
+            body_id = int(raw_model.geom_bodyid[geom_id])
+            body_name = mujoco.mj_id2name(raw_model, mujoco.mjtObj.mjOBJ_BODY, body_id)
+            geom_name = mujoco.mj_id2name(raw_model, mujoco.mjtObj.mjOBJ_GEOM, geom_id)
+            if body_name is None or geom_name is None or not str(body_name).startswith("fixed_mount"):
+                continue
+            mount_geoms[str(geom_name)] = {
+                "body_name": str(body_name),
+                "geom_id": geom_id,
+                "type": int(raw_model.geom_type[geom_id]),
+                "size_m": np.asarray(raw_model.geom_size[geom_id], dtype=float).tolist(),
+                "contype": int(raw_model.geom_contype[geom_id]),
+                "conaffinity": int(raw_model.geom_conaffinity[geom_id]),
+                "world_position_m": np.asarray(self.sim.data.geom_xpos[geom_id], dtype=float).tolist(),
+            }
+        support_geometry = {}
+        for part in ("foundation", "mount_plate"):
+            geom_id = int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_GEOM, "robot_support_" + part))
+            if geom_id < 0:
+                raise ShakeBenchMetricsError(f"robot support MJCF is missing {part}")
+            support_geometry[part + "_pos_m"] = raw_model.geom_pos[geom_id].tolist()
+            support_geometry[part + "_half_size_m"] = raw_model.geom_size[geom_id].tolist()
+        robot_mount_audit = {
+            "requested_base_type": self.base_types,
+            "compiled_mount_type": self.robot_mount_type,
+            "robot_base_body_name": self.robot_base_body_name,
+            "support_body_name": "robot_support",
+            "support_parent": parent_name("robot_support"),
+            "support_geometry": support_geometry,
+            "robot_base_pose_in_world": {
+                "pos_m": np.asarray(raw_model.body_pos[robot_base_id], dtype=float).tolist(),
+                "quat_wxyz": np.asarray(raw_model.body_quat[robot_base_id], dtype=float).tolist(),
+            },
+            "bodies": mount_bodies,
+            "collision_geoms": mount_geoms,
+        }
+        result = {
+            "topology": {
+                "deck_body": self.deck_config.deck_body_name,
+                "can_parent": parent_name(self.can.root_body),
+                "robot_base_parent": parent_name(self.robot_base_body_name),
+                "robot_support_parent": parent_name("robot_support"),
+                "worktable_parent": parent_name(self.arena.worktable_body_name),
+                "worktable_body": self.arena.worktable_body_name,
+                "target_body": next(iter(target_body_names)),
+                "can_freejoint": can_audit["freejoint_names"],
+                "target_collision_geom_names": target_collision_names,
+            },
+            "deck": deck_audit,
+            "worktable": worktable_audit,
+            "object": can_audit,
+            "target_container": {
+                "center_xy_m": list(target_spec["center_xy_m"]),
+                "outer_xy_m": list(target_spec["outer_xy_m"]),
+                "inner_xy_m": list(target_spec["inner_xy_m"]),
+                "wall_thickness_m": target_spec["wall_thickness_m"],
+                "wall_height_m": target_spec["wall_height_m"],
+                "bottom_thickness_m": target_spec["bottom_thickness_m"],
+                "collision_geom_names": target_collision_names,
+                "collision_geometry": target_geometry,
+            },
+            "contacts": contact_audit,
+            **({"task": self.task_spec.contract(self.grasp_region)} if self.task_spec is not None else {}),
+            "physics_profile": self.physics_profile.audit(),
+            "robot_mount": robot_mount_audit,
+            **({"geometry_profile": self.geometry_profile} if self.geometry_profile else {}),
+            "scene_visual": {
+                "scene_id": self.scene_config.scene_id,
+                "geometry_variant": self.scene_config.geometry_variant,
+                "physics_effect": self.scene_config.physics_effect,
+                "enabled": self.scene_visual,
+            },
+        }
+        result["imu_mount"] = self.table_imu_provider.audit_compiled_mount(sim_or_model)
+        return result
 
     def reward(self, action=None):
         """Sparse reward using the same latched success definition."""

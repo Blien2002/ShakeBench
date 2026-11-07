@@ -2,14 +2,28 @@
 
 import xml.etree.ElementTree as ET
 
-from robosuite.utils.mjcf_utils import xml_path_completion
+import numpy as np
+from robosuite.utils.mjcf_utils import array_to_string, xml_path_completion
 
 BOARD_RADIUS_M = 0.062
 BOARD_HEIGHT_M = 0.012
 
 
 def add_ring_board(asset, body, contact_attributes, *, mass_kg=0.0):
-    """Attach one cylinder with its top at z=0; return collision names."""
+    """Attach a flat-faced support mesh and round visual with their tops at z=0."""
+    # A polygonal face gives MJWarp multiple support points instead of one cylinder rim contact.
+    angles = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+    vertices = [
+        [BOARD_RADIUS_M * np.cos(angle), BOARD_RADIUS_M * np.sin(angle), z]
+        for z in (-BOARD_HEIGHT_M / 2, BOARD_HEIGHT_M / 2)
+        for angle in angles
+    ]
+    ET.SubElement(
+        asset,
+        "mesh",
+        name="ring_board_support_mesh",
+        vertex=array_to_string(np.asarray(vertices).ravel()),
+    )
     ET.SubElement(
         asset,
         "texture",
@@ -29,12 +43,16 @@ def add_ring_board(asset, body, contact_attributes, *, mass_kg=0.0):
     names = ["ring_board_floor_collision"]
     floor_height = BOARD_HEIGHT_M
     for visual in (False, True):
+        shape = (
+            {"type": "cylinder", "size": f"{BOARD_RADIUS_M} {floor_height / 2}"}
+            if visual
+            else {"type": "mesh", "mesh": "ring_board_support_mesh"}
+        )
         ET.SubElement(
             body,
             "geom",
             name="ring_board_floor_visual" if visual else names[0],
-            type="cylinder",
-            size=f"{BOARD_RADIUS_M} {floor_height / 2}",
+            **shape,
             pos=f"0 0 {-floor_height / 2}",
             material="ring_wood",
             mass=str(0.0 if visual else mass_kg),

@@ -1,0 +1,24 @@
+{
+  "source_repository": "https://github.com/robocasa/robocasa",
+  "source_revision": "4f8a2980def75a55dff96b990745b83540425f09",
+  "source_assets": "https://huggingface.co/datasets/robocasa/robocasa-assets",
+  "source_instance": "objaverse/coffee_cup/coffee_cup_4",
+  "source_license": "CC-BY-4.0",
+  "adaptation": "Reuse unmodified brown paper-cup visual mesh and texture; omit separate lid mesh model_normalized_0; replace lid-inclusive collision hulls with 24 open tapered wall segments and a convex base; reduce visual gloss. Collision cone is an approximation to the scanned inner wall.",
+  "source_files": {
+    "model.xml": "5fd53ac7a3c4776ce508574f6bd8e18c1bc882237ab99ad380415de154c1311b",
+    "visual/model_normalized_1.obj": "05ba9fa546a13297e64824a40a7f5f0540d76687f4a2b5c4243ede802f565a8c",
+    "visual/image0.png": "39d9395bd573d43a7f4a3b06edc9bf7abf9417a670f91235dfee06a06c9e8df4"
+  },
+  "collision_geometry_m": {
+    "height": 0.09841466,
+    "source_base_z": -0.0575,
+    "floor_height": 0.0043473,
+    "inner_radius_floor": 0.0207553,
+    "inner_radius_mouth": 0.033174,
+    "wall_thickness": 0.001,
+    "segments": 24,
+    "base_bottom_radius": 0.021792,
+    "base_top_radius": 0.0227
+  }
+}

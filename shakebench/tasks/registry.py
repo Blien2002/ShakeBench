@@ -22,6 +22,7 @@ class TaskDefinition:
     arguments for env_factory. describe returns task_id and instruction strings.
     fingerprint returns a JSON-serializable execution identity, excluding IDs
     and split labels but including all poses, goals and random seeds.
+    lifecycle marks active execution or retired historical compatibility.
 
     env_factory accepts the shared Panda runtime options. Its environment uses
     robosuite's four-value step, exposes _get_observations(), control_freq,
@@ -36,6 +37,7 @@ class TaskDefinition:
     env_kwargs: Callable[[Mapping], dict]
     describe: Callable[[Mapping], dict]
     fingerprint: Callable[[Mapping], Any]
+    lifecycle: Callable[[Mapping], str] = lambda state: "active"
 
 
 _TASKS: dict[str, TaskDefinition] = {}
@@ -95,8 +97,22 @@ def describe_task(state: Mapping) -> dict[str, str]:
     return dict(result)
 
 
+def task_lifecycle(state: Mapping) -> str:
+    """Distinguish active execution from retained historical state adapters."""
+    status = get_task_definition(state).lifecycle(deepcopy(state))
+    if status not in {"active", "retired"}:
+        raise ValueError("task lifecycle must be active or retired")
+    return status
+
+
+def require_active_task(state: Mapping, *, consumer: str) -> None:
+    if task_lifecycle(state) == "retired":
+        name = describe_task(state)["task_id"]
+        raise ValueError(f"{consumer}: {name} is retired (legacy-only); historical state loading remains available")
+
+
 def register_state_loader(schema_id: str, loader: Callable[[Mapping], dict]) -> None:
-    """Register a loader that decodes one state schema into ``{"states": [...]}``, or raises.
+    """Register a verifier/loader returning states and authority, or raising.
 
     The loader must authenticate its own schema/version and deterministic state
     construction before returning. Built-in schemas are reserved. Extension
@@ -136,7 +152,7 @@ def load_extension_states(payload: Mapping) -> dict | None:
         identifiers.append(identifier)
     if len(set(identifiers)) != len(identifiers):
         raise ValueError("duplicate state_id in task asset")
-    return {"states": deepcopy(states)}
+    return {"states": deepcopy(states), "authority": {**result["authority"], "scoreable": False}}
 
 
 def require_pick_place(state: Mapping, *, consumer: str) -> None:

@@ -18,7 +18,17 @@ from robosuite.utils.mjcf_utils import array_to_string
 from shakebench.environments.base import ShakeBenchTask
 from shakebench.models import xml_path_completion
 from shakebench.models.arenas import ShakeBenchArena
-from shakebench.models.objects.ring_board import BOARD_HEIGHT_M, BOARD_RADIUS_M, add_ring_board
+from shakebench.models.objects.ring_board import (
+    BOARD_HEIGHT_M,
+    BOARD_RADIUS_M,
+)
+from shakebench.models.objects.ring_peg import (
+    PEG_HEAD_RADIUS_M,
+    PEG_HEIGHT_M,
+    PEG_RADIUS_M,
+    PEG_TOP_RADIUS_M,
+    add_ring_peg,
+)
 from shakebench.models.objects.rings import make_ring
 from shakebench.scene.config import configure_scene_rendering
 from shakebench.scene.geometry import DEFAULT_GEOMETRY_PROFILE
@@ -31,7 +41,11 @@ RINGS = {
     "large": {"outer_radius": 0.055, "inner_radius": 0.030, "rgba": [0.08, 0.28, 0.90, 1]},
     "small": {"outer_radius": 0.045, "inner_radius": 0.024, "rgba": [1.0, 0.85, 0.035, 1]},
 }
-RING_HALF_HEIGHT_M = 0.008
+# A 27 mm ring gives the Panda fingers more clearance above the tabletop.
+RING_HALF_HEIGHT_M = 0.0135
+RING_WM_TASK_VERSION = 6
+RING_WM_MIDDLE_OFFSET_MIN_M = 0.003
+RING_WM_MIDDLE_OFFSET_MAX_M = 0.006
 RING_SEGMENTS = 16
 RING_WALL_NORMALS = np.array(
     [
@@ -39,10 +53,6 @@ RING_WALL_NORMALS = np.array(
         for i in range(RING_SEGMENTS)
     ]
 )
-PEG_RADIUS_M = 0.018
-PEG_TOP_RADIUS_M = 0.009
-PEG_HEIGHT_M = 0.120
-PEG_HEAD_RADIUS_M = 0.0125
 HOLD_DURATION_S = 0.5
 HOLE_PENETRATION_TOLERANCE_M = 0.0005
 STATE_SCHEMA = "shakebench.ring_on_peg.states"
@@ -69,12 +79,24 @@ def default_state():
 
 
 def validate_state(state):
-    """Validate explicit horizontal, stationary starts without hidden randomness."""
-    required = set(default_state())
-    if not isinstance(state, Mapping) or not required <= set(state) or set(state) - required - {"split"}:
-        raise ValueError("ring state fields must match the explicit version 5 schema")
-    if state["task"] != {"task_type": "ring_on_peg", "version": 5} or type(state["task"]["version"]) is not int:
-        raise ValueError("expected ring_on_peg task version 5")
+    """Validate the historical state schema or explicit two-phase WM v6 starts."""
+    if not isinstance(state, Mapping):
+        raise ValueError("ring state must be a mapping")
+    task = state.get("task")
+    version = task.get("version") if isinstance(task, Mapping) else None
+    if type(version) is not int or task != {"task_type": "ring_on_peg", "version": version}:
+        raise ValueError("ring state must declare an exact task type and version")
+    base_fields = set(default_state())
+    if version == 5:
+        required = base_fields
+    elif version == RING_WM_TASK_VERSION:
+        required = base_fields | {"initial_phase"}
+    else:
+        raise ValueError(f"unsupported ring_on_peg task version {version}")
+    if not required <= set(state) or set(state) - required - {"split"}:
+        raise ValueError(f"ring state fields must match the explicit version {version} schema")
+    if version == RING_WM_TASK_VERSION and state["initial_phase"] not in {"raw", "middle"}:
+        raise ValueError("Ring WM v6 initial_phase must be raw or middle")
     if not isinstance(state["state_id"], str) or not state["state_id"].strip():
         raise ValueError("state_id must be a nonempty string")
     result = deepcopy(dict(state))
@@ -92,8 +114,21 @@ def validate_state(state):
         distance = np.linalg.norm(xy - peg_xy)
         if np.any(np.abs(xy) + radius > [0.325, 0.30]):
             raise ValueError("rings must lie entirely on the tabletop")
-        if distance < radius + PEG_RADIUS_M:
-            raise ValueError("initial rings must not intersect the wooden peg")
+        if version == 5:
+            if distance < radius + PEG_RADIUS_M:
+                raise ValueError("initial rings must not intersect the wooden peg")
+        elif state["initial_phase"] == "raw":
+            if distance < radius + BOARD_RADIUS_M:
+                raise ValueError("raw WM rings must start clear of the peg board")
+        elif name == "large":
+            if not RING_WM_MIDDLE_OFFSET_MIN_M <= distance <= RING_WM_MIDDLE_OFFSET_MAX_M:
+                raise ValueError("middle WM large ring must have a 3–6 mm eccentric offset from the peg")
+            if distance + radius > BOARD_RADIUS_M:
+                raise ValueError("middle WM large ring must remain fully supported by the board")
+            if distance > spec["inner_radius"] - PEG_RADIUS_M:
+                raise ValueError("middle WM large ring hole must clear the peg shaft")
+        elif distance < radius + BOARD_RADIUS_M:
+            raise ValueError("middle WM small ring must remain on the tabletop, clear of the board")
         if any(np.linalg.norm(xy - other) < radius + other_radius for other, other_radius in placed):
             raise ValueError("initial rings must not overlap")
         placed.append((xy, radius))
@@ -108,6 +143,26 @@ def validate_state(state):
         if type(state[key]) is not int or not 0 <= state[key] < 2**32:
             raise ValueError(f"{key} must be an integer in [0, 2**32)")
     return result
+
+
+def sample_wm_state(rng, *, initial_phase, state_id):
+    """Generate one reproducible v6 raw or eccentric-on-peg WM state."""
+    if initial_phase not in {"raw", "middle"}:
+        raise ValueError("initial_phase must be raw or middle")
+    state = sample_state(rng, state_id=state_id)
+    state["task"] = {"task_type": "ring_on_peg", "version": RING_WM_TASK_VERSION}
+    state["initial_phase"] = initial_phase
+    state["large_ring_yaw_rad"] = float(rng.uniform(-np.pi, np.pi))
+    state["small_ring_yaw_rad"] = float(rng.uniform(-np.pi, np.pi))
+    state["excitation_seed"] = int(rng.integers(0, 2**32, dtype=np.uint64))
+    state["imu_seed"] = int(rng.integers(0, 2**32, dtype=np.uint64))
+    if initial_phase == "middle":
+        angle = float(rng.uniform(-np.pi, np.pi))
+        offset = float(rng.uniform(RING_WM_MIDDLE_OFFSET_MIN_M, RING_WM_MIDDLE_OFFSET_MAX_M))
+        state["large_ring_xy_m"] = (
+            np.asarray(state["peg_xy_m"]) + offset * np.array([np.cos(angle), np.sin(angle)])
+        ).tolist()
+    return validate_state(state)
 
 
 def sample_state(rng, *, base_state=None, state_id=None):
@@ -139,19 +194,22 @@ def sample_state(rng, *, base_state=None, state_id=None):
 
 
 def load_states(payload):
-    """Load explicit development records; validate every pose and seed."""
+    """Load explicit non-scoreable development or Ring WM records."""
     if (
         payload.get("schema_id") != STATE_SCHEMA
         or type(payload.get("schema_version")) is not int
-        or payload["schema_version"] != 5
+        or payload["schema_version"] not in {5, RING_WM_TASK_VERSION}
     ):
         raise ValueError("unsupported ring state schema/version")
     if not isinstance(payload.get("states"), list) or not payload["states"]:
         raise ValueError("ring states must be a nonempty list")
     states = [validate_state(state) for state in payload["states"]]
+    expected_version = payload["schema_version"]
+    if any(state["task"]["version"] != expected_version for state in states):
+        raise ValueError("ring asset schema version must match every task state version")
     if len({state["state_id"] for state in states}) != len(states):
         raise ValueError("duplicate ring state_id")
-    return {"states": states}
+    return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
 class RingOnPeg(ShakeBenchTask):
@@ -162,7 +220,7 @@ class RingOnPeg(ShakeBenchTask):
         robots="Panda",
         *,
         ring_state=None,
-        free_peg=False,
+        free_peg=True,
         physics_profile="official",
         geometry_profile=DEFAULT_GEOMETRY_PROFILE,
         vibration=None,
@@ -176,13 +234,14 @@ class RingOnPeg(ShakeBenchTask):
         self._randomize_placement = ring_state is None
         self._placement_rng = np.random.default_rng(kwargs.get("seed"))
         self.ring_state = validate_state(default_state() if ring_state is None else ring_state)
-        self._init_worktable(self.ring_state, physics_profile, geometry_profile, vibration, imu_mode, imu_seed)
+        self.task_state = self.ring_state
+        self._init_worktable(self.task_state, physics_profile, geometry_profile, vibration, imu_mode, imu_seed)
         self._success = False
         self._stage = 0
         self._candidate_since = None
         self._conditions = {}
         self.use_object_obs = use_object_obs
-        self._init_robosuite(robots, controller_configs, self.ring_state, kwargs)
+        self._init_robosuite(robots, controller_configs, self.task_state, kwargs)
 
     def _load_model(self):
         super()._load_model()
@@ -228,77 +287,9 @@ class RingOnPeg(ShakeBenchTask):
             ]
         )
         contact["priority"] = "1"
-        self.board_contact_names = add_ring_board(
-            self.arena.asset, peg, contact, mass_kg=0.09 if self.free_peg else 0.0
+        self.board_contact_names, self.peg_contact_names = add_ring_peg(
+            self.arena.asset, peg, contact, free=self.free_peg
         )
-        shaft_height = PEG_HEIGHT_M - PEG_HEAD_RADIUS_M
-        # A convex frustum uses the same mesh for collision and appearance.
-        # Duplicate the seam positions so the two edges have independent texture coordinates.
-        angles = 2 * np.pi * (np.arange(65) % 64) / 64 + np.pi
-        vertices = [
-            [radius * np.cos(a), radius * np.sin(a), z]
-            for radius, z in ((PEG_RADIUS_M, 0), (PEG_TOP_RADIUS_M, shaft_height))
-            for a in angles
-        ]
-        faces = []
-        for i in range(64):
-            j = i + 1
-            faces.extend([[i, j, j + 65], [i, j + 65, i + 65]])
-        for i in range(1, 63):
-            faces.extend([[0, i + 1, i], [65, 65 + i, 66 + i]])
-        # Develop the frustum into an annular sector: equal physical texture scale
-        # along and around the taper, rather than stretching a rectangular UV strip.
-        slant = np.hypot(shaft_height, PEG_RADIUS_M - PEG_TOP_RADIUS_M)
-        sector = np.linspace(-np.pi, np.pi, 65) * (PEG_RADIUS_M - PEG_TOP_RADIUS_M) / slant
-        radii = np.array([PEG_RADIUS_M, PEG_TOP_RADIUS_M]) * slant / (PEG_RADIUS_M - PEG_TOP_RADIUS_M)
-        # The source is 1024x512: a 160x80 mm patch keeps its texels square.
-        uv = [[(r * np.cos(a) - radii.mean()) / 0.16 + 0.5, r * np.sin(a) / 0.08 + 0.5] for r in radii for a in sector]
-        ET.SubElement(
-            self.arena.asset,
-            "mesh",
-            name="ring_peg_frustum",
-            vertex=array_to_string(np.asarray(vertices).ravel()),
-            face=array_to_string(np.asarray(faces).ravel()),
-            texcoord=array_to_string(np.asarray(uv).ravel()),
-        )
-        ET.SubElement(
-            self.arena.asset,
-            "texture",
-            name="peg_fine_wood_texture",
-            type="2d",
-            file=xml_path_completion("textures/ambientcg_wood095_color_1k.png"),
-        )
-        ET.SubElement(
-            self.arena.asset,
-            "material",
-            name="peg_fine_wood",
-            texture="peg_fine_wood_texture",
-            texrepeat="1 1",
-            rgba="0.94 0.98 1 1",
-            emission="0.26",
-            specular="0.08",
-            shininess="0.12",
-        )
-        shapes = (
-            ("shaft", {"type": "mesh", "mesh": "ring_peg_frustum"}),
-            ("cap", {"type": "sphere", "size": str(PEG_HEAD_RADIUS_M), "pos": f"0 0 {shaft_height}"}),
-        )
-        self.peg_contact_names = []
-        peg_masses = {"shaft": 0.04, "cap": 0.005}
-        for name, attributes in shapes:
-            self.peg_contact_names.append(f"ring_peg_{name}_collision")
-            for visual in (False, True):
-                ET.SubElement(
-                    peg,
-                    "geom",
-                    name=f"ring_peg_{name}_{'visual' if visual else 'collision'}",
-                    **attributes,
-                    group=str(int(visual)),
-                    contype="0" if visual else "1",
-                    conaffinity="0" if visual else "1",
-                    mass=str(peg_masses[name] if self.free_peg and not visual else 0),
-                    material="peg_fine_wood",
-                )
         self.rings = {
             name: make_ring(f"{name}_ring", **spec, half_height=RING_HALF_HEIGHT_M, segments=RING_SEGMENTS)
             for name, spec in RINGS.items()
@@ -350,9 +341,11 @@ class RingOnPeg(ShakeBenchTask):
 
     def _reset_internal(self):
         super()._reset_internal()
+        self.reset_settle_duration_s = 0.0
         if not self.deterministic_reset:
             if self._randomize_placement:
                 self.ring_state = sample_state(self._placement_rng, base_state=self.ring_state)
+                self.task_state = self.ring_state
             if self.free_peg:
                 self.sim.data.set_joint_qpos(
                     "ring_peg_free_joint",
@@ -398,6 +391,7 @@ class RingOnPeg(ShakeBenchTask):
             adr = model.jnt_dofadr[self.sim.model.joint_name2id(ring.joints[0])]
             velocity_limits[adr + 3 : adr + 6] = 0.001 / RINGS[name]["outer_radius"]
         quiet = 0
+        self.reset_settle_duration_s = 0.0
         stride = max(1, round(0.1 / model.opt.timestep))
         previous_pose = data.qpos.copy()
         mean_velocity = np.zeros(model.nv)
@@ -413,6 +407,7 @@ class RingOnPeg(ShakeBenchTask):
             previous_pose[:] = data.qpos
             quiet = quiet + stride if np.all(np.abs(mean_velocity) < velocity_limits) else 0
             if quiet * model.opt.timestep >= 0.2:
+                self.reset_settle_duration_s = (step + 1) * model.opt.timestep
                 break
         else:
             raise RuntimeError("ring reset did not settle within 5 simulation seconds")
@@ -540,8 +535,17 @@ class RingOnPeg(ShakeBenchTask):
     def get_policy_task_context(self):
         return {
             "task_type": "ring_on_peg",
-            "version": 5,
+            "version": self.ring_state["task"]["version"],
             "scoreable": False,
+            "initial_phase": self.ring_state.get("initial_phase", "raw"),
+            "large_ring_peg_offset_xy_m": (
+                (
+                    np.asarray(self.ring_state["large_ring_xy_m"], dtype=float)
+                    - np.asarray(self.ring_state["peg_xy_m"], dtype=float)
+                ).tolist()
+                if self.ring_state.get("initial_phase") == "middle"
+                else None
+            ),
             "rings": deepcopy(RINGS),
             "placement_order": list(RINGS),
             "board_radius_m": BOARD_RADIUS_M,

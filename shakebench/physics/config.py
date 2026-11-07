@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from math import isfinite
@@ -56,6 +57,7 @@ OFFICIAL_FIELD_NAMES = (
     "osc_profile_id",
     "official_state_ids",
 )
+OFFICIAL_FIELDS = frozenset(OFFICIAL_FIELD_NAMES)
 
 # Official replay parameters are deliberately not hidden in the free-form
 # ``options`` mapping. Their values remain UNFROZEN in the Phase 01 draft.
@@ -73,6 +75,12 @@ OFFICIAL_PROVENANCE_FIELD_NAMES = (
     "official_state_manifest_hash",
     "freeze_status",
 )
+OFFICIAL_PROVENANCE_FIELDS = frozenset(OFFICIAL_PROVENANCE_FIELD_NAMES)
+
+# Phase 01 has no authority to freeze physics, controller, or protocol values.
+# Later phases may replace this explicit gate with a registered freeze record;
+# no user-supplied string can activate it in this phase.
+SCOREABLE_FREEZE_AUTHORITY = None
 
 
 class ShakeBenchConfigError(ValueError):
@@ -85,6 +93,22 @@ class UnknownFieldError(ShakeBenchConfigError):
 
 class InvalidOfficialFieldError(ShakeBenchConfigError):
     """Raised when an official field has invalid structure or value."""
+
+
+class InvalidProvenanceError(ShakeBenchConfigError):
+    """Raised when an official replay provenance value is invalid."""
+
+
+class UnfrozenOfficialFieldError(ShakeBenchConfigError):
+    """Raised when a scoreable configuration still contains ``UNFROZEN``."""
+
+
+class HiddenOfficialConfigurationError(ShakeBenchConfigError):
+    """Raised when score-affecting values are hidden in ``options``."""
+
+
+class OfficialConfigurationNotReadyError(ShakeBenchConfigError):
+    """Raised because later phases have not supplied freeze authority."""
 
 
 def _unknown_fields(mapping: Mapping[str, Any], allowed: set, path: str) -> None:
@@ -144,6 +168,24 @@ def _thaw_json_value(value: Any) -> JSONValue:
     return copy.deepcopy(value)
 
 
+def _find_unfrozen(value: Any, path: str) -> list:
+    """Return paths of every nested ``UNFROZEN`` sentinel."""
+
+    if isinstance(value, str):
+        return [path] if value == UNFROZEN else []
+    if isinstance(value, (list, tuple)):
+        paths = []
+        for index, item in enumerate(value):
+            paths.extend(_find_unfrozen(item, f"{path}[{index}]"))
+        return paths
+    if isinstance(value, Mapping):
+        paths = []
+        for key, item in value.items():
+            paths.extend(_find_unfrozen(item, f"{path}.{key}"))
+        return paths
+    return []
+
+
 def _number(value: Any, path: str, *, minimum: Optional[float] = None, strict: bool = False) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise InvalidOfficialFieldError(f"{path} must be a finite real number")
@@ -167,6 +209,109 @@ def _vector(value: Any, path: str, length: int, *, positive: bool = False, nonze
     return result
 
 
+def _nonempty_string(value: Any, path: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise InvalidOfficialFieldError(f"{path} must be a non-empty string")
+    return value
+
+
+def _hash_string(value: Any, path: str) -> str:
+    result = _nonempty_string(value, path)
+    if re.fullmatch(r"[0-9a-fA-F]{64}", result) is None:
+        raise InvalidProvenanceError(f"{path} must be a 64-character SHA-256 hex digest")
+    return result.lower()
+
+
+def _validate_solref(value: Any, path: str) -> tuple:
+    """Validate MuJoCo's complete two-value positive/direct solref vector."""
+
+    result = _vector(value, path, 2)
+    positive_format = result[0] > 0.0 and result[1] > 0.0
+    direct_format = result[0] < 0.0 and result[1] < 0.0
+    if not (positive_format or direct_format):
+        raise InvalidOfficialFieldError(
+            f"{path} must use two positive timeconst/dampratio values or two negative direct values"
+        )
+    return result
+
+
+def _validate_solimp(value: Any, path: str) -> tuple:
+    """Validate MuJoCo's complete ``[dmin, dmax, width, midpoint, power]``."""
+
+    result = _vector(value, path, 5)
+    dmin, dmax, width, midpoint, power = result
+    if not (0.0 <= dmin < dmax <= 1.0):
+        raise InvalidOfficialFieldError(f"{path}[0:2] must satisfy 0 <= dmin < dmax <= 1")
+    if width <= 0.0:
+        raise InvalidOfficialFieldError(f"{path}[2] width must be positive")
+    if not 0.0 <= midpoint <= 1.0:
+        raise InvalidOfficialFieldError(f"{path}[3] midpoint must be in [0, 1]")
+    if power <= 0.0:
+        raise InvalidOfficialFieldError(f"{path}[4] power must be positive")
+    return result
+
+
+def _validate_state_ids(value: Any, path: str) -> dict:
+    if not isinstance(value, Mapping):
+        raise InvalidOfficialFieldError(f"{path} must contain dev and official arrays")
+    _unknown_fields(value, {"dev", "official"}, path)
+    if set(value) != {"dev", "official"}:
+        raise InvalidOfficialFieldError(f"{path} must contain exactly dev and official arrays")
+    result = {}
+    expected_lengths = {"dev": 10, "official": 400}
+    all_ids = []
+    for key, expected_length in expected_lengths.items():
+        ids = value[key]
+        if not isinstance(ids, (list, tuple)) or len(ids) != expected_length:
+            raise InvalidOfficialFieldError(f"{path}.{key} must contain exactly {expected_length} IDs")
+        normalised = tuple(_nonempty_string(item, f"{path}.{key}[{index}]") for index, item in enumerate(ids))
+        if len(set(normalised)) != len(normalised):
+            raise InvalidOfficialFieldError(f"{path}.{key} contains duplicate IDs")
+        result[key] = normalised
+        all_ids.extend(normalised)
+    if len(set(all_ids)) != len(all_ids):
+        raise InvalidOfficialFieldError(f"{path} contains IDs shared by dev and official sets")
+    return result
+
+
+def _validate_condim(value: Any, path: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value not in {1, 3, 4, 6}:
+        raise InvalidOfficialFieldError(f"{path} must be one of MuJoCo condim values 1, 3, 4, 6")
+    return value
+
+
+def _validate_gamma(value: Any, path: str) -> float:
+    return _number(value, path, minimum=0.0, strict=True)
+
+
+def _validate_timestep(value: Any, path: str) -> float:
+    return _number(value, path, minimum=0.0, strict=True)
+
+
+def _validate_id(value: Any, path: str) -> str:
+    return _nonempty_string(value, path)
+
+
+OFFICIAL_VALIDATORS = {
+    "gamma_star": _validate_gamma,
+    "physics_timestep_s": _validate_timestep,
+    "deck_eq_solref": _validate_solref,
+    "deck_eq_solimp": _validate_solimp,
+    "deck_mass_kg": lambda value, path: _number(value, path, minimum=0.0, strict=True),
+    "deck_inertia_kg_m2": lambda value, path: _vector(value, path, 3, positive=True),
+    "isolator_fn_hz": lambda value, path: _vector(value, path, 6, positive=True),
+    "isolator_zeta": lambda value, path: _vector(value, path, 6, positive=True),
+    "isolator_k": lambda value, path: _vector(value, path, 6, positive=True),
+    "isolator_c": lambda value, path: _vector(value, path, 6, positive=True),
+    "contact_condim": _validate_condim,
+    "contact_solref": _validate_solref,
+    "contact_solimp": _validate_solimp,
+    "gripper_actuator_force": lambda value, path: _number(value, path, minimum=0.0, strict=True),
+    "osc_profile_id": _validate_id,
+    "official_state_ids": _validate_state_ids,
+}
+
+
 def default_official_fields() -> dict:
     """Return a fresh draft map for fields that later phases must freeze."""
 
@@ -177,6 +322,141 @@ def default_official_provenance() -> dict:
     """Return a fresh draft map for all replay-affecting provenance values."""
 
     return {name: UNFROZEN for name in OFFICIAL_PROVENANCE_FIELD_NAMES}
+
+
+def _validate_safety_limits(value: Any, path: str) -> dict:
+    if not isinstance(value, Mapping):
+        raise InvalidProvenanceError(f"{path} must be an object")
+    allowed = {
+        "max_displacement_m",
+        "max_frequency_hz",
+        "max_gamma",
+        "solver_clearance_m",
+        "solver_step_fraction",
+        "allowed_solver_step_m",
+        "min_samples_per_cycle",
+        "max_angle_rad",
+        "geometry",
+    }
+    _unknown_fields(value, allowed, path)
+    required = {
+        "max_displacement_m",
+        "max_frequency_hz",
+        "max_gamma",
+        "solver_clearance_m",
+        "solver_step_fraction",
+    }
+    missing = sorted(required - set(value))
+    if missing:
+        raise InvalidProvenanceError(f"{path} is missing required limit(s): {', '.join(missing)}")
+    result = {
+        "max_displacement_m": _number(value["max_displacement_m"], f"{path}.max_displacement_m", minimum=0.0),
+        "max_frequency_hz": _number(value["max_frequency_hz"], f"{path}.max_frequency_hz", minimum=0.0, strict=True),
+        "max_gamma": _number(value["max_gamma"], f"{path}.max_gamma", minimum=0.0),
+        "solver_clearance_m": _number(
+            value["solver_clearance_m"], f"{path}.solver_clearance_m", minimum=0.0, strict=True
+        ),
+        "solver_step_fraction": _number(
+            value["solver_step_fraction"], f"{path}.solver_step_fraction", minimum=0.0, strict=True
+        ),
+    }
+    if result["solver_step_fraction"] > 1.0:
+        raise InvalidProvenanceError(f"{path}.solver_step_fraction must be <= 1")
+    if "allowed_solver_step_m" in value:
+        allowed_step = _number(
+            value["allowed_solver_step_m"], f"{path}.allowed_solver_step_m", minimum=0.0, strict=True
+        )
+        expected_step = result["solver_clearance_m"] * result["solver_step_fraction"]
+        if allowed_step != expected_step:
+            raise InvalidProvenanceError(
+                f"{path}.allowed_solver_step_m must equal solver_clearance_m * solver_step_fraction"
+            )
+        result["allowed_solver_step_m"] = allowed_step
+    if "min_samples_per_cycle" in value:
+        samples = value["min_samples_per_cycle"]
+        if isinstance(samples, bool) or not isinstance(samples, int) or samples < 1:
+            raise InvalidProvenanceError(f"{path}.min_samples_per_cycle must be a positive integer")
+        result["min_samples_per_cycle"] = samples
+    if "max_angle_rad" in value and value["max_angle_rad"] is not None:
+        result["max_angle_rad"] = _number(value["max_angle_rad"], f"{path}.max_angle_rad", minimum=0.0)
+    if "geometry" in value:
+        if not isinstance(value["geometry"], Mapping):
+            raise InvalidProvenanceError(f"{path}.geometry must be an object")
+        result["geometry"] = _normalise_mapping(value["geometry"], f"{path}.geometry")
+    return result
+
+
+def validate_provenance(provenance: Mapping[str, Any], *, scoreable: bool = True) -> Mapping[str, JSONValue]:
+    """Validate explicit replay provenance and its safety-profile limits."""
+
+    if not isinstance(scoreable, bool):
+        raise ShakeBenchConfigError("scoreable must be a boolean")
+    normalised = _normalise_mapping(provenance, "provenance")
+    _unknown_fields(normalised, set(OFFICIAL_PROVENANCE_FIELD_NAMES), "provenance")
+    if scoreable:
+        missing = [name for name in OFFICIAL_PROVENANCE_FIELD_NAMES if name not in normalised]
+        if missing:
+            raise UnfrozenOfficialFieldError(
+                "Scoreable configuration is missing provenance field(s): " + ", ".join(missing)
+            )
+        unfrozen = []
+        for name, value in normalised.items():
+            unfrozen.extend(_find_unfrozen(value, f"provenance.{name}"))
+        if unfrozen:
+            raise UnfrozenOfficialFieldError(
+                "Scoreable configuration contains UNFROZEN provenance field(s): " + ", ".join(unfrozen)
+            )
+
+    for name, value in normalised.items():
+        if value == UNFROZEN:
+            continue
+        path = f"provenance.{name}"
+        if name in {"excitation_profile_id", "authored_spectrum_version", "safety_profile_id", "freeze_status"}:
+            if not isinstance(value, str) or not value.strip():
+                raise InvalidProvenanceError(f"{path} must be a non-empty string")
+            if name == "freeze_status" and value not in {"UNFROZEN", "candidate", "frozen"}:
+                raise InvalidProvenanceError(f"{path} must be UNFROZEN, candidate, or frozen")
+        elif name in {"excitation_profile_hash", "safety_profile_hash", "official_state_manifest_hash"}:
+            _hash_string(value, path)
+        elif name == "gravity_m_s2":
+            _number(value, path, minimum=0.0, strict=True)
+        elif name == "ramp_duration_s":
+            _number(value, path, minimum=0.0, strict=True)
+        elif name == "frequency_scale":
+            _number(value, path, minimum=0.0, strict=True)
+        elif name == "gamma_point_offset_m":
+            _vector(value, path, 3, nonzero=True)
+        elif name == "safety_profile_limits":
+            _validate_safety_limits(value, path)
+    return _freeze_json_value(normalised)
+
+
+def validate_official_fields(official_fields: Mapping[str, Any], *, scoreable: bool = True) -> Mapping[str, JSONValue]:
+    """Validate every official field and fail closed for scoreable configs."""
+
+    if not isinstance(scoreable, bool):
+        raise ShakeBenchConfigError("scoreable must be a boolean")
+    normalised = _normalise_mapping(official_fields, "official_fields")
+    _unknown_fields(normalised, set(OFFICIAL_FIELD_NAMES), "official_fields")
+    if scoreable:
+        missing = [name for name in OFFICIAL_FIELD_NAMES if name not in normalised]
+        if missing:
+            raise UnfrozenOfficialFieldError(
+                "Scoreable configuration is missing official field(s): " + ", ".join(missing)
+            )
+        unfrozen = []
+        for name, value in normalised.items():
+            unfrozen.extend(_find_unfrozen(value, f"official_fields.{name}"))
+        if unfrozen:
+            raise UnfrozenOfficialFieldError(
+                "Scoreable configuration contains UNFROZEN official field(s): " + ", ".join(unfrozen)
+            )
+
+    for name, value in normalised.items():
+        if value == UNFROZEN:
+            continue
+        OFFICIAL_VALIDATORS[name](value, f"official_fields.{name}")
+    return _freeze_json_value(normalised)
 
 
 @dataclass(frozen=True)
@@ -261,6 +541,33 @@ class ShakeBenchConfig:
         object.__setattr__(self, "provenance", _freeze_json_value(provenance))
         object.__setattr__(self, "options", _freeze_json_value(options))
 
+    @property
+    def is_scoreable(self) -> bool:
+        """Return the declared scoreability flag."""
+
+        return self.scoreable
+
+    @property
+    def extension_identity(self) -> ExtensionIdentity:
+        """Return the additive extension identity."""
+
+        return self.extension
+
+    def validate(self) -> "ShakeBenchConfig":
+        """Validate structure, provenance, hidden options, and freeze authority."""
+
+        validate_official_fields(self.official_fields, scoreable=self.scoreable)
+        validate_provenance(self.provenance, scoreable=self.scoreable)
+        if self.scoreable and self.options:
+            raise HiddenOfficialConfigurationError(
+                "scoreable configuration must not hide replay-affecting values in options"
+            )
+        if self.scoreable and SCOREABLE_FREEZE_AUTHORITY is None:
+            raise OfficialConfigurationNotReadyError(
+                "Phase 01 has no official freeze authority; later physics/controller/protocol evidence is required"
+            )
+        return self
+
     def to_dict(self) -> dict:
         """Serialize the complete configuration into a mutable deep copy."""
 
@@ -317,6 +624,16 @@ class ShakeBenchConfig:
             options=payload.get("options", {}),
         )
 
+    @classmethod
+    def from_json(cls, payload: str) -> "ShakeBenchConfig":
+        """Parse a JSON configuration string."""
+
+        try:
+            value = json.loads(payload)
+        except json.JSONDecodeError as exc:
+            raise ShakeBenchConfigError(f"invalid JSON: {exc.msg}") from exc
+        return cls.from_dict(value)
+
 
 def _coerce_config(config: Union[ShakeBenchConfig, Mapping[str, Any]]) -> ShakeBenchConfig:
     if isinstance(config, ShakeBenchConfig):
@@ -324,6 +641,12 @@ def _coerce_config(config: Union[ShakeBenchConfig, Mapping[str, Any]]) -> ShakeB
     if isinstance(config, Mapping):
         return ShakeBenchConfig.from_dict(config)
     raise ShakeBenchConfigError("expected ShakeBenchConfig or a configuration mapping")
+
+
+def validate_config(config: Union[ShakeBenchConfig, Mapping[str, Any]]) -> ShakeBenchConfig:
+    """Parse and validate a configuration, including scoreability gates."""
+
+    return _coerce_config(config).validate()
 
 
 def canonical_json(config: Union[ShakeBenchConfig, Mapping[str, Any]]) -> str:
@@ -486,25 +809,47 @@ def schema() -> dict:
     )
 
 
+CONFIG_SCHEMA = schema()
+Config = ShakeBenchConfig
+ConfigError = ShakeBenchConfigError
+hash_config = config_hash
+serialize_config = canonical_json
+
+
 __all__ = [
+    "CONFIG_SCHEMA",
+    "Config",
+    "ConfigError",
     "DEFAULT_TRACK",
     "EXTENSION_ID",
     "EXTENSION_VERSION",
     "ExtensionIdentity",
+    "HiddenOfficialConfigurationError",
     "InvalidOfficialFieldError",
+    "InvalidProvenanceError",
     "JSONValue",
     "OFFICIAL_FIELD_NAMES",
+    "OFFICIAL_FIELDS",
     "OFFICIAL_PROVENANCE_FIELD_NAMES",
+    "OFFICIAL_PROVENANCE_FIELDS",
+    "OfficialConfigurationNotReadyError",
     "PYTHON_PACKAGE",
     "SCHEMA_ID",
     "SCHEMA_VERSION",
+    "SCOREABLE_FREEZE_AUTHORITY",
     "ShakeBenchConfig",
     "ShakeBenchConfigError",
     "UNFROZEN",
     "UnknownFieldError",
+    "UnfrozenOfficialFieldError",
     "canonical_json",
     "config_hash",
     "default_official_fields",
     "default_official_provenance",
+    "hash_config",
     "schema",
+    "serialize_config",
+    "validate_config",
+    "validate_official_fields",
+    "validate_provenance",
 ]

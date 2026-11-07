@@ -1,0 +1,274 @@
+{
+  "schema_id": "shakebench.stack_bridge.states",
+  "schema_version": 1,
+  "states": [
+    {
+      "state_id": "bridge-00000600-push",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.16932742100101544,
+        -0.12967634699475986
+      ],
+      "bridge_yaw_rad": 0.0947332826550884,
+      "movable_xy_m": [
+        -0.028885627436473032,
+        -0.10096430180528915
+      ],
+      "movable_yaw_rad": 0.20565498540784696,
+      "arch_xy_m": [
+        -0.12171679115164846,
+        0.14490433111550072
+      ],
+      "arch_yaw_rad": -0.2120912048566252,
+      "requested_route": "push",
+      "excitation_seed": 600,
+      "imu_seed": 600,
+      "t0_s": 0.0
+    },
+    {
+      "state_id": "bridge-00000601-push",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.13872688134791616,
+        -0.12983390352507135
+      ],
+      "bridge_yaw_rad": 0.05080914213425505,
+      "movable_xy_m": [
+        0.0070030943767590975,
+        -0.1087319197614998
+      ],
+      "movable_yaw_rad": 0.07505279594513059,
+      "arch_xy_m": [
+        -0.1012209373991938,
+        0.18407304367968877
+      ],
+      "arch_yaw_rad": -0.09437789568406674,
+      "requested_route": "push",
+      "excitation_seed": 601,
+      "imu_seed": 601,
+      "t0_s": 0.0
+    },
+    {
+      "state_id": "bridge-00000602-push",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.16643002171073548,
+        -0.07675929053288628
+      ],
+      "bridge_yaw_rad": 0.09702970892509222,
+      "movable_xy_m": [
+        -0.038786684938081344,
+        -0.06501844072110449
+      ],
+      "movable_yaw_rad": 0.13747888958100157,
+      "arch_xy_m": [
+        -0.06605601239116618,
+        0.16113868615420615
+      ],
+      "arch_yaw_rad": 0.05586459422554302,
+      "requested_route": "push",
+      "excitation_seed": 602,
+      "imu_seed": 602,
+      "t0_s": 0.0
+    },
+    {
+      "state_id": "bridge-00000603-push",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.17008884814047254,
+        -0.10717035512249212
+      ],
+      "bridge_yaw_rad": -0.09598622384276509,
+      "movable_xy_m": [
+        -0.04268749198216351,
+        -0.12037007990078855
+      ],
+      "movable_yaw_rad": 0.010767408290785124,
+      "arch_xy_m": [
+        -0.08654091009748442,
+        0.13903743818598668
+      ],
+      "arch_yaw_rad": -0.14628092980458823,
+      "requested_route": "push",
+      "excitation_seed": 603,
+      "imu_seed": 603,
+      "t0_s": 0.0
+    },
+    {
+      "state_id": "bridge-00000604-grasp",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.17748244966598348,
+        -0.12183258470356956
+      ],
+      "bridge_yaw_rad": 0.12701961511628154,
+      "movable_xy_m": [
+        -0.007851116207231057,
+        0.12672358645852594
+      ],
+      "movable_yaw_rad": -0.11599720395297497,
+      "arch_xy_m": [
+        -0.134694586509986,
+        0.1728321227534079
+      ],
+      "arch_yaw_rad": -0.21480282466496686,
+      "requested_route": "grasp",
+      "excitation_seed": 604,
+      "imu_seed": 604,
+      "t0_s": 0.0
+    },
+    {
+      "state_id": "bridge-00000605-grasp",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.17448769964250965,
+        -0.08037154591227444
+      ],
+      "bridge_yaw_rad": 0.030480599614349124,
+      "movable_xy_m": [
+        -0.09096963740015118,
+        0.025204269838904895
+      ],
+      "movable_yaw_rad": -0.33514247144698134,
+      "arch_xy_m": [
+        -0.12533945480851189,
+        0.15955559038537542
+      ],
+      "arch_yaw_rad": 0.09547956065418661,
+      "requested_route": "grasp",
+      "excitation_seed": 605,
+      "imu_seed": 605,
+      "t0_s": 0.0
+    },
+    {
+      "state_id": "bridge-00000606-grasp",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.13820108081439272,
+        -0.0974246095196862
+      ],
+      "bridge_yaw_rad": -0.061431622983811635,
+      "movable_xy_m": [
+        -0.12938016313981882,
+        0.03480325027820344
+      ],
+      "movable_yaw_rad": 0.01794934517093616,
+      "arch_xy_m": [
+        -0.10668816751637974,
+        0.186900152022873
+      ],
+      "arch_yaw_rad": -0.025242117887432136,
+      "requested_route": "grasp",
+      "excitation_seed": 606,
+      "imu_seed": 606,
+      "t0_s": 0.0
+    },
+    {
+      "state_id": "bridge-00000607-grasp",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.1477616312402813,
+        -0.09154097175625507
+      ],
+      "bridge_yaw_rad": 0.1465388479728397,
+      "movable_xy_m": [
+        -0.22691332518641005,
+        0.020396416851644703
+      ],
+      "movable_yaw_rad": -0.24459022930718866,
+      "arch_xy_m": [
+        -0.1075034497870589,
+        0.13057034865503947
+      ],
+      "arch_yaw_rad": -0.2261238426542551,
+      "requested_route": "grasp",
+      "excitation_seed": 607,
+      "imu_seed": 607,
+      "t0_s": 0.0
+    },
+    {
+      "state_id": "bridge-00000608-grasp",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.1612211827759229,
+        -0.07742391461903544
+      ],
+      "bridge_yaw_rad": -0.08479396469382652,
+      "movable_xy_m": [
+        0.020471894357752735,
+        0.011922531487435137
+      ],
+      "movable_yaw_rad": 0.6925669364496918,
+      "arch_xy_m": [
+        -0.12882227631468732,
+        0.17468538336378742
+      ],
+      "arch_yaw_rad": -0.15481639260443597,
+      "requested_route": "grasp",
+      "excitation_seed": 608,
+      "imu_seed": 608,
+      "t0_s": 0.0
+    },
+    {
+      "state_id": "bridge-00000609-grasp",
+      "task": {
+        "task_type": "stack_bridge",
+        "version": 1
+      },
+      "fixed_xy_m": [
+        -0.13511499896789306,
+        -0.08570825725644207
+      ],
+      "bridge_yaw_rad": -0.06271190142290024,
+      "movable_xy_m": [
+        -0.122720709274872,
+        0.01117299878326422
+      ],
+      "movable_yaw_rad": 0.6822760261054868,
+      "arch_xy_m": [
+        -0.14193711069076562,
+        0.1762538944852572
+      ],
+      "arch_yaw_rad": -0.04439604783528878,
+      "requested_route": "grasp",
+      "excitation_seed": 609,
+      "imu_seed": 609,
+      "t0_s": 0.0
+    }
+  ],
+  "route_sampling": {
+    "unit": "successful_base_adjustment_episode",
+    "targets": {
+      "push": 4,
+      "grasp": 6
+    },
+    "provisional_thresholds": true
+  }
+}

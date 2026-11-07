@@ -22,6 +22,9 @@ class ShakeBenchPrivilegeError(ValueError):
     """Raised when privileged data crosses the explicit recorder boundary."""
 
 
+PrivilegeError = ShakeBenchPrivilegeError
+
+
 def _copy_value(value: Any) -> Any:
     if isinstance(value, np.ndarray):
         if value.dtype != object:
@@ -109,6 +112,10 @@ def assert_policy_observation_is_clean(observation: Mapping[str, Any]) -> None:
         )
 
 
+assert_no_privileged_leak = assert_policy_observation_is_clean
+audit_privilege_boundary = audit_policy_observation
+
+
 class PrivilegedRecorder:
     """In-memory recorder for full simulator truth.
 
@@ -181,12 +188,29 @@ def make_privileged_recorder(value: Any) -> Optional[PrivilegedRecorder]:
     raise ShakeBenchPrivilegeError("privileged_recorder must be a PrivilegedRecorder or callable callback")
 
 
+def namespace_snapshot(fields: Mapping[str, Any]) -> dict[str, Any]:
+    """Prefix a recorder-owned field mapping and validate it."""
+
+    if not isinstance(fields, Mapping):
+        raise ShakeBenchPrivilegeError("fields must be a mapping")
+    prefixed = {}
+    for key, value in fields.items():
+        if not isinstance(key, str):
+            raise ShakeBenchPrivilegeError("privileged field names must be strings")
+        prefixed[key if key.startswith(PRIVILEGED_NAMESPACE) else PRIVILEGED_NAMESPACE + key] = value
+    return _validate_privileged_mapping(prefixed)
+
+
 __all__ = [
     "PRIVILEGED_NAMESPACE",
     "PrivilegeAudit",
     "PrivilegedRecorder",
+    "PrivilegeError",
     "ShakeBenchPrivilegeError",
     "assert_policy_observation_is_clean",
+    "assert_no_privileged_leak",
     "audit_policy_observation",
+    "audit_privilege_boundary",
     "make_privileged_recorder",
+    "namespace_snapshot",
 ]

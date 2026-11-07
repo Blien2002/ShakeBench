@@ -187,7 +187,7 @@ def load_states(payload):
     states = [validate_state(s) for s in payload["states"]]
     if len({s["state_id"] for s in states}) != len(states):
         raise ValueError("duplicate state_id")
-    return {"states": states}
+    return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
 class PushT(ShakeBenchTask):

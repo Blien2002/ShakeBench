@@ -135,6 +135,21 @@ def workpiece_point_acceleration(
     return point_acceleration
 
 
+def authored_point_vertical_acceleration(
+    motion: MotionSample,
+    point_offset_m: Iterable[float],
+    *,
+    include_centripetal: bool = False,
+) -> np.ndarray:
+    """Return the authored workpiece-point vertical acceleration."""
+
+    return workpiece_point_acceleration(
+        motion,
+        point_offset_m,
+        include_centripetal=include_centripetal,
+    )[..., 2]
+
+
 @dataclass(frozen=True)
 class GammaCalibration:
     """Serializable result of an authored-command Gamma calibration.
@@ -335,6 +350,43 @@ def calibrate_gamma(
     )
 
 
+def level_scale_for_gamma(
+    gamma: float,
+    *,
+    seed: int = 0,
+    t0: float = 0.0,
+    active_axes: Iterable[str | int] | str | np.ndarray | None = None,
+    config: ExcitationConfig | Mapping[str, Any] | None = None,
+    time: Any | None = None,
+    duration_s: float | None = None,
+    sample_count: int = 20001,
+    point_offset_m: Iterable[float] | None = None,
+    support_normal: Iterable[float] | None = None,
+    gamma_definition: str = "normal_peak_v1",
+) -> float:
+    """Convert a requested linear authored Gamma to ``level_scale``."""
+
+    requested = _finite_float("gamma", gamma, minimum=0.0)
+    unit = calibrate_gamma(
+        seed=seed,
+        t0=t0,
+        level_scale=1.0,
+        active_axes=active_axes,
+        config=config,
+        time=time,
+        duration_s=duration_s,
+        sample_count=sample_count,
+        point_offset_m=point_offset_m,
+        support_normal=support_normal,
+        gamma_definition=gamma_definition,
+    )
+    if unit.unit_peak_factor <= 0.0:
+        if requested == 0.0:
+            return 0.0
+        raise CalibrationError("unit authored peak factor is zero")
+    return requested / unit.unit_peak_factor
+
+
 def build_vibration_program(vibration: Mapping[str, Any]) -> ExcitationProgram:
     """Parse the public vibration mapping, calibrate Gamma, and return one program."""
 
@@ -345,6 +397,10 @@ def build_vibration_program(vibration: Mapping[str, Any]) -> ExcitationProgram:
     if unknown:
         raise CalibrationError("unknown vibration field(s): " + ", ".join(repr(item) for item in unknown))
     mode = vibration.get("mode", "multisine_v1")
+    if mode in ("claude_v1", "claude_screenshot_v2"):
+        from shakebench.physics.vibration_protocol import build_protocol
+
+        return build_protocol(vibration)
     gamma = _finite_float("vibration.gamma", vibration.get("gamma", 0.0), minimum=0.0)
     if mode == "scenario_lines_v1":
         return _build_scenario_vibration(vibration, gamma)
@@ -422,7 +478,6 @@ def scenario_run_metadata(vibration: Mapping[str, Any]) -> dict[str, Any]:
     program = build_vibration_program(vibration)
     return {
         "vibration_semantics": {
-            "scenario_catalog_version": "canonical_v2",
             "gamma_definition": SCENARIO_GAMMA_DEFINITION,
             "gamma_meaning": "amplitude multiplier",
             "amplitude_multiplier": program.level_scale,
@@ -440,11 +495,15 @@ def scenario_run_metadata(vibration: Mapping[str, Any]) -> dict[str, Any]:
 def vibration_record(program: ExcitationProgram) -> dict[str, Any]:
     """Return the required replay identity for a configured vibration program."""
 
+    from shakebench.physics.vibration_protocol import is_protocol
+
+    if is_protocol(program):
+        return program.to_dict()
     if not isinstance(program, ExcitationProgram) or program.gamma_definition is None:
         raise CalibrationError("program was not built from a vibration config")
     payload = program.to_dict()
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-    record = {
+    return {
         "mode": program.mode,
         "mode_params": dict(program.mode_params),
         "mode_version": payload["mode_version"],
@@ -456,9 +515,6 @@ def vibration_record(program: ExcitationProgram) -> dict[str, Any]:
         "t0_s": program.t0,
         "program_hash": hashlib.sha256(encoded).hexdigest(),
     }
-    if program.mode == "scenario_lines_v1":
-        record["scenario_catalog_version"] = "canonical_v2"
-    return record
 
 
 __all__ = [
@@ -467,8 +523,10 @@ __all__ = [
     "GammaCalibration",
     "SCENARIO_GAMMA_DEFINITION",
     "scenario_run_metadata",
+    "authored_point_vertical_acceleration",
     "build_vibration_program",
     "calibrate_gamma",
+    "level_scale_for_gamma",
     "workpiece_point_acceleration",
     "vibration_record",
 ]

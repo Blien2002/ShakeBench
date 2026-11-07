@@ -7,7 +7,7 @@ support surface moves. A Panda arm is fixed to the foundation beside a worktable
 in a six-degree-of-freedom driven-platform scene. Reproducible excitation
 drives the table; an underside IMU measures its motion. Policies act at 20 Hz
 using the same seven-dimensional operational-space action interface across
-eight task families.
+thirteen task families.
 
 The benchmark provides task environments, packaged initial states and scene
 assets, camera and sensor observations, policy adapters, and synchronous and
@@ -31,14 +31,32 @@ setup. The evaluator resolves `pick_place` by default; pass
 | Push-T | `push_t` | Two target poses; pushing without lifting or grasping | `shakebench_push_t_states.json` |
 | Ring on peg | `ring_on_peg` | Place large and small rings in order | `shakebench_ring_on_peg_states.json` |
 | Ring on rail | `ring_on_rail` | Single blue ring placement | `shakebench_ring_on_rail_states.json` |
-| Stack blocks | `stack_blocks` | Plain and tapered-tenon joints; blue → green → yellow | `shakebench_stack_blocks_plain_states.json`, `shakebench_stack_blocks_tenon_states.json` |
+| Stack blocks | `stack_blocks` | Active: plain blue → green → yellow; tenon is historical only | `shakebench_stack_blocks_plain_states.json` |
 | Upright | `upright` | Mug, wine bottle, boxed drink and power drill | `shakebench_upright_states.json` |
 | Wine rack | `wine_rack` | Left/middle/right slots; wine and water bottles | `shakebench_wine_rack_states.json` |
+| Cup trap | `cup_trap` | Ping-pong ball, egg, tennis ball and low can | `shakebench_cup_trap_states.json`, `shakebench_cup_trap_egg_states.json`, `shakebench_cup_trap_tennis_ball_states.json`, `shakebench_cup_trap_low_can_states.json` |
+| Edge rescue | `edge_rescue` | Current v6: tennis ball, sideways thermos and tomato; historical states keep their original rules | `shakebench_edge_rescue_eval_states_v6.json` |
+| Rail return | `rail_return` | v9 passive coupled locomotive/wagon; randomized station and travel direction | `shakebench_rail_return_states.json` |
+| Hook return | `hook_return` | v11 free pedestal return with an open hook | `shakebench_hook_return_eval_states.json` |
+| Stack bridge | `stack_bridge` | Active v3: fixed blue base, movable green base, yellow arch and one of two targets | `shakebench_stack_bridge_states.json` |
 
 Paths above are relative to `shakebench/models/assets/`. State counts, split
 labels and task versions are encoded in the files. Some bundled states are
 development or training states: a filename alone does not establish that a state
 is held out. Select evaluation states using the encoded split and task version.
+
+Tenon stacking and bridge v1/v2 states remain readable for historical replay.
+Both evaluation runners reject these retired tasks before constructing a policy
+or simulator. The runtime also rejects them unless historical replay is explicitly
+requested. The ring v6 banks include raw/middle starts; the IL bank is training
+only. Upright's bundled states are also labelled training, not held-out evaluation.
+The new EdgeRescue v6 evaluation bank uses independent seeds and is checked
+against every packaged EdgeRescue training bank.
+
+Wine task v11 is an opt-in two-slot C945 compiled-model compatibility path,
+selected by explicit v11 states. It preserves the frozen local models and their
+hash checks and requires MuJoCo **3.9.0**. Its bundled interface starts are not
+a validated held-out distribution; the standard WineRack state bank remains v10.
 
 ## Physics, vibration and success
 
@@ -64,10 +82,33 @@ friction 0.50 (pusher 0.50, other official contacts 0.30). Water bottles use
 Plain stacking permits correctly ordered, staggered stable supports; released
 placement, contact, stability and order checks remain required.
 
-Each environment owns its success and task-rule checks. Ring placement requires
-the specified order and released, stable placement. Wine rack success requires
-the correct slot, alignment, support and release. Success is latched once
-achieved; intermediate metrics are kept out of policy observations.
+Each environment owns its success and task-rule checks. Current rules include:
+
+- **Pick-place:** `pick_place.released_entry.v5` requires a strict majority of
+  collision vertices inside the basket footprint, an inside vertex below the rim
+  without floor penetration, measured open jaws, an open actuator target and no
+  gripper/object contact. Success latches immediately; bottom support, low speed
+  and dwell time are not gates.
+- **Ring on peg:** a free pedestal and 27 mm rings; blue then yellow, released and
+  stable for 0.5 s at each stage. Ring v5 and explicit raw/middle v6 starts load.
+- **Plain stacking:** correctly ordered staggered supports remain valid; tenon is retired.
+- **Cup trap:** contain the complete object, release the cup and maintain all
+  capture conditions continuously for 1 s; invalid physics overrides success.
+- **Edge rescue:** current v6 requires at least 2/3 projected safe-zone coverage,
+  support, release and a continuous 0.75 s hold. Collection's 0.75 coverage
+  threshold is not used for policy evaluation. Legacy states retain their rules.
+- **Rail return:** real coupling/towing provenance, target retention and a
+  continuous 1 s released hold. Success reflects current readiness rather than
+  remaining latched after the condition breaks.
+- **Hook return:** actual hook use, correct return pose, support and disengagement
+  for 0.75 s; direct manipulation and task failures remain latched violations.
+- **Stack bridge v3:** movable-base COM inside the selected reference, arch above
+  both bases and real arch-bottom support on both bases. Stability, route and
+  release remain diagnostics rather than additional success gates.
+- **Wine rack:** correct slot, alignment, both support rails and release for 0.5 s.
+
+Intermediate truth and success diagnostics stay outside policy observations.
+Task-rule violations take precedence over a success latch.
 
 The runner reports success over **all attempted episodes**. Policy errors and
 timeouts stay in that denominator; invalid execution is reported separately.
@@ -77,6 +118,11 @@ The JSON records are experimental evidence, not certified leaderboard scores.
 ## Optional vibration scenarios
 
 The opt-in `scenario_lines_v1` mode provides S1 rocking, S2 rough-road motion, S3 orbital motion (10 mm primary radius / 20 mm diameter at the deck origin), and S4 alternating press shocks. Here `gamma` is an amplitude multiplier (`scenario_level_v1`), so scenario gamma=1 is not equivalent to the existing peak-calibrated benchmark gamma=1. Defaults, gamma=0, scoring and IMU conventions are preserved.
+
+The current runtime also accepts explicit `claude_v1` (old-standard L1, gamma
+0 or 1) and `claude_screenshot_v2` protocols. Their warm-up, replay parameters
+and clock metadata follow the development runtime. Do not compare these
+protocol intensities with legacy peak-calibrated gamma as if they were equivalent.
 
 Run `python -m shakebench.scripts.evaluate_scenarios --policy my_policy:make_policy --state-ids shakebench-dev-v0-000 --output-dir out/scenarios` for the optional four-scenario workload. The suite JSON records the canonical S1–S4 definitions and replay parameters.
 
@@ -334,11 +380,21 @@ The seven published directories are:
 - `shakebench_upright_400`
 - `shakebench_wine_rack_300`
 
-Eight evaluation environments and seven training directories are distinct
+Thirteen evaluation task families and seven training directories are distinct
 inventories: no ring-on-rail training directory is currently listed. Follow the
 dataset card for versions, format and provenance; pin a dataset revision rather
 than relying on mutable `main`. Train in your model framework: the repository
 provides the evaluation boundary, not a training/collection runner.
+
+
+## Runtime synchronization (2026-11-07)
+
+Task implementations, success predicates, state validation, scene/contact assets
+and vibration protocols follow the development workspace snapshot based on
+`ef22f293`, including its current uncommitted task changes. The evaluation-only
+module layout, model-agnostic policy interface and pinned upstream robosuite
+remain in place. Collection, Oracle controllers, teleoperation and training
+entry points are excluded.
 
 ## Package checks
 

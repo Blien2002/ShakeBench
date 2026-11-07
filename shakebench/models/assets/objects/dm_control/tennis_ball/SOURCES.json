@@ -1,0 +1,34 @@
+{
+  "schema_id": "shakebench.third_party_asset",
+  "schema_version": 1,
+  "asset": "dm_control tennis ball",
+  "authors": "The dm_control Authors (Google DeepMind)",
+  "license": "Apache-2.0",
+  "source_mjcf": "https://github.com/google-deepmind/dm_control/blob/main/dm_control/suite/dog.xml",
+  "source_texture": "https://github.com/google-deepmind/dm_control/blob/main/dm_control/suite/dog_assets/tennis_ball.png",
+  "license_url": "https://github.com/google-deepmind/dm_control/blob/main/LICENSE",
+  "upstream_sha256": {
+    "dog.xml": "ef63b1aabd9c318e0f8302995348b2750f21a1e49234beeca27a49d50e54067f",
+    "tennis_ball.png": "35071772f888547bb3b082e4c6db617772ff7614ed26a284a43e71b9ef51d6b6",
+    "LICENSE": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+  },
+  "modifications": [
+    "Extract the ball geometry and texture/material, without the dog or scene.",
+    "Namespace texture/material names and make the material matte.",
+    "Use literature radius 0.033 m, mass 0.0574 kg and inertia factor 0.55; see shared EdgeRescue physics.json for primary references.",
+    "CupTrap uses calibrated normal contact on its rigid table and retains task contact profiles for the cup and gripper; upstream bouncy defaults are not imported.",
+    "Texture pixels are unchanged.",
+    "Replace the heavy-load rolling proxy with Cross2015 light-load smooth-wood free rolling, using D=(1+k)*R*mu_R; phenolic contact remains an unmeasured transfer."
+  ],
+  "sha256": {
+    "model.xml": "c83b3635831ea50c3e992990b4730dc84f2e1e7e45d1222e210e44e1ea50949a",
+    "tennis_ball.png": "35071772f888547bb3b082e4c6db617772ff7614ed26a284a43e71b9ef51d6b6",
+    "LICENSE": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+  },
+  "physics_specification": "../../edge_rescue/tennis_ball/physics.json",
+  "physics_provenance": {
+    "source": "objects/edge_rescue/tennis_ball/physics.json",
+    "shared_at_runtime": true,
+    "note": "CupTrap reads the EdgeRescue asset directly; no independent physics snapshot."
+  }
+}

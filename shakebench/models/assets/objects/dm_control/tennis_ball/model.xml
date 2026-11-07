@@ -1,0 +1,22 @@
+<!--
+Derived from google-deepmind/dm_control, dm_control/suite/dog.xml.
+Licensed under the Apache License, Version 2.0; see LICENSE.
+ShakeBench modifications: extract the ball; namespace its texture/material;
+use literature radius, mass and inertia, with the calibrated contact in physics.json;
+make its finish matte. CupTrap supplies explicit surface contact pairs.
+-->
+<mujoco model="shakebench_dm_control_tennis_ball">
+  <asset>
+    <texture name="cup_trap_tennis_ball_texture" file="tennis_ball.png" gridsize="3 4" gridlayout=".U..LFRB.D.."/>
+    <material name="cup_trap_ball_matte" texture="cup_trap_tennis_ball_texture" specular="0.02" shininess="0.05"/>
+  </asset>
+  <worldbody>
+    <body name="ball">
+      <freejoint name="ball_root"/>
+      <inertial pos="0 0 0" mass="0.0574" diaginertia="3.437973e-05 3.437973e-05 3.437973e-05"/>
+      <geom type="sphere" size="0.033" material="cup_trap_ball_matte" mass="0.0574"
+            condim="6" friction="0.23 0.0001 0.00076725"
+            solref="-600000 -152.82928466796875" solimp="0.9 0.998 0.001 0.5 2"/>
+    </body>
+  </worldbody>
+</mujoco>

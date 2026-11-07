@@ -34,6 +34,7 @@ WORKTABLE_COLLISION_GEOM_NAME = "table_collision"
 WORKTABLE_VISUAL_GEOM_NAME = "table_visual"
 WORKTABLE_TOP_SITE_NAME = "table_top"
 TABLE_IMU_SITE_NAME = "table_imu_site"
+ISOLATED_WORKTABLE_ROLE = "isolated_worktable"
 ISOLATOR_JOINT_NAMES = {axis: f"isolator_{axis}" for axis in AXES}
 #: Arena textures owned by the upstream robosuite package, not by ShakeBench.
 SHARED_TEXTURE_FILES = frozenset({"steel-brushed.png"})
@@ -53,6 +54,15 @@ TARGET_CONTAINER_WALL_THICKNESS_M = 0.008
 TARGET_CONTAINER_OUTER_XY_M = (0.18, 0.16)
 TARGET_CONTAINER_WALL_HEIGHT_M = 0.035
 TARGET_CONTAINER_BOTTOM_THICKNESS_M = 0.012
+
+CANONICAL_TARGET_CONTAINER = {
+    "center_xy_m": TARGET_CONTAINER_CENTER_XY_M,
+    "outer_xy_m": TARGET_CONTAINER_OUTER_XY_M,
+    "wall_thickness_m": TARGET_CONTAINER_WALL_THICKNESS_M,
+    "inner_xy_m": TARGET_CONTAINER_INNER_XY_M,
+    "wall_height_m": TARGET_CONTAINER_WALL_HEIGHT_M,
+    "bottom_thickness_m": TARGET_CONTAINER_BOTTOM_THICKNESS_M,
+}
 
 
 class ShakeBenchArenaError(ValueError):
@@ -274,6 +284,47 @@ class ShakeBenchArena(Arena):
         return np.asarray(self.bottom_pos, dtype=float) + np.asarray(self.table_offset, dtype=float)
 
     @property
+    def deck_body_handles(self) -> dict[str, str]:
+        """Return the explicit role-to-body mapping for deck assembly."""
+
+        handles = dict(self.scene_inventory.role_handles)
+        handles[ISOLATED_WORKTABLE_ROLE] = self.worktable_body_name
+        return handles
+
+    def make_deck_processor(self, config=None, *, body_handles=None, required_roles=None):
+        """Build the Phase 02 processor with this arena's worktable handle.
+
+        Additional roles (for example an explicit Panda base) may be supplied
+        by the task assembly.  No body name is inferred by this helper.
+        """
+
+        from shakebench.physics.deck import make_deck_xml_processor
+
+        handles = self.deck_body_handles
+        if body_handles is not None:
+            if not isinstance(body_handles, Mapping):
+                raise ShakeBenchArenaError("body_handles must be a role-to-body mapping")
+            for role, body_name in body_handles.items():
+                if role in handles and handles[role] != body_name:
+                    raise ShakeBenchArenaError(f"body role {role!r} is already bound to {handles[role]!r}")
+                if body_name in handles.values() and role not in handles:
+                    raise ShakeBenchArenaError(f"body {body_name!r} is already assigned to an arena role")
+                handles[role] = body_name
+        if required_roles is None:
+            required_roles = (ISOLATED_WORKTABLE_ROLE,)
+        return make_deck_xml_processor(
+            config=config,
+            body_handles=handles,
+            required_roles=required_roles,
+        )
+
+    def process_deck_xml(self, xml_string: str | None = None, config=None, **kwargs) -> str:
+        """Apply :meth:`make_deck_processor` to this arena or a merged task XML."""
+
+        source = self.get_xml() if xml_string is None else xml_string
+        return self.make_deck_processor(config=config, **kwargs)(source)
+
+    @property
     def target_container_spec(self) -> dict[str, Any]:
         """Return the frozen Phase 04 target-container geometry contract."""
 
@@ -422,6 +473,10 @@ class ShakeBenchArena(Arena):
             self.table_body.append(visual)
             self.target_container_geom_names[name] = name
 
+    @property
+    def target_container_added(self) -> bool:
+        return self._target_container_added
+
     def set_visual_layer(self, enabled: bool) -> None:
         """Toggle display alpha while retaining the exact physics model."""
 
@@ -450,12 +505,131 @@ class ShakeBenchArena(Arena):
 
         return tuple(self._visual_geom_names)
 
+    def audit_compiled_model(self, sim_or_model: Any, *, tolerance: float = 1e-10) -> dict[str, Any]:
+        """Assert the compiled worktable mass, joints, limits and visual layer."""
+
+        import mujoco
+
+        model = getattr(sim_or_model, "model", sim_or_model)
+        raw_model = getattr(model, "_model", model)
+        body_id = int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_BODY, self.worktable_body_name))
+        if body_id < 0:
+            raise ShakeBenchArenaError(f"compiled model is missing body {self.worktable_body_name!r}")
+        if not np.isclose(raw_model.body_mass[body_id], self.isolator_parameters.mass_kg, rtol=0.0, atol=tolerance):
+            raise ShakeBenchArenaError("compiled worktable mass differs from explicit inertial")
+        if not np.allclose(
+            raw_model.body_inertia[body_id], self.isolator_parameters.inertia_kg_m2, rtol=0.0, atol=tolerance
+        ):
+            raise ShakeBenchArenaError("compiled worktable inertia differs from explicit inertial")
+        if not np.allclose(raw_model.body_ipos[body_id], (0.0, 0.0, 0.0), rtol=0.0, atol=tolerance):
+            raise ShakeBenchArenaError("compiled worktable COM is not at its body origin")
+
+        joint_audit = {}
+        if self.worktable_mount == "rigid":
+            owned = [
+                mujoco.mj_id2name(raw_model, mujoco.mjtObj.mjOBJ_JOINT, joint_id)
+                for joint_id in range(int(raw_model.njnt))
+                if int(raw_model.jnt_bodyid[joint_id]) == body_id
+            ]
+            if owned:
+                raise ShakeBenchArenaError(f"rigid worktable mount must not own joints: {owned}")
+        for index, axis in enumerate(AXES if self.worktable_mount == "isolated" else ()):
+            name = ISOLATOR_JOINT_NAMES[axis]
+            joint_id = int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_JOINT, name))
+            if joint_id < 0:
+                raise ShakeBenchArenaError(f"compiled model is missing joint {name!r}")
+            expected_type = mujoco.mjtJoint.mjJNT_SLIDE if index < 3 else mujoco.mjtJoint.mjJNT_HINGE
+            if int(raw_model.jnt_type[joint_id]) != int(expected_type):
+                raise ShakeBenchArenaError(f"compiled joint {name!r} has the wrong type")
+            if not np.allclose(raw_model.jnt_axis[joint_id], np.eye(3)[index % 3], rtol=0.0, atol=tolerance):
+                raise ShakeBenchArenaError(f"compiled joint {name!r} has the wrong axis")
+            if not np.allclose(raw_model.jnt_pos[joint_id], (0.0, 0.0, 0.0), rtol=0.0, atol=tolerance):
+                raise ShakeBenchArenaError(f"compiled joint {name!r} does not pass through the worktable origin")
+            if not np.isclose(
+                raw_model.jnt_stiffness[joint_id],
+                self.isolator_parameters.stiffness[index],
+                rtol=0.0,
+                atol=tolerance,
+            ):
+                raise ShakeBenchArenaError(f"compiled joint {name!r} stiffness differs from derived k")
+            dof_id = int(raw_model.jnt_dofadr[joint_id])
+            if not np.isclose(
+                raw_model.dof_damping[dof_id],
+                self.isolator_parameters.damping[index],
+                rtol=0.0,
+                atol=tolerance,
+            ):
+                raise ShakeBenchArenaError(f"compiled joint {name!r} damping differs from derived c")
+            qpos_id = int(raw_model.jnt_qposadr[joint_id])
+            if not np.isclose(
+                raw_model.qpos_spring[qpos_id],
+                self.isolator_parameters.springref[index],
+                rtol=0.0,
+                atol=tolerance,
+            ):
+                raise ShakeBenchArenaError(f"compiled joint {name!r} springref differs from preload")
+            limit = self.isolator_config.limits[index]
+            if not bool(raw_model.jnt_limited[joint_id]):
+                raise ShakeBenchArenaError(f"compiled joint {name!r} is missing its fail-closed limit")
+            if not np.allclose(raw_model.jnt_range[joint_id], (-limit, limit), rtol=0.0, atol=tolerance):
+                raise ShakeBenchArenaError(f"compiled joint {name!r} range differs from its safety limit")
+            joint_audit[axis] = {
+                "name": name,
+                "id": joint_id,
+                "type": "slide" if index < 3 else "hinge",
+                "axis": np.asarray(raw_model.jnt_axis[joint_id], dtype=float).tolist(),
+                "stiffness": float(raw_model.jnt_stiffness[joint_id]),
+                "damping": float(raw_model.dof_damping[dof_id]),
+                "springref": float(raw_model.qpos_spring[qpos_id]),
+                "range": np.asarray(raw_model.jnt_range[joint_id], dtype=float).tolist(),
+                "limited": bool(raw_model.jnt_limited[joint_id]),
+            }
+        visual_audit = {}
+        for name in self.visual_geom_names:
+            geom_id = int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_GEOM, name))
+            if geom_id < 0:
+                raise ShakeBenchArenaError(f"compiled model is missing visual geom {name!r}")
+            if int(raw_model.geom_contype[geom_id]) != 0 or int(raw_model.geom_conaffinity[geom_id]) != 0:
+                raise ShakeBenchArenaError(f"visual geom {name!r} contributes to contact")
+            visual_audit[name] = {
+                "id": geom_id,
+                "contype": int(raw_model.geom_contype[geom_id]),
+                "conaffinity": int(raw_model.geom_conaffinity[geom_id]),
+            }
+        collision_id = int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_GEOM, WORKTABLE_COLLISION_GEOM_NAME))
+        if collision_id < 0:
+            raise ShakeBenchArenaError("compiled model is missing tabletop collision geometry")
+        result = {
+            "body_name": self.worktable_body_name,
+            "body_id": body_id,
+            "worktable_mount": self.worktable_mount,
+            "mass_kg": float(raw_model.body_mass[body_id]),
+            "com_m": np.asarray(raw_model.body_ipos[body_id], dtype=float).tolist(),
+            "inertia_kg_m2": np.asarray(raw_model.body_inertia[body_id], dtype=float).tolist(),
+            "joints": joint_audit,
+            "visual_geoms": visual_audit,
+            "collision_geom": {
+                "name": WORKTABLE_COLLISION_GEOM_NAME,
+                "id": collision_id,
+                "contype": int(raw_model.geom_contype[collision_id]),
+                "conaffinity": int(raw_model.geom_conaffinity[collision_id]),
+            },
+        }
+        if int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_BODY, "deck")) >= 0:
+            from shakebench.scene.config import audit_compiled_scene, scene_clearance_report
+
+            result["scene"] = audit_compiled_scene(sim_or_model, self.scene_config).to_dict()
+            if hasattr(sim_or_model, "data") or hasattr(sim_or_model, "_data"):
+                result["scene_clearance"] = scene_clearance_report(sim_or_model, self.scene_config).to_dict()
+        return result
+
 
 __all__ = [
     "WORKTABLE_BODY_NAME",
     "WORKTABLE_COLLISION_GEOM_NAME",
     "WORKTABLE_VISUAL_GEOM_NAME",
     "WORKTABLE_TOP_SITE_NAME",
+    "ISOLATED_WORKTABLE_ROLE",
     "ISOLATOR_JOINT_NAMES",
     "TARGET_CONTAINER_CENTER_XY_M",
     "TARGET_CONTAINER_OUTER_XY_M",
@@ -463,6 +637,7 @@ __all__ = [
     "TARGET_CONTAINER_INNER_XY_M",
     "TARGET_CONTAINER_WALL_HEIGHT_M",
     "TARGET_CONTAINER_BOTTOM_THICKNESS_M",
+    "CANONICAL_TARGET_CONTAINER",
     "ShakeBenchArenaError",
     "ShakeBenchArena",
 ]

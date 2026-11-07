@@ -1,0 +1,30 @@
+{
+  "source": "Original authored typography and schematic; no external images. Rendered with Pillow and DejaVu Sans.",
+  "purpose": "Static equipment identification and measurement-chain signage for the ShakeBench vibration laboratory.",
+  "files": {
+    "lab_board": {
+      "filename": "shakebench_vibration_lab_board.png",
+      "sha256": "d8009cabcd63e8dd123a0838dc66c464014349dd0cc88ac5d19d81a99348fb30"
+    },
+    "hydraulic_plate": {
+      "filename": "shakebench_vibration_hydraulic_plate.png",
+      "sha256": "7d63c3fb7e15fc29b2d0b8b5826f975aff7fbe448457385b3e33cad2cf8f8029"
+    },
+    "daq_plate": {
+      "filename": "shakebench_vibration_daq_plate.png",
+      "sha256": "6fa466220cb6df01425dd58ba9fa98da82d786d6d7979bd96d30faa8a6b50685"
+    },
+    "zone_mark": {
+      "filename": "shakebench_vibration_zone_mark.png",
+      "sha256": "ae9d7670fa6b4e4aa76daeb33e70165cc874dc43e0b3d81eba456fd417525fc7"
+    },
+    "hydraulic_gauge_0": {
+      "filename": "shakebench_vibration_hydraulic_gauge_0.png",
+      "sha256": "18a7a33c1f9e7e10baaa4f3a1f65424858c1590f186f412ae912b47ad05e7714"
+    },
+    "hydraulic_gauge_1": {
+      "filename": "shakebench_vibration_hydraulic_gauge_1.png",
+      "sha256": "8350f7b5ac1a3eef0fc2005803bf08be17ede6638cd9bfef06b218a7c6f3a1b2"
+    }
+  }
+}

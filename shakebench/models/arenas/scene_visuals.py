@@ -220,6 +220,26 @@ def _build_table_finish(arena, platen_body, table, envelope, platen_center_z, ge
             (0, -1, 0),
             0.0015,
         )
+    # Capped measurement bulkheads follow the table and stay below the task face.
+    for index, x in enumerate((-0.016, 0.016)):
+        prefix = f"shakebench_table_upper_measurement_port_{index}"
+        emit(
+            arena.table_body,
+            prefix,
+            "cylinder",
+            (0.0055, 0.003),
+            (x, front_y - 0.006, -0.055),
+            axis=(0, -1, 0),
+        )
+        emit(
+            arena.table_body,
+            prefix + "_cap",
+            "cylinder",
+            (0.0037, 0.0008),
+            (x, front_y - 0.0098, -0.055),
+            dark,
+            (0, -1, 0),
+        )
     return names
 
 

@@ -1,4 +1,4 @@
-"""Task, contact, and success metrics for the pick-place task.
+"""Task, contact, and success metrics for the Phase 04 ShakeBench task.
 
 The module deliberately keeps the measurement seam separate from the task
 environment.  It can therefore be used with a live ``MjSim`` as well as with
@@ -143,6 +143,9 @@ def equivalent_cylinder_inertia(
     transverse = mass_kg * (3.0 * radius_m**2 + height_m**2) / 12.0
     axial = mass_kg * radius_m**2 / 2.0
     return float(transverse), float(transverse), float(axial)
+
+
+CANONICAL_OBJECT_INERTIA_KG_M2 = equivalent_cylinder_inertia()
 
 
 def _finite_vector(name: str, value: Any, length: int) -> np.ndarray:
@@ -755,12 +758,12 @@ class SuccessThresholds:
     """Frozen task success thresholds.
 
     The task rule is positional: an object counts as placed once most of its
-    collision geometry sits inside the crate footprint and it rests on the
-    crate floor.  Pose stability, and how fast the object is still moving, are
-    reported but no longer gate success.
+    collision geometry projects inside the crate footprint and the lowest
+    XY-inside collision vertex has entered below the rim without penetrating the floor
+    tolerance. Measured release is required; contact force, speed and dwell time do not gate success.
     """
 
-    hold_duration_s: float = 0.50
+    hold_duration_s: float = 0.0
     #: Share of collision vertices that must lie inside the inner footprint.
     containment_fraction_min: float = 0.50
     target_bottom_support_force_threshold_N: float = TARGET_BOTTOM_SUPPORT_FORCE_THRESHOLD_N
@@ -768,8 +771,13 @@ class SuccessThresholds:
     containment_epsilon_m: float = 1e-12
 
     def __post_init__(self) -> None:
+        if (
+            isinstance(self.hold_duration_s, (bool, np.bool_))
+            or not np.isfinite(self.hold_duration_s)
+            or self.hold_duration_s < 0
+        ):
+            raise ShakeBenchMetricsError("legacy hold duration must be finite and non-negative")
         for name in (
-            "hold_duration_s",
             "containment_fraction_min",
             "target_bottom_support_force_threshold_N",
         ):
@@ -812,6 +820,12 @@ class SuccessSnapshot:
     relative_linear_speed_m_s: float
     relative_angular_speed_rad_s: float
     object_up_cosine: float = 1.0
+    target_rim_height_m: float = 0.035
+    support_points_target_z: Optional[np.ndarray] = None
+    gripper_opening_m: Optional[float] = None
+    gripper_target_opening_m: Optional[float] = None
+    release_opening_m: Optional[float] = None
+    gripper_object_contact_present: Optional[bool] = None
 
     def __post_init__(self) -> None:
         points = np.asarray(self.support_points_target_xy, dtype=float)
@@ -835,6 +849,20 @@ class SuccessSnapshot:
         if not np.isfinite(float(self.object_up_cosine)) or not -1.0 <= float(self.object_up_cosine) <= 1.0:
             raise ShakeBenchMetricsError("object_up_cosine must be a finite cosine")
         object.__setattr__(self, "object_up_cosine", float(self.object_up_cosine))
+        if not np.isfinite(self.target_rim_height_m) or self.target_rim_height_m <= 0:
+            raise ShakeBenchMetricsError("target rim height must be finite and positive")
+
+    def entry_lower_inside(self, epsilon_m=0.0):
+        xy = self.support_points_target_xy
+        inside = np.all(np.abs(xy) <= np.asarray(self.target_inner_half_extents_m) + epsilon_m, axis=1)
+        if not np.any(inside):
+            return float("inf")
+        if self.support_points_target_z is None:
+            return float("inf")
+        z = np.asarray(self.support_points_target_z)
+        if z.shape != (len(xy),) or not np.isfinite(z).all():
+            raise ShakeBenchMetricsError("finite per-vertex Z coordinates required")
+        return float(np.min(z[inside]))
 
     @property
     def supported_by_target_bottom(self) -> bool:
@@ -849,9 +877,21 @@ class SuccessSnapshot:
 
     @property
     def released(self) -> bool:
-        """True when no finger pad touches the object any more."""
+        """Actual open jaws and open actuator target, with no gripper contact.
 
-        return not bool(self.finger_can_contact_present)
+        Reuse the task's existing maximum held-opening bound. A transient
+        pad contact loss in a closed hand cannot certify release.
+        """
+        values = (self.gripper_opening_m, self.gripper_target_opening_m, self.release_opening_m)
+        if any(v is None or not np.isfinite(v) for v in values) or self.release_opening_m <= 0:
+            return False
+        return bool(
+            self.gripper_opening_m > self.release_opening_m
+            and self.gripper_target_opening_m > self.release_opening_m
+            and self.gripper_object_contact_present is not None
+            and not bool(self.gripper_object_contact_present)
+            and not self.finger_can_contact_present
+        )
 
     @property
     def containment(self) -> bool:
@@ -886,6 +926,15 @@ class SuccessSnapshot:
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "success_definition": "pick_place.released_entry.v5",
+            "gripper_opening_m": self.gripper_opening_m,
+            "gripper_target_opening_m": self.gripper_target_opening_m,
+            "release_opening_m": self.release_opening_m,
+            "gripper_object_contact_present": self.gripper_object_contact_present,
+            "target_rim_height_m": self.target_rim_height_m,
+            "support_points_target_z": (
+                None if self.support_points_target_z is None else np.asarray(self.support_points_target_z).copy()
+            ),
             "containment": self.containment,
             "containment_fraction": self.containment_fraction,
             "support_points_target_xy": self.support_points_target_xy.copy(),
@@ -928,7 +977,7 @@ class SuccessEvaluation:
 
 
 class VibrationSuccessEvaluator:
-    """Continuous, fail-closed v0 success latch."""
+    """Latch entry after actual release; no force, stability or dwell gate."""
 
     def __init__(self, thresholds: Optional[SuccessThresholds] = None):
         self.thresholds = thresholds if thresholds is not None else DEFAULT_SUCCESS_THRESHOLDS
@@ -953,8 +1002,12 @@ class VibrationSuccessEvaluator:
     def _conditions(self, snapshot: SuccessSnapshot) -> dict[str, bool]:
         return {
             "containment": snapshot.containment_with_epsilon(self.thresholds.containment_epsilon_m),
-            "supported_by_target_bottom": bool(snapshot.supported_by_target_bottom),
-            "finger_can_contact_absent": not bool(snapshot.finger_can_contact_present),
+            "released": snapshot.released,
+            "vertical_entry": (
+                -self.thresholds.target_bottom_support_z_tolerance_m
+                <= snapshot.entry_lower_inside(self.thresholds.containment_epsilon_m)
+                <= snapshot.target_rim_height_m
+            ),
         }
 
     def evaluate(self, snapshot: SuccessSnapshot, time_s: float) -> SuccessEvaluation:
@@ -976,8 +1029,7 @@ class VibrationSuccessEvaluator:
             if all_conditions:
                 if self._candidate_since_s is None:
                     self._candidate_since_s = time_s
-                if time_s - self._candidate_since_s >= self.thresholds.hold_duration_s - 1e-12:
-                    self._latched = True
+                self._latched = True
             else:
                 self._candidate_since_s = None
         result = SuccessEvaluation(
@@ -989,6 +1041,214 @@ class VibrationSuccessEvaluator:
         )
         self._last_evaluation = result
         return result
+
+
+def audit_can_compiled_model(
+    sim_or_model: Any,
+    can_body_name: str,
+    can_geom_names: Iterable[str],
+    *,
+    expected_mass_kg: float = CANONICAL_OBJECT_MASS_KG,
+    expected_com_m: Iterable[float] = CANONICAL_OBJECT_COM_M,
+    expected_inertia_kg_m2: Iterable[float] = CANONICAL_OBJECT_INERTIA_KG_M2,
+    tolerance: float = 1e-10,
+) -> dict[str, Any]:
+    """Assert compiled Can mass, COM, inertia, freejoint, and geoms."""
+
+    model, _ = _raw_model_data(sim_or_model)
+    body_id = _mujoco_id(model, mujoco.mjtObj.mjOBJ_BODY, can_body_name)
+    expected_com = _finite_vector("expected_com_m", expected_com_m, 3)
+    expected_inertia = _finite_vector("expected_inertia_kg_m2", expected_inertia_kg_m2, 3)
+    if not np.isclose(float(model.body_mass[body_id]), float(expected_mass_kg), rtol=0.0, atol=tolerance):
+        raise ShakeBenchMetricsError("compiled Can mass differs from canonical mass")
+    if not np.allclose(model.body_ipos[body_id], expected_com, rtol=0.0, atol=tolerance):
+        raise ShakeBenchMetricsError("compiled Can COM differs from canonical COM")
+    if not np.allclose(model.body_inertia[body_id], expected_inertia, rtol=0.0, atol=tolerance):
+        raise ShakeBenchMetricsError("compiled Can inertia differs from canonical equivalent cylinder")
+    freejoints = [
+        joint_id
+        for joint_id in range(int(model.njnt))
+        if int(model.jnt_bodyid[joint_id]) == body_id
+        and int(model.jnt_type[joint_id]) == int(mujoco.mjtJoint.mjJNT_FREE)
+    ]
+    if len(freejoints) != 1:
+        raise ShakeBenchMetricsError("Can must have exactly one freejoint")
+    geom_names = _normalise_names(can_geom_names)
+    geom_ids = [_mujoco_id(model, mujoco.mjtObj.mjOBJ_GEOM, name) for name in geom_names]
+    if any(int(model.geom_bodyid[geom_id]) != body_id for geom_id in geom_ids):
+        raise ShakeBenchMetricsError("a Can collision geom is attached to another body")
+    return {
+        "body_name": can_body_name,
+        "body_id": body_id,
+        "mass_kg": float(model.body_mass[body_id]),
+        "com_m": np.asarray(model.body_ipos[body_id], dtype=float).tolist(),
+        "inertia_kg_m2": np.asarray(model.body_inertia[body_id], dtype=float).tolist(),
+        "freejoint_names": [_mujoco_name(model, mujoco.mjtObj.mjOBJ_JOINT, joint_id) for joint_id in freejoints],
+        "collision_geom_names": list(geom_names),
+    }
+
+
+def audit_contact_pairs(
+    sim_or_model: Any,
+    *,
+    can_geom_names: Iterable[str],
+    table_geom_names: Iterable[str],
+    target_bottom_geom_names: Iterable[str],
+    target_wall_geom_names: Iterable[str],
+    finger_pad_geom_names: Iterable[str],
+    table_sliding_mu: float = 0.30,
+    target_sliding_mu: Optional[float] = None,
+    finger_sliding_mu: float = 1.00,
+    contact_profile: Optional[Mapping[str, Any]] = None,
+    tolerance: float = 1e-12,
+) -> dict[str, Any]:
+    """Audit exact compiled contact roles and their pair-local friction.
+
+    The function rejects extra Can pairs.  When ``contact_profile`` is
+    supplied, every score-affecting pair field is checked against that
+    profile; without it the historical Phase 04 structural-only audit is
+    preserved.
+    """
+
+    model, _ = _raw_model_data(sim_or_model)
+    can_names = _normalise_names(can_geom_names)
+    table_names = _normalise_names(table_geom_names)
+    bottom_names = _normalise_names(target_bottom_geom_names)
+    wall_names = _normalise_names(target_wall_geom_names)
+    finger_names = _normalise_names(finger_pad_geom_names)
+    expected_condim = None
+    expected_torsional_mu = None
+    expected_rolling_mu = None
+    expected_margin_m = None
+    expected_gap_m = None
+    expected_solref = None
+    expected_solimp = None
+    isotropic_pair_5d = False
+    if contact_profile is not None:
+        if not isinstance(contact_profile, Mapping):
+            raise ShakeBenchMetricsError("contact_profile must be a mapping")
+        expected_condim = int(contact_profile["condim"])
+        expected_torsional_mu = float(contact_profile["torsional_mu"])
+        expected_rolling_mu = float(contact_profile["rolling_mu"])
+        expected_margin_m = float(contact_profile["margin_m"])
+        expected_gap_m = float(contact_profile["gap_m"])
+        expected_solref = np.asarray(contact_profile["solref"], dtype=float)
+        expected_solimp = np.asarray(contact_profile["solimp"], dtype=float)
+        isotropic_pair_5d = contact_profile.get("friction_encoding") == "isotropic_pair_5d"
+        if expected_solref.shape != (2,) or expected_solimp.shape != (5,):
+            raise ShakeBenchMetricsError("contact_profile solref/solimp has the wrong shape")
+    expected = {}
+    for can_name in can_names:
+        for other_name in table_names:
+            expected[frozenset((can_name, other_name))] = (CONTACT_INTERFACE_TABLE_OBJECT, table_sliding_mu)
+        for other_name in bottom_names + wall_names:
+            expected[frozenset((can_name, other_name))] = (
+                CONTACT_INTERFACE_TARGET_OBJECT,
+                table_sliding_mu if target_sliding_mu is None else target_sliding_mu,
+            )
+        for other_name in finger_names:
+            expected[frozenset((can_name, other_name))] = (CONTACT_INTERFACE_FINGER_OBJECT, finger_sliding_mu)
+    roles = defaultdict(list)
+    seen = set()
+    pair_records = []
+    for pair_id in range(int(model.npair)):
+        geom1 = _mujoco_name(model, mujoco.mjtObj.mjOBJ_GEOM, int(model.pair_geom1[pair_id]))
+        geom2 = _mujoco_name(model, mujoco.mjtObj.mjOBJ_GEOM, int(model.pair_geom2[pair_id]))
+        key = frozenset((geom1, geom2))
+        if key not in expected:
+            if geom1 in can_names or geom2 in can_names:
+                raise ShakeBenchMetricsError(f"unexpected explicit Can contact pair {geom1!r}, {geom2!r}")
+            continue
+        if key in seen:
+            raise ShakeBenchMetricsError(f"duplicate explicit Can contact pair {geom1!r}, {geom2!r}")
+        seen.add(key)
+        interface, expected_mu = expected[key]
+        friction = np.asarray(model.pair_friction[pair_id], dtype=float)
+        if friction.size < 1 or not np.isclose(friction[0], expected_mu, rtol=0.0, atol=tolerance):
+            raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong sliding friction")
+        if contact_profile is not None:
+            if friction.size < 3:
+                raise ShakeBenchMetricsError("compiled contact pair does not expose torsional/rolling friction")
+            if isotropic_pair_5d:
+                if friction.size != 5 or not np.allclose(friction[:2], expected_mu, rtol=0.0, atol=tolerance):
+                    raise ShakeBenchMetricsError(
+                        f"contact pair {geom1!r}, {geom2!r} is not isotropic in both sliding directions"
+                    )
+                if not np.isclose(friction[2], expected_torsional_mu, rtol=0.0, atol=tolerance):
+                    raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong torsional friction")
+                if not np.allclose(friction[3:], expected_rolling_mu, rtol=0.0, atol=tolerance):
+                    raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong rolling friction")
+            else:
+                if not np.isclose(friction[1], expected_torsional_mu, rtol=0.0, atol=tolerance):
+                    raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong torsional friction")
+                if not np.allclose(friction[2:], expected_rolling_mu, rtol=0.0, atol=tolerance):
+                    raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong rolling friction")
+            pair_condim = (
+                contact_profile.get("finger_condim", expected_condim)
+                if interface == CONTACT_INTERFACE_FINGER_OBJECT
+                else expected_condim
+            )
+            if not hasattr(model, "pair_dim") or int(model.pair_dim[pair_id]) != pair_condim:
+                raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong condim")
+            if not np.isclose(model.pair_margin[pair_id], expected_margin_m, rtol=0.0, atol=tolerance):
+                raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong margin")
+            if not np.isclose(model.pair_gap[pair_id], expected_gap_m, rtol=0.0, atol=tolerance):
+                raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong gap")
+            if not np.allclose(model.pair_solref[pair_id], expected_solref, rtol=0.0, atol=tolerance):
+                raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong solref")
+            if not np.allclose(model.pair_solimp[pair_id], expected_solimp, rtol=0.0, atol=tolerance):
+                raise ShakeBenchMetricsError(f"contact pair {geom1!r}, {geom2!r} has the wrong solimp")
+        record = {
+            "pair_id": pair_id,
+            "geom1": geom1,
+            "geom2": geom2,
+            "interface": interface,
+            "friction": friction.tolist(),
+            "sliding_mu": float(friction[0]),
+            "condim": int(model.pair_dim[pair_id]) if hasattr(model, "pair_dim") else None,
+            "margin_m": float(model.pair_margin[pair_id]) if hasattr(model, "pair_margin") else None,
+            "gap_m": float(model.pair_gap[pair_id]) if hasattr(model, "pair_gap") else None,
+            "solref": np.asarray(model.pair_solref[pair_id], dtype=float).tolist(),
+            "solimp": np.asarray(model.pair_solimp[pair_id], dtype=float).tolist(),
+        }
+        pair_records.append(record)
+        roles[interface].append(record)
+    missing = set(expected) - seen
+    if missing:
+        raise ShakeBenchMetricsError(f"compiled model is missing {len(missing)} explicit Can contact pairs")
+
+    all_geom_names = [_mujoco_name(model, mujoco.mjtObj.mjOBJ_GEOM, geom_id) for geom_id in range(int(model.ngeom))]
+    geometry_friction = {
+        name: np.asarray(model.geom_friction[geom_id], dtype=float).tolist()
+        for geom_id, name in enumerate(all_geom_names)
+    }
+    geometry_contact_bits = {
+        name: [int(model.geom_contype[geom_id]), int(model.geom_conaffinity[geom_id])]
+        for geom_id, name in enumerate(all_geom_names)
+    }
+    return {
+        "pair_count": len(pair_records),
+        "pairs": pair_records,
+        "roles": {key: list(value) for key, value in roles.items()},
+        "geometry_friction": geometry_friction,
+        "geometry_contact_bits": geometry_contact_bits,
+        "contact_profile": (
+            {
+                "scope": "explicit_pair",
+                "condim": expected_condim,
+                "finger_condim": contact_profile.get("finger_condim", expected_condim),
+                "torsional_mu": expected_torsional_mu,
+                "rolling_mu": expected_rolling_mu,
+                "margin_m": expected_margin_m,
+                "gap_m": expected_gap_m,
+                "solref": None if expected_solref is None else expected_solref.tolist(),
+                "solimp": None if expected_solimp is None else expected_solimp.tolist(),
+                "frozen": contact_profile is not None,
+            }
+            if contact_profile is not None
+            else None
+        ),
+    }
 
 
 @dataclass(frozen=True)
@@ -1048,7 +1308,18 @@ class ShakeBenchMetrics:
         deck_body_name: str = "deck",
         deck_driver: Any = None,
         slip_speed_threshold_m_s: float = 1e-3,
+        target_rim_height_m: float = 0.035,
+        gripper_joint_names: Iterable[str] = (),
+        gripper_actuator_names: Iterable[str] = (),
+        release_opening_m: Optional[float] = None,
     ):
+        self.gripper_joint_names = tuple(gripper_joint_names)
+        self.gripper_actuator_names = tuple(gripper_actuator_names)
+        self.release_opening_m = release_opening_m
+        self._release_model_identity = None
+        self.target_rim_height_m = float(target_rim_height_m)
+        if not np.isfinite(self.target_rim_height_m) or self.target_rim_height_m <= 0:
+            raise ShakeBenchMetricsError("target rim height must be positive")
         self.can_body_name = can_body_name
         self.can_geom_names = tuple(_normalise_names(can_geom_names))
         self.robot_base_body_name = robot_base_body_name
@@ -1210,6 +1481,7 @@ class ShakeBenchMetrics:
         support_points_target: np.ndarray,
         contacts: ContactReport,
         object_up_cosine: float = 1.0,
+        **release_state,
     ) -> SuccessSnapshot:
         return SuccessSnapshot(
             support_points_target_xy=support_points_target[:, :2],
@@ -1221,6 +1493,47 @@ class ShakeBenchMetrics:
             relative_linear_speed_m_s=float(np.linalg.norm(can_target.linear_velocity_m_s)),
             relative_angular_speed_rad_s=float(np.linalg.norm(can_target.angular_velocity_rad_s)),
             object_up_cosine=object_up_cosine,
+            target_rim_height_m=self.target_rim_height_m,
+            support_points_target_z=support_points_target[:, 2],
+            **release_state,
+        )
+
+    def _release_state(self, model, data):
+        if not self.gripper_joint_names or not self.gripper_actuator_names or self.release_opening_m is None:
+            return {}
+        if self._release_model_identity != id(model):
+            joints = [_mujoco_id(model, mujoco.mjtObj.mjOBJ_JOINT, name) for name in self.gripper_joint_names]
+            self._release_qpos_ids = np.asarray(model.jnt_qposadr[joints], dtype=int)
+            self._release_actuator_ids = np.array(
+                [_mujoco_id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, name) for name in self.gripper_actuator_names]
+            )
+            root = _mujoco_id(model, mujoco.mjtObj.mjOBJ_BODY, self.gripper_body_name)
+            mask = np.zeros(model.nbody, dtype=bool)
+            for body in range(model.nbody):
+                ancestor = body
+                while ancestor and ancestor != root:
+                    ancestor = int(model.body_parentid[ancestor])
+                mask[body] = ancestor == root
+            self._release_gripper_geoms = mask[np.asarray(model.geom_bodyid)]
+            self._release_object_geoms = np.zeros(model.ngeom, dtype=bool)
+            for name in self.can_geom_names:
+                self._release_object_geoms[_mujoco_id(model, mujoco.mjtObj.mjOBJ_GEOM, name)] = True
+            self._release_model_identity = id(model)
+        touching = False
+        for contact in data.contact[: data.ncon]:
+            a, b = map(int, contact.geom)
+            if a < 0 or b < 0:
+                continue
+            if (self._release_object_geoms[a] and self._release_gripper_geoms[b]) or (
+                self._release_object_geoms[b] and self._release_gripper_geoms[a]
+            ):
+                touching = True
+                break
+        return dict(
+            gripper_opening_m=float(np.sum(np.abs(data.qpos[self._release_qpos_ids]))),
+            gripper_target_opening_m=float(np.sum(np.abs(data.ctrl[self._release_actuator_ids]))),
+            release_opening_m=float(self.release_opening_m),
+            gripper_object_contact_present=touching,
         )
 
     def success_snapshot(self, sim_or_model: Any, data: Any = None) -> SuccessSnapshot:
@@ -1228,12 +1541,15 @@ class ShakeBenchMetrics:
 
         This deliberately avoids the stateful diagnostic/report assembly in
         :meth:`update`.  The environment calls it at the physics rate so that
-        a one-substep loss of containment, support, finger release, velocity,
-        or penetration resets the continuous-success candidate window.
+        released entry is latched from the first qualifying substep. Actual
+        opening and gripper separation gate success; velocity and support
+        force remain diagnostic.
         """
 
         model, raw_data = _raw_model_data(sim_or_model, data)
-        return self._success_snapshot_from_primitive(*self._success_primitive(model, raw_data))
+        return self._success_snapshot_from_primitive(
+            *self._success_primitive(model, raw_data), **self._release_state(model, raw_data)
+        )
 
     @staticmethod
     def _as_sim_or_model(model: Any, data: Any) -> Any:
@@ -1290,7 +1606,11 @@ class ShakeBenchMetrics:
         finger_contact_loss_after_grasp = bool(self._had_finger_contact and not contacts.finger_can_contact_present)
         self._last_finger_contact_loss_after_grasp = finger_contact_loss_after_grasp
         success_snapshot = self._success_snapshot_from_primitive(
-            can_target_primitive, support_points_target, contacts, object_up_cosine
+            can_target_primitive,
+            support_points_target,
+            contacts,
+            object_up_cosine,
+            **self._release_state(model, raw_data),
         )
         driver_response, table_response = self._response(model, raw_data)
         self.latest = MetricsSnapshot(

@@ -1,0 +1,25 @@
+{
+  "source_repository": "https://github.com/robocasa/robocasa",
+  "source_revision": "4f8a2980def75a55dff96b990745b83540425f09",
+  "source_assets": "https://huggingface.co/datasets/robocasa/robocasa-assets",
+  "source_instance": "objaverse/tomato/tomato_0",
+  "source_license": "CC-BY-4.0",
+  "original_xml_sha256": "818f4f6b464190e53f2cfbf95cfdae6bb884e062794cf3a5864cf4ba95c122ff",
+  "source_files": {
+    "visual/model_normalized_0.obj": "1dee6087d7dac19f86a33787f8860ee5e2afcf81d8d122daf337c90c60972b67",
+    "visual/image0.png": "bba875d3576da201cd8cb7983ead4edfb75b6df39f81fb4384216c7fd78450fc",
+    "collision/collision_mesh_collision_0.obj": "3c3560bc756e80fa3812cd9013ac224febd77d375009c8c57adb59018310c1e3",
+    "collision/collision_mesh_collision_1.obj": "ec12d7f9280444ebbd183da55bc7e5a1f4e7989debefb09d048cac58f40d5f86",
+    "collision/collision_mesh_collision_2.obj": "37c4d6e4fe9e2f9170e87cfbf70c57017fc494084ebe446bcf05d6b03738df31",
+    "collision/collision_mesh_collision_3.obj": "fa3bea09d7478c50b7e15977b8e2a6537189d1a38767af99803e5cf378daa97c",
+    "collision/collision_mesh_collision_4.obj": "af754b2bd0e6e2449427e63858526bd921bc8c21a7d8cff7ca5ed743afbedf6e",
+    "collision/collision_mesh_collision_5.obj": "a2c2b38f604848265a7a53d6b793aa340d485f6ac1cabcab224c9c02f6bc2847",
+    "collision/collision_mesh_collision_6.obj": "37ec32bed7e2228dbc997be16e681ddf42efb2981046d725bd4b0d8e5a621849",
+    "collision/collision_mesh_collision_7.obj": "d86fda6d8f346d2c1a74894eef321571da4c7a1f011ae24d8c573b767a161603",
+    "collision/collision_mesh_collision_8.obj": "eeaf320b564f88ae352a785b9ab8a65cb7b4a7e8eabfada313e99dfb5a57795b",
+    "collision/collision_mesh_collision_9.obj": "523a2195ba4e43ddd0e751bb3efd740a4a7bbd83ce7045fc1c2fc99014a7e22d",
+    "collision/collision_mesh_collision_10.obj": "18b4bfafd65829ae8023b38d53a4e5185bbec7abc202bd96f85897352b502680"
+  },
+  "applied_uniform_scale": 1.0,
+  "adaptation": "Preserve original visual/11 native collision meshes and scale; remove region marker; recenter geometry and COM together; explicit collision-derived inertia and nominal contact values"
+}

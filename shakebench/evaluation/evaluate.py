@@ -110,18 +110,24 @@ def observation_config_from_collection(path):
 
 def requested_state_ids(states, selectors):
     """Return the ordered, unique state selection; unknown IDs fail closed."""
+    from shakebench.tasks.registry import require_active_task
+
     if not selectors:
-        return list(states)
-    requested = []
-    for selector in selectors:
-        requested.extend(part.strip() for part in str(selector).split(",") if part.strip())
-    if len(set(requested)) != len(requested):
-        raise ValueError("duplicate --state-ids entries")
-    by_id = {state["state_id"]: state for state in states}
-    unknown = sorted(set(requested) - set(by_id))
-    if unknown:
-        raise ValueError(f"unknown state IDs: {unknown}")
-    return [by_id[state_id] for state_id in requested]
+        selected = list(states)
+    else:
+        requested = []
+        for selector in selectors:
+            requested.extend(part.strip() for part in str(selector).split(",") if part.strip())
+        if len(set(requested)) != len(requested):
+            raise ValueError("duplicate --state-ids entries")
+        by_id = {state["state_id"]: state for state in states}
+        unknown = sorted(set(requested) - set(by_id))
+        if unknown:
+            raise ValueError(f"unknown state IDs: {unknown}")
+        selected = [by_id[state_id] for state_id in requested]
+    for state in selected:
+        require_active_task(state, consumer="policy evaluation selection")
+    return selected
 
 
 def build_parser():

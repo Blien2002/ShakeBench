@@ -142,7 +142,10 @@ def load_states(payload):
         raise ValueError("duplicate stack state_id")
     if len({state["joint"] for state in states}) != 1:
         raise ValueError("one state file must contain one joint specification")
-    return {"states": states}
+    authority = {"kind": STATE_SCHEMA, "scoreable": False}
+    if states[0]["joint"] in parts.RETIRED_JOINTS:
+        authority.update(task_lifecycle="retired", legacy_only=True)
+    return {"states": states, "authority": authority}
 
 
 def _yaw_quat(yaw):
@@ -416,7 +419,6 @@ class StackBlocks(ShakeBenchTask):
         turn = max(np.arccos(np.clip((np.trace(r.T @ rotation) - 1) / 2, -1.0, 1.0)) for _, _, r in history)
         recent = [(p, r) for t, p, r in history if sample_time_s - t <= 0.1 + 1e-9]
         heights = [abs(p[2] - (support_half + BLOCK_HALF_M)) for p, _ in recent]
-        offsets = [np.linalg.norm(p[:2]) for p, _ in recent]
         tilts = [np.arccos(np.clip(np.max(np.abs(r[2, :])), -1.0, 1.0)) for _, r in recent]
         table_up = data.xmat[self.table_body_id].reshape(3, 3)[:, 2]
         support_force, released = self._contacts(name, support_geoms, table_up if self.joint == "plain" else None)
@@ -657,7 +659,8 @@ class StackBlocks(ShakeBenchTask):
         return {
             "task_type": "stack_blocks",
             "version": 1,
-            "scoreable": self.physics_profile.scoreable and self.joint in {"plain", "tenon"},
+            "scoreable": self.physics_profile.scoreable and self.joint in parts.ACTIVE_JOINTS,
+            **({"task_lifecycle": "retired", "legacy_only": True} if self.joint in parts.RETIRED_JOINTS else {}),
             "order": list(self.stack_state["order"]),
             "block_half_m": BLOCK_HALF_M,
             "joint": self.joint,
@@ -689,6 +692,7 @@ register_task(
         env_factory=StackBlocks,
         normalize_state=validate_state,
         env_kwargs=lambda state: {"stack_state": state},
+        lifecycle=lambda state: "retired" if state["joint"] in parts.RETIRED_JOINTS else "active",
         describe=lambda state: {
             "task_id": f"stack_blocks.{state['joint']}",
             "instruction": (

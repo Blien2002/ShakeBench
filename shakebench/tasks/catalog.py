@@ -106,6 +106,8 @@ OBJECTS = {
 }
 
 DEFAULT_OBJECT_ID = "mug"
+#: The target container is a single fixed crate shared by every variant.
+SURFACES = ("phenolic",)
 TASK_SCHEMA_ID = "shakebench.task.v3"
 TASK_VISUAL_REVISION = "three_objects_light_phenolic_crate.v2"
 GRASP_OPENING_ALLOWANCE_M = 0.010
@@ -149,6 +151,17 @@ class TaskSpec:
     @property
     def variant_id(self):
         return f"{self.task_type}.{self.object_id}"
+
+    def pose_id(self, region="body"):
+        """Name a distinct pose without changing the object's public ID."""
+
+        return self.variant_id if region == "body" else f"{self.variant_id}.{region}"
+
+    @property
+    def surface_id(self):
+        """Every variant uses the light-gray phenolic worktable."""
+
+        return SURFACES[0]
 
     @property
     def table_sliding_mu(self):
@@ -262,10 +275,11 @@ class TaskSpec:
                 "the centre of mass, while the lying can is cradled below its axis"
             ),
             "success_rule": (
-                "majority of the collision geometry inside the crate footprint, resting on the crate "
-                "floor, released; orientation and residual speed are reported but do not gate success"
+                "majority of collision vertices project inside the crate footprint and the lowest XY-inside "
+                "collision point is below the rim without floor penetration, after actual jaw opening and "
+                "loss of all gripper contact; no force, velocity, orientation or dwell gate"
             ),
-            "success_semantics": "shakebench.task.v3 positional success evaluator",
+            "success_semantics": "pick_place.released_entry.v5",
             "qualification": "pending_task_variant_requalification",
         }
 
@@ -293,6 +307,18 @@ def make_task_object(spec: TaskSpec | None, *, name="task_object"):
     )
 
 
+def task_variants() -> tuple[TaskSpec, ...]:
+    """Return one task selector per object; poses are selected by grasp region."""
+
+    return tuple(TaskSpec(object_id=object_id) for object_id in OBJECTS)
+
+
+def task_pose_variants() -> tuple[tuple[TaskSpec, str], ...]:
+    """Return the four established object-pose variants."""
+
+    return tuple((spec, "body") for spec in task_variants()) + ((TaskSpec(object_id="can"), "side"),)
+
+
 @runtime_checkable
 class ShakeBenchTask(Protocol):
     """Common task interface. Poses use robot-base coordinates and xyzw quats.
@@ -304,11 +330,25 @@ class ShakeBenchTask(Protocol):
     def reset(self) -> Mapping[str, Any]: ...
     def step(self, action) -> tuple[Mapping[str, Any], float, bool, dict]: ...
     @property
+    def action_spec(self): ...
+    @property
     def policy_observation_keys(self) -> tuple[str, ...]: ...
     def observation_contract(self) -> dict[str, Any]: ...
     def get_task_context(self) -> dict[str, Any]: ...
     def get_metrics(self, *, update=False) -> dict[str, Any]: ...
     def close(self) -> None: ...
+
+
+def make_task_env(task: Mapping[str, Any] | TaskSpec | None = None, **kwargs) -> ShakeBenchTask:
+    """Construct the selected task; task-specific assets stay behind this seam."""
+
+    from shakebench.environments.vibration_pick_place import VibrationPickPlace
+
+    return VibrationPickPlace(task=TaskSpec.from_mapping(task), **kwargs)
+
+
+def task_start_quat_wxyz(spec: TaskSpec) -> tuple[float, float, float, float]:
+    return spec.start_quat_wxyz
 
 
 def yaw_quat_wxyz(yaw_rad: float) -> tuple[float, float, float, float]:
@@ -525,7 +565,7 @@ def task_env_kwargs(state: Mapping[str, Any]) -> dict:
 
 
 def grasp_opening_gate_m(spec: TaskSpec, region="body") -> float:
-    """Return the expected jaw opening after a bilateral capture."""
+    """Return the jaw opening the oracle expects after a bilateral capture."""
 
     hold_width = float(spec.grasp_plan(region)["hold_width_m"])
     return min(hold_width + GRASP_OPENING_ALLOWANCE_M, PANDA_JAW_LIMIT_M - 0.002)
@@ -580,14 +620,19 @@ __all__ = [
     "OBJECTS",
     "OBJECT_SUPPORT",
     "PANDA_JAW_LIMIT_M",
+    "SURFACES",
     "ShakeBenchTask",
     "TASK_SCHEMA_ID",
     "TASK_VISUAL_REVISION",
     "TaskSpec",
     "UPRIGHT_AXIS_COSINE_MIN",
     "grasp_opening_gate_m",
+    "make_task_env",
     "make_task_object",
     "object_frame_grasp_offset",
     "task_env_kwargs",
+    "task_start_quat_wxyz",
+    "task_pose_variants",
+    "task_variants",
     "validate_task_registry",
 ]

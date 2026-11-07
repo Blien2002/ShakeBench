@@ -40,6 +40,10 @@ JOINT_SPECS = {
     "plain": {"type": "none"},
     "tenon": {"type": "tenon", "square_clearance_m": 0.0020, "round_clearance_m": 0.0024},
 }
+# Retained geometry names are a compatibility catalog, not the active task list.
+RETIRED_JOINTS = frozenset({"tenon"})
+ACTIVE_JOINTS = tuple(name for name in JOINT_SPECS if name not in RETIRED_JOINTS)
+
 WRONG_ORDER_MIN_REST_M = 0.003  # the pocket must hold a yellow block on the blue tenon at least this far up
 
 ATLAS_PX = 1024
@@ -231,6 +235,29 @@ def atlas_uv(part, rect_name, point):
     col = rect["origin"][0] + PAD_PX + (s - rect["s_range"][0]) * PX_PER_M
     row = rect["origin"][1] + PAD_PX + (rect["t_range"][1] - t) * PX_PER_M
     return np.array([col / ATLAS_PX, row / ATLAS_PX])
+
+
+def rect_points(part, rect_name):
+    """Part-frame 3D points at every atlas pixel of a rect, for texture baking. Returns (rows, cols, 3)."""
+    rect = PART_RECTS[part][rect_name]
+    width, height = rect["size"]
+    s = rect["s_range"][0] + (np.arange(width) + 0.5 - PAD_PX) / PX_PER_M
+    t = rect["t_range"][1] - (np.arange(height) + 0.5 - PAD_PX) / PX_PER_M
+    ss, tt = np.meshgrid(s, t)
+    if "round_frame" in rect:
+        radius, base_z = rect["round_frame"]
+        dz = tt / np.hypot(TAPER, 1.0)
+        r = radius - TAPER * dz
+        angle = ss / radius
+        return np.stack((r * np.cos(angle), r * np.sin(angle), base_z + dz), axis=-1)
+    if "frame" in rect:
+        origin, u, v = rect["frame"]
+        return origin + ss[..., None] * u + tt[..., None] * v
+    points = np.zeros((height, width, 3))
+    points[..., rect["normal_axis"]] = rect["plane"]
+    points[..., rect["s_axis"]] = ss
+    points[..., rect["t_axis"]] = tt
+    return points
 
 
 class _Mesh:

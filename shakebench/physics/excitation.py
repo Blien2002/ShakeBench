@@ -51,7 +51,14 @@ DEFAULT_MAX_LINES = 12
 EXCITATION_SCHEMA_ID = "shakebench.excitation"
 EXCITATION_SCHEMA_VERSION = 2
 PROGRAM_SCHEMA_ID = "shakebench.excitation.program"
-VIBRATION_MODES = ("multisine_v1", "single_sine_v1", "custom_multisine_v1", "scenario_lines_v1")
+VIBRATION_MODES = (
+    "multisine_v1",
+    "single_sine_v1",
+    "custom_multisine_v1",
+    "scenario_lines_v1",
+    "claude_v1",
+    "claude_screenshot_v2",
+)
 SWAY_V1 = {
     "mode": "custom_multisine_v1",
     "mode_params": {
@@ -64,6 +71,7 @@ SWAY_V1 = {
 VIBRATION_MODE_VERSION = 1
 AUTHORED_PROFILE_ID = "shakebench.authored_v0_candidate"
 AUTHORED_SPECTRUM_VERSION = "candidate-2026-08-30"
+AUTHORED_DECISION_ID = "phase-01-remediation-B-20260830"
 
 
 class ExcitationError(ValueError):
@@ -568,7 +576,7 @@ class ExcitationProgram:
     line_omega_rad_s: np.ndarray
     line_phase_at_episode_zero: np.ndarray
     line_mask: np.ndarray
-    bands: tuple[AxisBand, ...]
+    bands: tuple[AxisBand, ...] = field(default_factory=build_band_table)
     mode: str = "multisine_v1"
     mode_params: Mapping[str, Any] = field(default_factory=dict)
     gamma_definition: str | None = None
@@ -645,6 +653,46 @@ class ExcitationProgram:
         active = self.line_frequency_hz[self.line_mask]
         return float(np.max(active)) if active.size else 0.0
 
+    @property
+    def line_q_amplitude(self) -> np.ndarray:
+        """Return per-line integrated displacement/angle amplitudes."""
+
+        omega_safe = np.where(self.line_mask, self.line_omega_rad_s, 1.0)
+        value = np.where(self.line_mask, self.line_accel_amplitude / omega_safe**2, 0.0)
+        value.setflags(write=False)
+        return value
+
+    @property
+    def axis_accel_rms(self) -> np.ndarray:
+        """Return analytic RMS per axis from the line amplitudes."""
+
+        value = np.sqrt(np.sum(self.line_accel_amplitude**2, axis=1) / 2.0)
+        value.setflags(write=False)
+        return value
+
+    @property
+    def axis_displacement_bound(self) -> np.ndarray:
+        """Return conservative per-axis displacement/angle bounds."""
+
+        value = np.sum(np.abs(self.line_q_amplitude), axis=1)
+        value.setflags(write=False)
+        return value
+
+    @property
+    def displacement_bound_m(self) -> float:
+        """Return the largest translational displacement bound in meters."""
+
+        return float(np.max(self.axis_displacement_bound[:3]))
+
+    @property
+    def carrier_velocity_bound(self) -> np.ndarray:
+        """Return conservative carrier velocity bounds per axis."""
+
+        omega_safe = np.where(self.line_mask, self.line_omega_rad_s, 1.0)
+        value = np.sum(np.abs(self.line_accel_amplitude / omega_safe), axis=1)
+        value.setflags(write=False)
+        return value
+
     def _carrier_motion(self, time: Any) -> MotionSample:
         """Evaluate the un-ramped line sum and analytic derivatives."""
 
@@ -666,6 +714,11 @@ class ExcitationProgram:
             qdot=np.moveaxis(qdot, 0, -1),
             qdd=np.moveaxis(qdd, 0, -1),
         )
+
+    def evaluate_carrier(self, time: Any) -> MotionSample:
+        """Evaluate the un-ramped analytic carrier motion."""
+
+        return self._carrier_motion(time)
 
     def evaluate(self, time: Any) -> MotionSample:
         """Evaluate ``q``, ``qdot`` and ``qdd`` with analytic ramp derivatives."""
@@ -720,6 +773,14 @@ class ExcitationProgram:
                 gamma_requested=self.gamma_requested,
                 calibration_window=None if self.calibration_window is None else dict(self.calibration_window),
             )
+        return payload
+
+    def to_runtime_payload(self, episode_time_s: float) -> dict[str, Any]:
+        """Add an explicit finite non-negative current episode time."""
+
+        current_time = _finite_float("episode_time_s", episode_time_s, minimum=0.0)
+        payload = self.to_dict()
+        payload["episode_time_s"] = current_time
         return payload
 
 
@@ -805,6 +866,21 @@ def build_mode_program(
 
     if mode not in VIBRATION_MODES:
         raise ExcitationError(f"unknown vibration mode {mode!r}")
+    if mode in ("claude_v1", "claude_screenshot_v2"):
+        from shakebench.physics.vibration_protocol import build_protocol
+
+        try:
+            return build_protocol(
+                {
+                    "mode": mode,
+                    "mode_params": {} if mode_params is None else mode_params,
+                    "seed": seed,
+                    "t0_s": t0,
+                    "gamma": level_scale,
+                }
+            )
+        except ValueError as exc:
+            raise ExcitationError(str(exc)) from exc
     if mode == "scenario_lines_v1":
         from shakebench.physics.vibration_scenarios import program_from_mode_params
 
@@ -897,9 +973,30 @@ def build_mode_program(
     )
 
 
+def evaluate_excitation(
+    seed: int = 0,
+    t0: float = 0.0,
+    time: Any = 0.0,
+    level_scale: float = 1.0,
+    active_axes: Iterable[str | int] | str | np.ndarray | None = None,
+    *,
+    config: ExcitationConfig | Mapping[str, Any] | None = None,
+) -> MotionSample:
+    """Build and evaluate a program with an explicit seed/t0/time contract."""
+
+    return build_excitation_program(
+        seed=seed,
+        t0=t0,
+        level_scale=level_scale,
+        active_axes=active_axes,
+        config=config,
+    ).evaluate(time)
+
+
 __all__ = [
     "AXES",
     "AXIS_INDEX",
+    "AUTHORED_DECISION_ID",
     "AUTHORED_PROFILE_ID",
     "AUTHORED_SPECTRUM_VERSION",
     "CONSERVATIVE_MAX_LINE_FREQUENCY_HZ",
@@ -931,5 +1028,6 @@ __all__ = [
     "build_mode_program",
     "derive_rotation_accel_rms",
     "excitation_profile_hash",
+    "evaluate_excitation",
     "quintic_ramp",
 ]

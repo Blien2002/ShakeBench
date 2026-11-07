@@ -22,6 +22,23 @@ from shakebench.sensors.imu import (
     _normalise_quaternion_wxyz,
 )
 
+COMMON_STATE_KEYS = (
+    "robot0_joint_pos",
+    "robot0_joint_vel",
+    "robot0_eef_pos_robot_base",
+    "robot0_eef_quat_robot_base",
+    "robot0_gripper_state",
+    "robot0_wrist_force",
+    "robot0_wrist_torque",
+    "robot0_fingertip_pos_robot_base",
+    "object_pos_robot_base",
+    "object_quat_robot_base",
+    "goal_frame_pos_robot_base",
+    "goal_frame_quat_robot_base",
+    "goal_inner_half_extents_target",
+    "goal_z_bounds_target",
+    "goal_orientation_mask",
+)
 TABLE_IMU_POLICY_KEYS = ("table_imu_window", "table_imu_dt_s", "table_imu_timestamps_s")
 POLICY_FIELD_CONTRACT = MappingProxyType(
     {
@@ -164,7 +181,9 @@ class TableIMUProvider:
         sample_time = float(sample_time_s)
         if sample_time < self._last_physics_time_s - 1e-12:
             self.reset(sim, timestamp_s=sample_time)
-        while sample_time + 1e-12 >= self._next_acquisition_time_s:
+        # Repeated 0.2 ms integration accumulates >1 ps clock error after ~12 s.
+        # One nanosecond absorbs that drift without crossing a physics substep.
+        while sample_time + 1e-9 >= self._next_acquisition_time_s:
             self.imu.acquire_from_sim(
                 sim,
                 timestamp_s=self._next_acquisition_time_s,
@@ -206,6 +225,7 @@ class TableIMUProvider:
 
 
 __all__ = [
+    "COMMON_STATE_KEYS",
     "POLICY_FIELD_CONTRACT",
     "TABLE_IMU_POLICY_KEYS",
     "ShakeBenchProviderError",

@@ -1,0 +1,1020 @@
+{
+  "schema_id": "shakebench.edge_rescue.states",
+  "schema_version": 1,
+  "generator": {
+    "seed": 20261023077,
+    "task_version": 3,
+    "count_per_variant": 18,
+    "remote_side": "Alternating left/right side strata use the calibrated remote band"
+  },
+  "states": [
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0000",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.03014054501540142,
+      "edge_offset_m": 0.01069239610642575,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 2845091304,
+      "imu_seed": 1762469449,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0001",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.03285795981735014,
+      "edge_offset_m": -0.14721114973086197,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 2943832455,
+      "imu_seed": 2659744437,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0002",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.02414073289115399,
+      "edge_offset_m": -0.08784335705722009,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 1207928131,
+      "imu_seed": 3153922429,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0003",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.04407278054051335,
+      "edge_offset_m": 0.08186144410353588,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 510927075,
+      "imu_seed": 868367435,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0004",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.010000668563735687,
+      "edge_offset_m": -0.05868260404076721,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 2534845892,
+      "imu_seed": 3544000442,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0005",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.0433811736739343,
+      "edge_offset_m": -0.051807947209302145,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 1112203763,
+      "imu_seed": 1564028656,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0006",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.02075468729545177,
+      "edge_offset_m": -0.10658255667096125,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 1069338544,
+      "imu_seed": 69696105,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0007",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.04126735957255734,
+      "edge_offset_m": -0.07409528002143598,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 1345903916,
+      "imu_seed": 3836281074,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0008",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.0326755296435596,
+      "edge_offset_m": -0.04877624984586479,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 1101616816,
+      "imu_seed": 3889126881,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0009",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.022992397897242715,
+      "edge_offset_m": 0.05892745546061165,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 3945632438,
+      "imu_seed": 2823772215,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0010",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.041804438237903335,
+      "edge_offset_m": -0.040080738627352314,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 2807960059,
+      "imu_seed": 3419371721,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0011",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.008581078154508346,
+      "edge_offset_m": -0.04310093248959921,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 2215731514,
+      "imu_seed": 1021644973,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0012",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.021391531429750407,
+      "edge_offset_m": -0.07636632870335162,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 1495515115,
+      "imu_seed": 3367181488,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0013",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.044251709813098436,
+      "edge_offset_m": -0.13407064207529484,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 485800600,
+      "imu_seed": 1504317235,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0014",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.0406562922981878,
+      "edge_offset_m": -0.10457304699892116,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 2228872687,
+      "imu_seed": 637426656,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0015",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.03546323415051224,
+      "edge_offset_m": -0.027544654868013052,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 3352566506,
+      "imu_seed": 1208637,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0016",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.009726876480560786,
+      "edge_offset_m": -0.05213728057505825,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 1806261596,
+      "imu_seed": 3571869943,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-tennis_ball-0017",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.02385920042275623,
+      "edge_offset_m": -0.0527665950467761,
+      "variant": "tennis_ball",
+      "mass_kg": 0.0574,
+      "sliding_friction": 0.23,
+      "rolling_friction_m": 0.00076725,
+      "excitation_seed": 867571903,
+      "imu_seed": 4292786613,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0000",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.0291839640262178,
+      "edge_offset_m": 0.039466317526864136,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 4007525429,
+      "imu_seed": 94025368,
+      "t0_s": 0.0,
+      "yaw_rad": 4.49920258457903,
+      "roll_rad": 5.442163723536268,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0001",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.014380007844694367,
+      "edge_offset_m": -0.06197696593054988,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 4084566922,
+      "imu_seed": 4062778534,
+      "t0_s": 0.0,
+      "yaw_rad": 1.2549468472915706,
+      "roll_rad": 3.2299708262486444,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0002",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.020231993580801414,
+      "edge_offset_m": -0.09670346485147432,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3988031837,
+      "imu_seed": 942694067,
+      "t0_s": 0.0,
+      "yaw_rad": 5.819430284222159,
+      "roll_rad": 1.2174846296853348,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0003",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.03065421336285139,
+      "edge_offset_m": -0.14728751391658887,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3427449506,
+      "imu_seed": 173125624,
+      "t0_s": 0.0,
+      "yaw_rad": 1.4551214173205285,
+      "roll_rad": 3.8553826944783305,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0004",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.013641649667236883,
+      "edge_offset_m": -0.04856881548645148,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3753110214,
+      "imu_seed": 294301857,
+      "t0_s": 0.0,
+      "yaw_rad": 0.7977359382340973,
+      "roll_rad": 5.353123121285622,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0005",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.021234860765729797,
+      "edge_offset_m": -0.04836273484159957,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1503734072,
+      "imu_seed": 4166557999,
+      "t0_s": 0.0,
+      "yaw_rad": 0.8802237993648337,
+      "roll_rad": 4.538697826709617,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0006",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.013029963262918493,
+      "edge_offset_m": 0.07051707474818403,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3848534194,
+      "imu_seed": 2598687085,
+      "t0_s": 0.0,
+      "yaw_rad": 3.5571847782026937,
+      "roll_rad": 3.757433837207159,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0007",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.014832711571764643,
+      "edge_offset_m": -0.09044459583052283,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 864617448,
+      "imu_seed": 2732324865,
+      "t0_s": 0.0,
+      "yaw_rad": 0.5679533681393456,
+      "roll_rad": 3.4196069333258445,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0008",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.0446650131438155,
+      "edge_offset_m": -0.11860935342996401,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3115183703,
+      "imu_seed": 2302890429,
+      "t0_s": 0.0,
+      "yaw_rad": 5.812116588890009,
+      "roll_rad": 5.562735493683888,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0009",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.01913899631671545,
+      "edge_offset_m": -0.04229356903178701,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1261046512,
+      "imu_seed": 221559036,
+      "t0_s": 0.0,
+      "yaw_rad": 2.1603459425741693,
+      "roll_rad": 0.6714786520177038,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0010",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.03789960524067991,
+      "edge_offset_m": -0.05319372176994753,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1164996595,
+      "imu_seed": 3800380165,
+      "t0_s": 0.0,
+      "yaw_rad": 5.396116592396109,
+      "roll_rad": 0.9604512739376505,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0011",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.027525798868017783,
+      "edge_offset_m": -0.05740935215587943,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1319376580,
+      "imu_seed": 4027351804,
+      "t0_s": 0.0,
+      "yaw_rad": 4.40992800231101,
+      "roll_rad": 0.3894151407238563,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0012",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.02923785055594386,
+      "edge_offset_m": -0.07092696101477024,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 4046692542,
+      "imu_seed": 3540066448,
+      "t0_s": 0.0,
+      "yaw_rad": 6.093648433057156,
+      "roll_rad": 6.271677068535731,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0013",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.04333618410286498,
+      "edge_offset_m": -0.05244480109918706,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3456304798,
+      "imu_seed": 1831257605,
+      "t0_s": 0.0,
+      "yaw_rad": 1.497372098845696,
+      "roll_rad": 3.800085615006919,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0014",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.012095359755866005,
+      "edge_offset_m": -0.08102639260953998,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 4143275851,
+      "imu_seed": 2961578129,
+      "t0_s": 0.0,
+      "yaw_rad": 1.862996336730283,
+      "roll_rad": 3.1469390251031215,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0015",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.020063518828608254,
+      "edge_offset_m": -0.06805427097750866,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2692163210,
+      "imu_seed": 2225970821,
+      "t0_s": 0.0,
+      "yaw_rad": 5.364022117349139,
+      "roll_rad": 5.209376380567395,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0016",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.03973110901647301,
+      "edge_offset_m": -0.05327504674435788,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3840819204,
+      "imu_seed": 4269775419,
+      "t0_s": 0.0,
+      "yaw_rad": 2.4166202517987108,
+      "roll_rad": 2.596377983374645,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-thermos_side-0017",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.030947463859489082,
+      "edge_offset_m": -0.052407979734821024,
+      "variant": "thermos_side",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.12,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 791435037,
+      "imu_seed": 4286019783,
+      "t0_s": 0.0,
+      "yaw_rad": 3.7023975465045202,
+      "roll_rad": 6.162149287494933,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0000",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.03063097440807477,
+      "edge_offset_m": 0.07279254393520623,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 524341810,
+      "imu_seed": 1459585894,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0001",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.013922155557214308,
+      "edge_offset_m": -0.12591031447022227,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 918727245,
+      "imu_seed": 3870630666,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0002",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.030066625432369584,
+      "edge_offset_m": -0.08358020764906712,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2383396113,
+      "imu_seed": 1916904232,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0003",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.025586528824075094,
+      "edge_offset_m": -0.13544197749683765,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1287301172,
+      "imu_seed": 1900182617,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0004",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.04229286469082273,
+      "edge_offset_m": -0.04229538035562484,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2986029612,
+      "imu_seed": 813960021,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0005",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.020660290590058243,
+      "edge_offset_m": -0.04449178567504615,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 144221757,
+      "imu_seed": 3255427456,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0006",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.025186356780674553,
+      "edge_offset_m": 0.08145601645936956,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3402872701,
+      "imu_seed": 1913368525,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0007",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.02503666009436628,
+      "edge_offset_m": -0.14886903164331575,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 372487247,
+      "imu_seed": 598609318,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0008",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.039381753176210094,
+      "edge_offset_m": -0.09617022915891034,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1817832729,
+      "imu_seed": 3050827127,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0009",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.012163566427230973,
+      "edge_offset_m": 0.09986730817975129,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 4267169953,
+      "imu_seed": 798938097,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0010",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.02681299885440572,
+      "edge_offset_m": -0.049518347688905825,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 3170359391,
+      "imu_seed": 3023119241,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0011",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.014661282360496337,
+      "edge_offset_m": -0.04770592709652191,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 368611661,
+      "imu_seed": 185045786,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0012",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.02519029419235488,
+      "edge_offset_m": -0.11877861926755078,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 2810407396,
+      "imu_seed": 2533595024,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0013",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.02162525513926105,
+      "edge_offset_m": -0.08145788961291843,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1245434748,
+      "imu_seed": 3667247136,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0014",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.0165675177829847,
+      "edge_offset_m": -0.043837964243447824,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 260802573,
+      "imu_seed": 3702665203,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0015",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "near",
+      "edge_gap_m": 0.04418673171432783,
+      "edge_offset_m": -0.030419095546840053,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 4186516928,
+      "imu_seed": 1458922309,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0016",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "left",
+      "edge_gap_m": 0.031781147592797224,
+      "edge_offset_m": -0.05338527035472381,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1269485623,
+      "imu_seed": 1403497078,
+      "t0_s": 0.0,
+      "split": "train"
+    },
+    {
+      "state_id": "edge-rescue-v3-train-boxed_drink-0017",
+      "task": {
+        "task_type": "edge_rescue",
+        "version": 3
+      },
+      "edge": "right",
+      "edge_gap_m": 0.022820134450068173,
+      "edge_offset_m": -0.059202025121927876,
+      "variant": "boxed_drink",
+      "mass_kg": 0.2,
+      "sliding_friction": 0.3,
+      "rolling_friction_m": 0.0001,
+      "excitation_seed": 1568320815,
+      "imu_seed": 1912263922,
+      "t0_s": 0.0,
+      "split": "train"
+    }
+  ]
+}

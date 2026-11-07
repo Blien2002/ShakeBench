@@ -1,0 +1,124 @@
+{
+  "schema_id": "shakebench.edge_rescue.object_physics",
+  "schema_version": 1,
+  "variant": "tennis_ball",
+  "radius_m": 0.033,
+  "diameter_m": 0.066,
+  "mass_kg": 0.0574,
+  "inertia_factor": 0.55,
+  "principal_inertia_kg_m2": [
+    3.437973000000001e-05,
+    3.437973000000001e-05,
+    3.437973000000001e-05
+  ],
+  "rigid_properties_reference": "https://www.physics.usyd.edu.au/~cross/PUBLICATIONS/GripSlip.pdf",
+  "friction_reference": "https://physics.umd.edu/courses/Phys405/Boyd/ajp00482.pdf",
+  "standard_reference": "https://www.itftennis.com/media/15639/2026-technical-booklet.pdf",
+  "standard": {
+    "type": "Type2",
+    "mass_range_kg": [
+      0.056,
+      0.0594
+    ],
+    "diameter_range_m": [
+      0.0654,
+      0.0686
+    ],
+    "drop_height_m": 2.54,
+    "rebound_height_range_m": [
+      1.35,
+      1.47
+    ],
+    "ambient_temperature_c": [
+      18,
+      22
+    ],
+    "ambient_humidity_percent": [
+      55,
+      65
+    ]
+  },
+  "contact": {
+    "sliding_friction": 0.23,
+    "sliding_reference_range": [
+      0.21,
+      0.25
+    ],
+    "torsional_friction_m": 0.0001,
+    "rolling_friction_m": 0.00076725,
+    "rolling_reference_dimensionless": 0.015,
+    "rolling_reference_range": [
+      0.0143,
+      0.0157
+    ],
+    "rolling_basis": "Light-load smooth-wood free rolling at about0.2m/s; D=(1+k)*R*mu_R. Phenolic-table transfer remains unmeasured",
+    "torsional_basis": "Unmeasured nominal value; sensitivity parameter",
+    "solref": [
+      -600000.0,
+      -152.82928466796875
+    ],
+    "solimp": [
+      0.9,
+      0.998,
+      0.001,
+      0.5,
+      2.0
+    ],
+    "normal_basis": "Effective normal contact fitted to ITF254cm/141cm rebound; nonlinear low-load impedance selected using sustained actual normal force, without margin/gap/scorer changes",
+    "solver_parameter_units": {
+      "reference_stiffness": "1/s^2",
+      "reference_damping": "1/s; not N/m or Pa"
+    },
+    "rolling_reference_propagated_sd_m": 3.5805e-05,
+    "rolling_reference": "https://doi.org/10.1088/0143-0807/36/6/065047",
+    "rolling_reference_definition": "mu_R=abs(a)/g=D/[(1+inertia_factor)*radius]; MuJoCo rolling length is D",
+    "finger_sliding_friction": 0.5,
+    "finger_basis": "Shared unmeasured nominal Panda contact value inherited from EdgeRescue; not a literature measurement"
+  },
+  "calibration": {
+    "reference_stiffness_s_inv2": 600000.0,
+    "reference_damping_s_inv": 152.82928466796875,
+    "standard": {
+      "drop_height_m": 2.54,
+      "rebound_height_m": 1.4100135638712143,
+      "effective_cor": 0.7450660711259088,
+      "contact_duration_s": 0.0039999999999995595,
+      "timestep_s": 0.0002
+    },
+    "lower": {
+      "drop_height_m": 0.6,
+      "rebound_height_m": 0.3398174650727508,
+      "effective_cor": 0.7525705560197782,
+      "contact_duration_s": 0.0039999999999995595,
+      "timestep_s": 0.0002
+    },
+    "rest": {
+      "samples": 5000,
+      "supported_force_fraction": 1.0,
+      "min_normal_force_n": 0.5630939999999994,
+      "max_normal_force_n": 0.5630940000000005,
+      "max_speed_m_s": 1.650023864510652e-14
+    },
+    "validation_half_dt": {
+      "drop_height_m": 2.54,
+      "rebound_height_m": 1.4128869956814094,
+      "effective_cor": 0.7458248606135467,
+      "contact_duration_s": 0.0040999999999995485,
+      "timestep_s": 0.0001
+    },
+    "low_load_method": "Constant .998 impedance caused95.24% sustained support; d0=.95 lost support after rebound refit; d0=.9,dwidth=.998 gave100% actual support for5000 samples"
+  },
+  "limitations": [
+    "Felt compliance, shell pressure, hysteresis and tangential elastic recovery not resolved",
+    "Normal fit is for a rigid reference surface; gripper and mat interactions need separate checks",
+    "Published wood friction is a representative reference, not a measurement of the ShakeBench table",
+    "Rolling prior is measured at light load on smooth wood, not the ShakeBench phenolic tabletop.",
+    "CupTrap retains the fixed5kHz scheduler; normal calibration is a native-CPU reference-surface fixture, not proof of exact real tabletop or MJWarp restitution.",
+    "Literature table coefficients are reused for cup contact as an unmeasured task approximation."
+  ],
+  "fully_calibrated": false,
+  "shared_consumers": [
+    "EdgeRescue tennis-ball candidate",
+    "CupTrap tennis_ball"
+  ]
+}

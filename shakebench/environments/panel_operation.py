@@ -18,18 +18,13 @@ from robosuite.models.tasks import ManipulationTask
 from robosuite.utils.mjcf_utils import array_to_string
 
 from shakebench.environments.base import ShakeBenchTask
-from shakebench.environments.panel_state import (
-    INSTRUCTIONS,
-    PANEL_HALF_FOOTPRINT_M,
-    STATE_SCHEMA,
-    STEP_CONTROL,
-    SUCCESS_HOLD_S,
-    TASK_TYPE,
-    TASK_VERSION,
-    default_state,
-    load_states,
-    validate_state,
-)
+from shakebench.environments.panel_state import INSTRUCTIONS, PANEL_HALF_FOOTPRINT_M
+from shakebench.environments.panel_state import SCHEMA_VERSION as SCHEMA_VERSION
+from shakebench.environments.panel_state import STATE_SCHEMA, STEP_CONTROL
+from shakebench.environments.panel_state import STEPS as STEPS
+from shakebench.environments.panel_state import SUCCESS_HOLD_S, TASK_TYPE, TASK_VERSION
+from shakebench.environments.panel_state import default_state as default_state
+from shakebench.environments.panel_state import load_states, validate_state
 from shakebench.models import xml_path_completion
 from shakebench.models.arenas import ShakeBenchArena
 from shakebench.physics.calibration import build_vibration_program
@@ -45,9 +40,6 @@ from shakebench.scene.geometry import (
 from shakebench.sensors.providers import POLICY_FIELD_CONTRACT, TableIMUProvider
 from shakebench.tasks.privilege import assert_policy_observation_is_clean
 from shakebench.tasks.registry import TaskDefinition, register_state_loader, register_task
-
-# Every task module exposes default_state(); the panel defines its own in panel_state.
-__all__ = ["PanelOperation", "default_state"]
 
 
 class PanelOperation(ShakeBenchTask):
@@ -187,32 +179,26 @@ class PanelOperation(ShakeBenchTask):
         friction = table_contact["friction"].split()
         friction[1] = friction[0]
         table_contact["friction"] = " ".join(friction)
-        control_collisions = {
-            kind: tuple(
-                geom.get("name")
-                for geom in panel.find(f".//body[@name='panel_{kind}']").findall("./geom[@name]")
-                if geom.get("name").endswith("_collision")
-            )
-            for kind in ("knob", "lever", "button")
-        }
-        moving_control_names = {name for names in control_collisions.values() for name in names}
         for geom in panel.findall(".//geom[@name]"):
             name = geom.get("name")
-            if name.endswith("_collision") and name not in moving_control_names:
+            if name.endswith("_collision") and name not in {
+                "panel_knob_collision",
+                "panel_lever_collision",
+                "panel_button_collision",
+            }:
                 ET.SubElement(self.model.contact, "pair", geom1=name, geom2="table_collision", **table_contact)
         pads = robot.gripper["right"].important_geoms
         for kind in ("knob", "lever", "button"):
-            for name in control_collisions[kind]:
-                for finger in pads["left_fingerpad"] + pads["right_fingerpad"]:
-                    ET.SubElement(
-                        self.model.contact,
-                        "pair",
-                        geom1=name,
-                        geom2=finger,
-                        **self.physics_profile.pair_attributes(
-                            float(self.physics_profile.contact["sliding_mu"]["finger_object"]), finger_contact=True
-                        ),
-                    )
+            for finger in pads["left_fingerpad"] + pads["right_fingerpad"]:
+                ET.SubElement(
+                    self.model.contact,
+                    "pair",
+                    geom1=f"panel_{kind}_collision",
+                    geom2=finger,
+                    **self.physics_profile.pair_attributes(
+                        float(self.physics_profile.contact["sliding_mu"]["finger_object"]), finger_contact=True
+                    ),
+                )
 
     def _setup_references(self):
         super()._setup_references()
@@ -233,14 +219,6 @@ class PanelOperation(ShakeBenchTask):
         self.panel_joint_ids = {kind: model.joint(f"panel_{kind}_joint").id for kind in ("knob", "lever", "button")}
         self.panel_control_geom_ids = {
             kind: model.geom(f"panel_{kind}_collision").id for kind in ("knob", "lever", "button")
-        }
-        self.panel_control_geom_groups = {
-            kind: frozenset(
-                geom.id
-                for geom in (model.geom(i) for i in range(model.ngeom))
-                if geom.bodyid == model.body(f"panel_{kind}").id and geom.name.endswith("_collision")
-            )
-            for kind in ("knob", "lever", "button")
         }
         self.robot_geom_ids = {
             model.geom(name).id for name in self.sim.model.geom_names if name.startswith(("robot0_", "gripper0_"))
@@ -327,12 +305,12 @@ class PanelOperation(ShakeBenchTask):
         if self.task_state is None or self._success or self._violation is not None:
             return
         target = STEP_CONTROL[self.task_state["steps"][self._completed_steps]]
-        target_ids = self.panel_control_geom_groups[target]
+        target_id = self.panel_control_geom_ids[target]
         released = True
         for contact in self.sim.data._data.contact[: self.sim.data._data.ncon]:
             if contact.dist <= 0.001 and (
-                (contact.geom1 in target_ids and contact.geom2 in self.robot_geom_ids)
-                or (contact.geom2 in target_ids and contact.geom1 in self.robot_geom_ids)
+                (contact.geom1 == target_id and contact.geom2 in self.robot_geom_ids)
+                or (contact.geom2 == target_id and contact.geom1 in self.robot_geom_ids)
             ):
                 released = False
                 break
@@ -458,6 +436,29 @@ class PanelOperation(ShakeBenchTask):
         steps = self.task_state["steps"]
         return INSTRUCTIONS[steps[min(self._completed_steps, len(steps) - 1)]]
 
+    def privileged_keypoints(self):
+        """World-space interaction points and the free panel pose for oracle use."""
+        model, data = self.sim.model._model, self.sim.data._data
+        points = {}
+        normal = data.xaxis[self.panel_joint_ids["button"]]
+        for kind in ("button", "lever", "knob"):
+            geom_id = self.panel_control_geom_ids[kind]
+            rotation = data.geom_xmat[geom_id].reshape(3, 3)
+            axis = rotation[:, 2]
+            half_length = model.geom_size[geom_id, 2 if kind == "button" else 1]
+            ends = [data.geom_xpos[geom_id] - half_length * axis, data.geom_xpos[geom_id] + half_length * axis]
+            if kind == "lever":
+                pivot = data.xanchor[self.panel_joint_ids[kind]]
+                point = max(ends, key=lambda end: np.linalg.norm(end - pivot))
+            else:
+                point = max(ends, key=lambda end: np.dot(end, normal))
+            points[kind] = point.tolist()
+        return {
+            "panel_pos_m": data.xpos[self.panel_body_id].tolist(),
+            "panel_quat_wxyz": data.xquat[self.panel_body_id].tolist(),
+            "keypoints": points,
+        }
+
     def get_policy_task_context(self):
         steps = [] if self.task_state is None else self.task_state["steps"]
         return {
@@ -475,7 +476,6 @@ class PanelOperation(ShakeBenchTask):
             "lever_range_rad": [-np.pi / 6, np.pi / 6],
             "button_range_m": [-0.004, 0.0],
             "geometry_profile": self.geometry_profile["profile_id"],
-            "control_asset_revision": "original_controls",
         }
 
     def get_metrics(self):

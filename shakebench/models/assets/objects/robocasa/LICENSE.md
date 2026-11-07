@@ -6,13 +6,11 @@ the `robocasa/robocasa-assets` Hugging Face dataset:
 
 | ShakeBench object | RoboCasa instance |
 |---|---|
-| `cereal` | `objaverse/cereal/cereal_0` |
 | `mug` | `objaverse/mug/mug_1` |
 | `apple` | `objaverse/apple/apple_0` |
-| `spatula` | `objaverse/spatula/spatula_0` |
-| `bar_soap` | `objaverse/bar_soap/bar_soap_0` |
-| `rolling_pin` | `objaverse/rolling_pin/rolling_pin_0` |
-| `potato` | `objaverse/potato/potato_1` |
+| `boxed_drink` | `objaverse/boxed_drink/boxed_drink_0` |
+| `wine_bottle` | `objaverse/wine/wine_3` |
+| `rack_water_bottle` | `objaverse/bottled_water/bottled_water_16` |
 
 Source: <https://huggingface.co/datasets/robocasa/robocasa-assets>
 

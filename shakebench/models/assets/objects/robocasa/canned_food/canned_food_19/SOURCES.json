@@ -1,0 +1,184 @@
+{
+  "source_model_xml": "/home/miracle04/Documents/Codex/2026-09-18/new-chat-2/work/robocasa-official/robocasa/models/assets/objects/objaverse/canned_food/canned_food_19/model.xml",
+  "source_sha256": "009a2f03096c6044db21cf0c4be111976690600146cb9635014530f21c51779e",
+  "source_instance": "objaverse/canned_food/canned_food_19",
+  "source_license": "CC-BY-4.0, as stated in the local RoboCasa README",
+  "source_assets": "https://huggingface.co/datasets/robocasa/robocasa-assets",
+  "adaptation": "10 percent uniform reduction from the original 63 mm registry-scale dimensions. Mesh/geom/body/site lengths scaled together. Physical parameter attributes retained; no CupTrap variant or scorer changes.",
+  "total_scale_from_raw_xml": 0.81,
+  "additional_scale_from_registry_size": 0.9,
+  "geometry_scale_already_baked": true,
+  "apply_further_registry_scale": false,
+  "before_registry_geometry": {
+    "collision_size_mm": [
+      62.99997718925322,
+      62.99823312538866,
+      18.985937184642353
+    ],
+    "visual_size_mm": [
+      62.99997837274947,
+      62.999998864425,
+      18.985937349498325
+    ],
+    "centered_xy_radius_mm": 31.6481101651711,
+    "required_mouth_radius_mm": 34.002128766666424,
+    "visual_required_mouth_radius_mm": 34.00660365399989,
+    "exact_24_wall_centered_required_radius_mm": 33.9635042089539,
+    "exact_24_wall_optimized_xy_required_radius_mm": 33.92818302493037,
+    "optimized_xy_center_mm": [
+      -0.04751496944958085,
+      0.010772636698413699
+    ],
+    "default_cup_radial_margin_mm": 5.946276028372948,
+    "raw_compiled_body_mass_g": 138.5182811119668,
+    "collision_geoms": 7,
+    "collision_friction": [
+      [
+        1.0,
+        0.005,
+        0.0001
+      ]
+    ],
+    "collision_condim": [
+      3
+    ],
+    "mesh_count": 8,
+    "mesh_vertices": 2060,
+    "mesh_faces": 2958
+  },
+  "after_geometry": {
+    "collision_size_mm": [
+      56.69997956775494,
+      56.69840953749536,
+      17.087343446366905
+    ],
+    "visual_size_mm": [
+      56.69997893120066,
+      56.70000072605941,
+      17.087344080209785
+    ],
+    "centered_xy_radius_mm": 28.483299368721788,
+    "required_mouth_radius_mm": 30.60191610437068,
+    "visual_required_mouth_radius_mm": 30.605943226695363,
+    "exact_24_wall_centered_required_radius_mm": 30.567153998045953,
+    "exact_24_wall_optimized_xy_required_radius_mm": 30.53536490207525,
+    "optimized_xy_center_mm": [
+      -0.0427635659654745,
+      0.00969554681572118
+    ],
+    "default_cup_radial_margin_mm": 9.317239201575646,
+    "raw_compiled_body_mass_g": 100.97982693062377,
+    "collision_geoms": 7,
+    "collision_friction": [
+      [
+        1.0,
+        0.005,
+        0.0001
+      ]
+    ],
+    "collision_condim": [
+      3
+    ],
+    "mesh_count": 8,
+    "mesh_vertices": 2060,
+    "mesh_faces": 2958
+  },
+  "static_contact_checks": [
+    {
+      "offset_xy_mm": [
+        0,
+        0
+      ],
+      "minimum_24_wall_plane_clearance_mm": 9.351702275471892,
+      "minimum_native_distance_or_zero_mm": 0.0
+    },
+    {
+      "offset_xy_mm": [
+        8.0,
+        0
+      ],
+      "minimum_24_wall_plane_clearance_mm": 1.5168779421767395,
+      "minimum_native_distance_or_zero_mm": 0.0
+    },
+    {
+      "offset_xy_mm": [
+        -8.0,
+        0
+      ],
+      "minimum_24_wall_plane_clearance_mm": 1.5176507843720892,
+      "minimum_native_distance_or_zero_mm": 0.0
+    },
+    {
+      "offset_xy_mm": [
+        0,
+        8.0
+      ],
+      "minimum_24_wall_plane_clearance_mm": 1.5160815255402786,
+      "minimum_native_distance_or_zero_mm": 0.0
+    },
+    {
+      "offset_xy_mm": [
+        0,
+        -8.0
+      ],
+      "minimum_24_wall_plane_clearance_mm": 1.5167527332566846,
+      "minimum_native_distance_or_zero_mm": 0.0
+    },
+    {
+      "offset_xy_mm": [
+        5.5,
+        5.5
+      ],
+      "minimum_24_wall_plane_clearance_mm": 1.8735011534552344,
+      "minimum_native_distance_or_zero_mm": 0.0
+    },
+    {
+      "offset_xy_mm": [
+        10.0,
+        0
+      ],
+      "minimum_24_wall_plane_clearance_mm": -0.46591755210666536,
+      "minimum_native_distance_or_zero_mm": -0.46591818998672446
+    }
+  ],
+  "model_sha256": "2e0416e6202e9dde52b4dc73efcf3a0144c11384a9583f53b5bc8c2a6cba2bec",
+  "files": [
+    {
+      "file": "visual/model_normalized_0.obj",
+      "sha256": "017ebd69d005bdc565f8347b5a6ec601aad9f21450fccb4b9e44dc7fffbce6e6"
+    },
+    {
+      "file": "visual/image0.png",
+      "sha256": "2868c5700f16db8afba08036cc71683c5e242b30670857b01e793c074d4769ba"
+    },
+    {
+      "file": "collision/collision_mesh_collision_0.obj",
+      "sha256": "66df02613611395d3619ffe470954a3eea0242665b1be565b0fb7071beca1635"
+    },
+    {
+      "file": "collision/collision_mesh_collision_1.obj",
+      "sha256": "d19deecb5d6bdd4611ae9e2d96a075bc660f4f7a692f0a8011f757104921a422"
+    },
+    {
+      "file": "collision/collision_mesh_collision_2.obj",
+      "sha256": "8afadbdbb0abf8ef987f17854764a41f4e3a159fe2ea1763240e9f6e6ce0b646"
+    },
+    {
+      "file": "collision/collision_mesh_collision_3.obj",
+      "sha256": "552fc8c0fb1f0c1309715a8b755963943c1757923d1debb97d8f3c22c97a3db3"
+    },
+    {
+      "file": "collision/collision_mesh_collision_4.obj",
+      "sha256": "4095e6ca445bda981d9027051bbb64c8f4ac4882562b3dd3effed4370c98f2dc"
+    },
+    {
+      "file": "collision/collision_mesh_collision_5.obj",
+      "sha256": "da1b4daca43c366930285c94ee825c0b5f1dd4dbc825c153a8728adbb62fd529"
+    },
+    {
+      "file": "collision/collision_mesh_collision_6.obj",
+      "sha256": "dbf3e355d3d5c4ed2be1c1c4dba2ff03ebef5e9903cfde7601cc9a9bf1edf0b5"
+    }
+  ],
+  "limitations": "No measured mass, inertia or friction calibration; compile mass is density-derived. Static checks use a flat can, a level table and the default inverted cup. No dynamic or randomized rollout. The former 50 mm can's +/-10 mm clearance does not apply to this larger revision."
+}
