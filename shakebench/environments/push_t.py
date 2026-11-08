@@ -33,6 +33,7 @@ STATE_SCHEMA = "shakebench.push_t.states"
 SCHEMA_VERSION = 5
 TASK_VERSION = 5
 SUCCESS_HOLD_S = 0.5
+SUCCESS_COVERAGE_THRESHOLD = 0.90
 LIFT_HEIGHT_M = 0.005
 LIFT_DURATION_S = 0.2
 PUSHER_SLIDING_MU = 0.5
@@ -380,7 +381,8 @@ class PushT(ShakeBenchTask):
         rotation = target_rotation.T @ data.xmat[self.tee_body_id].reshape(3, 3)
         polygons, lowest = projected_geometry(position, rotation)
         contained = inside_decal(polygons)
-        if sample_time_s - self._last_coverage_sample_s >= self.control_timestep - 1e-9:
+        # Coverage gates success outside the decal, so check every physics substep there.
+        if not contained or sample_time_s - self._last_coverage_sample_s >= self.control_timestep - 1e-9:
             self._coverage = coverage(polygons)
             self._max_coverage = max(self._max_coverage, self._coverage)
             self._last_coverage_sample_s = sample_time_s
@@ -400,7 +402,8 @@ class PushT(ShakeBenchTask):
                 self._violation = True
         else:
             self._lift_since = None
-        ready = contained and supported and not lifted
+        inside_target = contained or self._coverage >= SUCCESS_COVERAGE_THRESHOLD
+        ready = inside_target and supported and not lifted
         if ready and not self._violation:
             if self._candidate_since is None:
                 self._candidate_since = sample_time_s
@@ -411,7 +414,8 @@ class PushT(ShakeBenchTask):
         if self._violation:
             self._success = False
         self._conditions = {
-            "inside_target": contained,
+            "inside_target": bool(inside_target),
+            "inside_expanded_decal": contained,
             "coverage": self._coverage,
             "lowest_height_m": lowest,
             "supported": bool(supported),
@@ -449,6 +453,8 @@ class PushT(ShakeBenchTask):
             "decal_margin_m": DECAL_MARGIN_M,
             "containment_sample_spacing_m": CONTOUR_SAMPLE_SPACING_M,
             "success_hold_s": SUCCESS_HOLD_S,
+            "success_geometry_rule": "inside_expanded_decal_or_coverage",
+            "success_coverage_threshold": SUCCESS_COVERAGE_THRESHOLD,
             "lift_height_m": LIFT_HEIGHT_M,
             "lift_duration_s": LIFT_DURATION_S,
             "pusher_sliding_mu": PUSHER_SLIDING_MU,

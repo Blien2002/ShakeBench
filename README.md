@@ -91,6 +91,10 @@ Each environment owns its success and task-rule checks. Current rules include:
   and dwell time are not gates.
 - **Ring on peg:** a free pedestal and 27 mm rings; blue then yellow, released and
   stable for 0.5 s at each stage. Ring v5 and explicit raw/middle v6 starts load.
+- **Push-T:** complete containment in the 8 mm expanded decal **or** at least
+  90% coverage of the original T target, with table support and no lifting,
+  continuously for 0.5 s. Coverage is checked every physics substep outside the
+  decal, so a brief drop below threshold resets the hold.
 - **Plain stacking:** correctly ordered staggered supports remain valid; tenon is retired.
 - **Cup trap:** contain the complete object, release the cup and maintain all
   capture conditions continuously for 1 s; invalid physics overrides success.
