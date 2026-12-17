@@ -2,7 +2,7 @@
 metadata.
 
 The environment, observation contract, action contract, and rollout live in
-shakebench.rollout.task_env, so any policy implementation can be evaluated
+shakebench.utils.evaluation.rollout, so any policy implementation can be evaluated
 without importing a model-specific module.  The peer speaks msgpack over a WebSocket and
 serves get_server_metadata/predict_action; it lives outside this repository.
 """
@@ -12,8 +12,9 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
-from shakebench.rollout.task_env import (
+from shakebench.utils.evaluation.rollout import (
     ACTION_NAMES,
+    CAMERAS,
     STATE_NAMES,
     TASK,
     PolicyTimeoutError,
@@ -21,7 +22,6 @@ from shakebench.rollout.task_env import (
     task_description,
     validated_actions,
 )
-from shakebench.scene.cameras import CAMERAS
 
 
 def modality_metadata():
@@ -100,6 +100,7 @@ class WebsocketPolicy:
             "unnorm_key": "new_embodiment",
             "chunk_size": self.chunk_size,
             "deadline_s": getattr(self, "deadline_s", None),
+            "model_inputs": [*CAMERAS, "task"],
         }
 
     def _request_with_deadline(self, query, deadline_s):
@@ -121,12 +122,21 @@ class WebsocketPolicy:
         return msgpack_numpy.unpackb(raw)
 
     def predict(self, observation):
+        return self.predict_batch([observation], world_ids=[0])[0]
+
+    def predict_batch(self, observations, *, world_ids):
+        """Send one request for independent image/language examples; no per-world history."""
+        if not observations or len(observations) != len(world_ids):
+            raise ValueError("one observation is required per world ID")
         # Match the dataset loader's PIL resize exactly (including interpolation).
-        example = {
-            "image": [np.asarray(Image.fromarray(observation[key]).resize((224, 224))) for key in CAMERAS],
-            "lang": observation["task"],
-        }
-        query = {"examples": [example], "unnorm_key": "new_embodiment"}
+        examples = [
+            {
+                "image": [np.asarray(Image.fromarray(observation[key]).resize((224, 224))) for key in CAMERAS],
+                "lang": observation["task"],
+            }
+            for observation in observations
+        ]
+        query = {"examples": examples, "unnorm_key": "new_embodiment"}
         if self.client is None:
             self._connect()
         deadline_s = getattr(self, "deadline_s", None)
@@ -142,17 +152,18 @@ class WebsocketPolicy:
         if response.get("ok") is not True:
             raise RuntimeError(f"policy server inference failed: {response.get('error', response)}")
         actions = np.asarray(response["data"]["actions"])
-        if actions.shape != (1, self.chunk_size, 7):
-            raise ValueError(f"policy server returned {actions.shape}; expected (1, {self.chunk_size}, 7)")
+        expected = (len(observations), self.chunk_size, 7)
+        if actions.shape != expected:
+            raise ValueError(f"policy server returned {actions.shape}; expected {expected}")
         # Server restores the original dataset units: normalized OSC commands, not meters.
-        return validated_actions(actions[0])
+        return [validated_actions(chunk) for chunk in actions]
 
     def close(self):
         self._discard_connection()
 
 
 def make_policy(*, host="127.0.0.1", port=10093, inference_timeout_s=None):
-    """Factory for shakebench.scripts.evaluate --policy."""
+    """Factory for shakebench.scripts.evaluate suite --policy."""
 
     return WebsocketPolicy(host=host, port=port, deadline_s=inference_timeout_s)
 

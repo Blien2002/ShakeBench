@@ -13,8 +13,7 @@ from queue import Empty, Full
 import numpy as np
 
 from shakebench.policies.pretrained import PretrainedPolicy, policy_class, validate_offsets
-from shakebench.rollout.task_env import PolicyOutputError, PolicyTimeoutError, validated_actions
-from shakebench.scene.cameras import CAMERAS
+from shakebench.utils.evaluation.rollout import CAMERAS, PolicyOutputError, PolicyTimeoutError, validated_actions
 
 
 class ChunkPolicy(PretrainedPolicy):

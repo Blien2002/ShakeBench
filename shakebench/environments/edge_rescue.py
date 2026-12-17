@@ -4,33 +4,93 @@ The object has six unconstrained degrees of freedom. Only reset writes its pose;
 there are no object actuators, guide joints, walls, or scripted external forces.
 """
 
-import json
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from copy import deepcopy
-from functools import lru_cache
+from math import hypot
 from pathlib import Path
 
 import mujoco
 import numpy as np
-from robosuite.models.tasks import ManipulationTask
 from robosuite.utils.mjcf_utils import array_to_string
 
-from shakebench.environments.base import ShakeBenchTask
-from shakebench.models import xml_path_completion
-from shakebench.models.arenas import ShakeBenchArena
-from shakebench.scene.config import configure_scene_rendering
-from shakebench.scene.geometry import DEFAULT_GEOMETRY_PROFILE
-from shakebench.sensors.providers import POLICY_FIELD_CONTRACT
-from shakebench.tasks.edge_rescue_criteria import HOLD_DURATION_S as HOLD_DURATION_S
-from shakebench.tasks.edge_rescue_criteria import MIN_SAFE_PROJECTION_FRACTION as MIN_SAFE_PROJECTION_FRACTION
-from shakebench.tasks.edge_rescue_criteria import edge_rescue_success_criteria
-from shakebench.tasks.edge_rescue_geometry import mesh_projected_area_fraction, projected_area_fraction
-from shakebench.tasks.privilege import assert_policy_observation_is_clean
-from shakebench.tasks.registry import TaskDefinition, register_state_loader, register_task
+from shakebench.environments.base import ShakeBenchEnv
+from shakebench.environments.registry import (
+    TaskDefinition,
+    register_state_loader,
+    register_task,
+    validate_common_state_fields,
+)
+from shakebench.models.objects.shakebench_objects import EDGE_RESCUE_VARIANTS as VARIANTS
+from shakebench.models.objects.shakebench_objects import (
+    TARGET_SURFACE_SLIDING_MU,
+    add_edge_rescue_object,
+    add_tabletop_pad,
+    add_task_target,
+)
+from shakebench.models.objects.shakebench_objects import edge_rescue_variant_spec as variant_spec
+from shakebench.utils.simulation.geometry import (
+    DEFAULT_GEOMETRY_PROFILE,
+    mesh_projected_area_fraction,
+    projected_area_fraction,
+)
+from shakebench.utils.simulation.sampling import ContactCalibration, body_velocity
+from shakebench.utils.vibration.vibration_scenarios import SCENARIO_MODE
+
+MIN_SAFE_PROJECTION_FRACTION = 0.90
+COLLECTION_SAFE_PROJECTION_FRACTION = 0.75
+HOLD_DURATION_S = 0.4
+LEGACY_HOLD_DURATION_S = 0.75
+SUCCESS_PROTOCOL_VERSION = "shakebench.edge_rescue.success.12"
+IN_ZONE_HOLD_RULE = "in_zone"
+
+
+def edge_rescue_success_criteria(state, *, purpose="evaluation", program=None):
+    """Resolve the hold and projected-area criteria for the episode's actual excitation."""
+    if purpose not in ("evaluation", "collection"):
+        raise ValueError("EdgeRescue success purpose must be evaluation or collection")
+    version = state["task"]["version"]
+    rule = "projected_area_fraction" if version >= 3 else "whole_footprint"
+    criteria = {
+        "protocol_version": "shakebench.edge_rescue.success.1" if purpose == "collection" else SUCCESS_PROTOCOL_VERSION,
+        "purpose": purpose,
+        "safe_zone_rule": rule,
+        "safe_projection_min_fraction": (
+            (COLLECTION_SAFE_PROJECTION_FRACTION if purpose == "collection" else MIN_SAFE_PROJECTION_FRACTION)
+            if rule == "projected_area_fraction"
+            else None
+        ),
+        "hold_rule": "continuous",
+        "hold_duration_s": LEGACY_HOLD_DURATION_S if purpose == "collection" else HOLD_DURATION_S,
+    }
+    if (
+        getattr(program, "mode", None) == SCENARIO_MODE
+        and program.mode_params["scenario"] == "S3"
+        and np.any(program.line_accel_amplitude)
+    ):
+        criteria["orbit_period_s"] = 1.0 / program.mode_params["latents"]["f0_hz"]
+    if purpose == "evaluation":
+        criteria.update(
+            hold_rule=IN_ZONE_HOLD_RULE,
+            instantaneous_speed_limits_apply=False,
+            requires_support_at_completion=True,
+        )
+    elif "orbit_period_s" in criteria:
+        criteria.update(
+            protocol_version="shakebench.edge_rescue.success.2",
+            hold_rule="released_in_zone_across_orbits",
+            hold_duration_s=2 * criteria["orbit_period_s"],
+            required_orbits=2,
+            # Preserve the displacement budget implied by the original static hold.
+            max_same_phase_drift_m=SPEED_LIMIT_M_S * LEGACY_HOLD_DURATION_S,
+            requires_robot_contact=True,
+            instantaneous_speed_limits_apply=False,
+        )
+    return criteria
+
 
 STATE_SCHEMA = "shakebench.edge_rescue.states"
-TASK_VERSION = 6
+TASK_VERSION = 7
 TABLE_HALF_XY_M = np.array([0.325, 0.30])
 # Half of the sampled workspace-centroid shift, as selected by the user.
 SAFE_CENTER_XY_M = np.array([-0.095, 0.0])
@@ -42,35 +102,17 @@ RELEASE_DISTANCE_M = 0.10
 FALL_CLEARANCE_M = 0.005
 EDGES = ("near", "left", "right", "far")
 DEFAULT_EDGES = EDGES[:3]
-V3_VARIANTS = ("tennis_ball", "thermos_side", "boxed_drink")
-CURRENT_VARIANTS = ("tennis_ball", "thermos_side", "tomato")
+CURRENT_VARIANTS = ("tennis_ball", "tomato_soup_can", "apple")
+YAW_VARIANTS = ("apple", "tomato_soup_can")
 # Fixed Panda/table IK passed at x=-0.02; keep 2 cm inside that limit, including edge-gap extremes.
 OPERABLE_SIDE_X_RANGE_M = (-0.20, -0.04)
 REMOTE_SIDE_X_RANGE_M = (-0.06, OPERABLE_SIDE_X_RANGE_M[1])
 # The outer contact, lowered approach and tilted wrist must all fit the fixed Panda workspace.
-LEGACY_FAR_REACHABLE_X_RANGES_M = {"tennis_ball": (0.07, 0.10), "thermos_side": (0.06, 0.08), "tomato": (0.07, 0.10)}
+LEGACY_FAR_REACHABLE_X_RANGE_M = (0.07, 0.10)
 FAR_REACHABLE_X_RANGES_M = {
-    variant: tuple(round(SAFE_CENTER_XY_M[0] + offset, 6) for offset in offsets)
-    for variant, offsets in {"tennis_ball": (0.13, 0.16), "thermos_side": (0.12, 0.14), "tomato": (0.13, 0.16)}.items()
+    variant: tuple(round(SAFE_CENTER_XY_M[0] + offset, 6) for offset in (0.13, 0.16)) for variant in VARIANTS
 }
 FAR_REACHABLE_Y_RANGE_M = (-0.05, 0.05)
-VARIANTS = {
-    "potted_meat_can": {"source_id": "010_potted_meat_can", "table_mu": 0.12, "mechanism": "sliding"},
-    "tomato_soup_can": {"source_id": "005_tomato_soup_can", "table_mu": 0.25, "mechanism": "sideways rolling"},
-    "sugar_box": {"source_id": "004_sugar_box", "table_mu": 0.35, "mechanism": "upright toppling"},
-    "tennis_ball": {"source_id": "dm_control/tennis_ball", "asset": "tennis_ball", "mechanism": "spherical rolling"},
-    "thermos_side": {"source_id": "robocasa/thermos/thermos_4", "asset": "thermos", "mechanism": "sideways rolling"},
-    "tomato": {
-        "source_id": "robocasa/objaverse/tomato/tomato_0",
-        "asset": "tomato",
-        "mechanism": "irregular rigid-body rolling",
-    },
-    "boxed_drink": {
-        "source_id": "robocasa/objaverse/boxed_drink/boxed_drink_0",
-        "asset": "boxed_drink",
-        "mechanism": "upright toppling candidate",
-    },
-}
 
 
 def safe_center_xy_m(state):
@@ -78,46 +120,11 @@ def safe_center_xy_m(state):
     return SAFE_CENTER_XY_M if state.get("task", {}).get("version", TASK_VERSION) >= 6 else LEGACY_SAFE_CENTER_XY_M
 
 
-@lru_cache(maxsize=None)
-def variant_spec(variant):
-    """Read source YCB primitives or the explicitly documented packaged collision approximation."""
-    source_id = VARIANTS[variant]["source_id"]
-    if "asset" in VARIANTS[variant]:
-        root = Path(xml_path_completion("objects/edge_rescue/" + VARIANTS[variant]["asset"]))
-        physics = json.loads((root / "physics.json").read_text())
-        body = ET.parse(root / "model.xml").getroot().find("./worldbody/body")
-        collision = body.find("geom[@name='collision_0']")
-        geometry = {}
-        if physics.get("bounds_kind") == "mesh":
-            with np.load(root / physics["collision_envelope_asset"]) as envelope:
-                geometry = {key: envelope[key] for key in ("vertices", "planes")}
-        return {
-            "kind": physics.get("bounds_kind", collision.get("type")),
-            "size": (
-                np.array(physics["collision_size_m"]) / 2
-                if "bounds_kind" in physics
-                else np.fromstring(collision.get("size"), sep=" ")
-            ),
-            "mass_kg": physics["mass_kg"],
-            "physics": physics,
-            "root": root,
-            "source_id": source_id,
-            **geometry,
-        }
-    root = Path(xml_path_completion("objects/edge_rescue_ycb"))
-    body = ET.parse(root / "source" / f"body_{source_id}.xml").getroot()
-    collision = body.find("geom[@class='ycb_col']")
-    visual = body.find("geom[@class='ycb_viz']")
-    if collision is None or visual is None or collision.get("type") not in {"box", "cylinder"}:
-        raise ValueError(f"unsupported source geometry for {variant}")
+def state_variants():
+    """Return the sampling variants and balanced conditions for this task."""
     return {
-        "kind": collision.get("type"),
-        "size": np.fromstring(collision.get("size"), sep=" "),
-        "mass_kg": float(collision.get("mass")),
-        "collision": dict(collision.attrib),
-        "visual": dict(visual.attrib),
-        "root": root,
-        "source_id": source_id,
+        variant: {"strata": [{"variant": variant, "edge": edge} for edge in DEFAULT_EDGES]}
+        for variant in CURRENT_VARIANTS
     }
 
 
@@ -129,7 +136,7 @@ def default_state(variant="tennis_ball"):
         "state_id": "edge-rescue-000",
         "task": {
             "task_type": "edge_rescue",
-            "version": TASK_VERSION if variant in CURRENT_VARIANTS else 3 if variant in V3_VARIANTS else 2,
+            "version": TASK_VERSION,
         },
         "edge": "left",
         "edge_gap_m": 0.015,
@@ -142,14 +149,13 @@ def default_state(variant="tennis_ball"):
         "imu_seed": 0,
         "t0_s": 0.0,
     }
-    if variant == "thermos_side":
-        state.update(yaw_rad=0.0, roll_rad=0.0)
-    elif variant == "tomato":
+    if variant in YAW_VARIANTS:
         state["yaw_rad"] = 0.0
     return state
 
 
 def validate_state(state):
+    validate_common_state_fields(state)
     if not isinstance(state, Mapping):
         raise ValueError("edge_rescue state fields must match task version")
     required = set(default_state())
@@ -157,21 +163,14 @@ def validate_state(state):
     if far_start:
         required -= {"edge", "edge_gap_m", "edge_offset_m"}
         required |= {"start_region", "start_xy_m"}
-    angles = {"yaw_rad", "roll_rad"}
-    if not required <= set(state) or set(state) - required - {"split"} - angles:
+    if not required <= set(state) or set(state) - required - {"split", "yaw_rad"}:
         raise ValueError("edge_rescue state fields must match task version")
     if (
         state["task"]
-        not in tuple({"task_type": "edge_rescue", "version": version} for version in (1, 2, 3, 4, 5, TASK_VERSION))
+        not in tuple({"task_type": "edge_rescue", "version": version} for version in (4, 5, 6, TASK_VERSION))
         or type(state["task"]["version"]) is not int
     ):
-        raise ValueError("expected edge_rescue task version 1, 2, 3, 4, 5 or 6")
-    if not isinstance(state["state_id"], str) or not state["state_id"].strip():
-        raise ValueError("state_id must be nonempty")
-    if Path(state["state_id"]).name != state["state_id"] or state["state_id"] in {".", ".."}:
-        raise ValueError("state_id must be a filename")
-    if "split" in state and state["split"] not in ("train", "eval"):
-        raise ValueError("split must be train or eval")
+        raise ValueError("expected edge_rescue task version 4 through 7; older object variants were removed")
     edge = state.get("edge")
     if (
         (not far_start and edge not in EDGES)
@@ -183,26 +182,23 @@ def validate_state(state):
         raise ValueError("far_reachable starts require task version 5")
     if edge == "far" and state["task"]["version"] == 1:
         raise ValueError("far-edge starts require task version 2")
-    if state["task"]["version"] >= 3:
-        allowed = V3_VARIANTS if state["task"]["version"] == 3 else CURRENT_VARIANTS
-        if state["variant"] not in allowed:
-            raise ValueError(f"version {state['task']['version']} supports only {allowed}")
-        if edge == "far":
-            raise ValueError("the far edge has no operable starts for the fixed Panda/table layout")
-    orientation_fields = set()
-    if state["variant"] == "thermos_side" and state["task"]["version"] >= 2:
-        orientation_fields = angles
-    elif state["variant"] == "tomato":
-        if state["task"]["version"] < 4:
-            raise ValueError("tomato requires task version 4 or newer")
-        orientation_fields = {"yaw_rad"}
-    if angles & set(state) != orientation_fields:
-        raise ValueError(f"{state['variant']} orientation fields must be {sorted(orientation_fields)}")
+    allowed = CURRENT_VARIANTS if state["task"]["version"] == TASK_VERSION else ("tennis_ball",)
+    if state["variant"] not in allowed:
+        raise ValueError(f"version {state['task']['version']} supports only {allowed}")
+    if edge == "far":
+        raise ValueError("the far edge has no operable starts for the fixed Panda/table layout")
+    needs_yaw = state["variant"] in YAW_VARIANTS
+    if ("yaw_rad" in state) != needs_yaw:
+        raise ValueError(f"{state['variant']} yaw_rad is {'required' if needs_yaw else 'unsupported'}")
     result = deepcopy(dict(state))
     if far_start:
         xy = state["start_xy_m"]
-        ranges = FAR_REACHABLE_X_RANGES_M if state["task"]["version"] >= 6 else LEGACY_FAR_REACHABLE_X_RANGES_M
-        bounds = (ranges[state["variant"]], FAR_REACHABLE_Y_RANGE_M)
+        x_range = (
+            FAR_REACHABLE_X_RANGES_M[state["variant"]]
+            if state["task"]["version"] >= 6
+            else LEGACY_FAR_REACHABLE_X_RANGE_M
+        )
+        bounds = (x_range, FAR_REACHABLE_Y_RANGE_M)
         if (
             not isinstance(xy, (list, tuple))
             or len(xy) != 2
@@ -222,7 +218,6 @@ def validate_state(state):
         ("mass_kg", 0.04, 1.0),
         ("sliding_friction", 0.015, 0.4),
         ("rolling_friction_m", 0.0, 0.002),
-        ("t0_s", 0.0, float("inf")),
     ):
         if far_start and key in {"edge_gap_m", "edge_offset_m"}:
             continue
@@ -235,16 +230,16 @@ def validate_state(state):
         ):
             raise ValueError(f"{key} must be finite in [{low}, {high}]")
         result[key] = float(value)
-    for key in orientation_fields:
-        value = state[key]
+    if needs_yaw:
+        value = state["yaw_rad"]
         if (
             isinstance(value, bool)
             or not isinstance(value, (int, float))
             or not np.isfinite(value)
             or not 0 <= value < 2 * np.pi
         ):
-            raise ValueError(f"{key} must be finite in [0, 2*pi)")
-        result[key] = float(value)
+            raise ValueError("yaw_rad must be finite in [0, 2*pi)")
+        result["yaw_rad"] = float(value)
     if state["task"]["version"] == 1 and edge in ("left", "right") and result["edge_offset_m"] > -0.06:
         raise ValueError("side-edge starts require x <= -0.06 m for Panda reach")
     if (
@@ -253,9 +248,7 @@ def validate_state(state):
         and not OPERABLE_SIDE_X_RANGE_M[0] <= result["edge_offset_m"] <= OPERABLE_SIDE_X_RANGE_M[1]
     ):
         raise ValueError(f"side-edge x must be inside the calibrated operable range {OPERABLE_SIDE_X_RANGE_M}")
-    for key in ("excitation_seed", "imu_seed"):
-        if type(state[key]) is not int or not 0 <= state[key] < 2**32:
-            raise ValueError(f"{key} must be an integer in [0, 2**32)")
+    result["t0_s"] = float(state["t0_s"])
     return result
 
 
@@ -263,7 +256,7 @@ def sample_state(
     rng,
     *,
     split="train",
-    state_id="edge-rescue-sampled",
+    state_id=None,
     edge=None,
     variant="tennis_ball",
     gap=None,
@@ -271,19 +264,15 @@ def sample_state(
     far_reachable=False,
 ):
     """Sample edge starts, or a reachable region beyond the safe zone for inward return strokes."""
-    if far_reachable and (edge is not None or remote_side or gap is not None or variant not in CURRENT_VARIANTS):
+    if far_reachable and (edge is not None or remote_side or gap is not None or variant not in VARIANTS):
         raise ValueError("far_reachable requires a selected variant without edge-gap or remote-side overrides")
     edge = str(rng.choice(("left", "right") if remote_side else DEFAULT_EDGES)) if edge is None else edge
-    if remote_side and (edge not in ("left", "right") or variant not in CURRENT_VARIANTS):
+    if remote_side and (edge not in ("left", "right") or variant not in VARIANTS):
         raise ValueError("remote_side requires a selected variant on the left or right edge")
-    side_range = (
-        REMOTE_SIDE_X_RANGE_M
-        if remote_side
-        else OPERABLE_SIDE_X_RANGE_M if variant in CURRENT_VARIANTS else (-0.20, -0.06)
-    )
+    side_range = REMOTE_SIDE_X_RANGE_M if remote_side else OPERABLE_SIDE_X_RANGE_M
     state = {
         **default_state(variant),
-        "state_id": state_id,
+        "state_id": "edge-rescue-sampled" if state_id is None else state_id,
         "split": split,
         "edge": edge,
         "variant": variant,
@@ -292,9 +281,7 @@ def sample_state(
         "excitation_seed": int(rng.integers(2**32)),
         "imu_seed": int(rng.integers(2**32)),
     }
-    if variant == "thermos_side":
-        state.update(yaw_rad=float(rng.uniform(0, 2 * np.pi)), roll_rad=float(rng.uniform(0, 2 * np.pi)))
-    elif variant == "tomato":
+    if variant in YAW_VARIANTS:
         state["yaw_rad"] = float(rng.uniform(0, 2 * np.pi))
     if far_reachable:
         for key in ("edge", "edge_gap_m", "edge_offset_m"):
@@ -313,34 +300,30 @@ def start_pose(state):
     """Place the complete native footprint inside the edge, at rest and without overhang."""
     edge, variant = state.get("edge", "far"), state["variant"]
     near = edge in ("near", "far")
-    if variant in {"tomato_soup_can", "thermos_side"}:
-        quat = [np.sqrt(0.5), np.sqrt(0.5), 0, 0] if near else [np.sqrt(0.5), 0, np.sqrt(0.5), 0]
-    elif variant == "potted_meat_can":
-        # Lay the largest face down, with its long side parallel to the selected edge.
-        quat = [0.5, 0.5, 0.5, 0.5] if near else [np.sqrt(0.5), np.sqrt(0.5), 0, 0]
-    elif variant == "boxed_drink":
-        quat = [np.sqrt(0.5), 0, 0, np.sqrt(0.5)] if near else [1, 0, 0, 0]
-    else:
-        quat = [1, 0, 0, 0] if near else [np.sqrt(0.5), 0, 0, np.sqrt(0.5)]
-    if variant == "tomato":
+    quat = [1, 0, 0, 0] if near else [np.sqrt(0.5), 0, 0, np.sqrt(0.5)]
+    if variant in YAW_VARIANTS:
         yaw = state["yaw_rad"] / 2
-        quat = [np.cos(yaw), 0, 0, np.sin(yaw)]
-    if variant == "thermos_side" and state["task"]["version"] >= 2:
-        yaw, roll = state["yaw_rad"] / 2, state["roll_rad"] / 2
-        rotated, quat = np.empty(4), np.asarray(quat, dtype=float)
-        mujoco.mju_mulQuat(rotated, np.array([np.cos(yaw), 0, 0, np.sin(yaw)]), quat)
-        mujoco.mju_mulQuat(quat, rotated, np.array([np.cos(roll), 0, 0, np.sin(roll)]))
+        quat = np.array([np.cos(yaw), 0, 0, np.sin(yaw)])
+        if variant == "tomato_soup_can":
+            mujoco.mju_mulQuat(quat, quat.copy(), np.array([np.sqrt(0.5), 0, np.sqrt(0.5), 0]))
     matrix = np.empty(9)
     mujoco.mju_quat2Mat(matrix, np.asarray(quat, dtype=float))
     extent = object_extents(variant, matrix.reshape(3, 3))
+    z = extent[2]
+    if variant == "apple":
+        rotation = matrix.reshape(3, 3)
+        axis = 0 if near else 1
+        outward = -1 if edge in ("near", "left") else 1
+        extent[axis] = object_support(variant, outward * rotation[axis])
+        z = object_support(variant, -rotation[2])
     if state.get("start_region") == "far_reachable":
-        return np.r_[state["start_xy_m"], extent[2] + 0.0003], quat
+        return np.r_[state["start_xy_m"], z + 0.0003], quat
     gap, offset = state["edge_gap_m"], state["edge_offset_m"]
     if near:
         xy = [(-1 if edge == "near" else 1) * (TABLE_HALF_XY_M[0] - extent[0] - gap), offset]
     else:
         xy = [offset, (-1 if edge == "left" else 1) * (TABLE_HALF_XY_M[1] - extent[1] - gap)]
-    return np.r_[xy, extent[2] + 0.0003], quat
+    return np.r_[xy, z + 0.0003], quat
 
 
 def load_states(payload):
@@ -358,8 +341,34 @@ def load_states(payload):
     return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
-class EdgeRescue(ShakeBenchTask):
+class EdgeRescue(ShakeBenchEnv):
     """Contact-only rescue with irreversible falls and released stability verification."""
+
+    _refresh_robot_state_on_reset = False
+
+    def _make_runtime_spec(self):
+        support = (0.004, 4.0)
+        finger = (0.004, 1.0)
+        model = self.sim.model._model
+        pads = self.robots[0].gripper["right"].important_geoms
+        fingers = {model.geom(n).id for n in pads["left_fingerpad"] + pads["right_fingerpad"]}
+        objects = set(self.object_geom_ids)
+        supports = self.table_geom_ids
+        fingers = {
+            i
+            for i in range(model.ngeom)
+            if (model.geom(i).name or "").startswith("gripper0_right_") and model.geom(i).name.endswith("_collision")
+        }
+        return self._runtime_spec_for(
+            self.object_body_id,
+            objects,
+            support_geoms=sorted(supports),
+            contact_rules=(
+                ContactCalibration(tuple(objects), tuple(supports), support),
+                ContactCalibration(tuple(objects), tuple(fingers), finger),
+            ),
+            geom_solref=((tuple(objects | supports), support),),
+        )
 
     def __init__(
         self,
@@ -379,166 +388,55 @@ class EdgeRescue(ShakeBenchTask):
         self.task_state = validate_state(default_state() if task_state is None else task_state)
         edge_rescue_success_criteria(self.task_state, purpose=success_purpose)
         self._success_purpose = success_purpose
-        self._init_worktable(self.task_state, physics_profile, geometry_profile, vibration, imu_mode, imu_seed)
-        self.use_object_obs = use_object_obs
         self.reset_task_metrics()
-        self._init_robosuite(robots, controller_configs, self.task_state, kwargs)
+        super().__init__(
+            robots=robots,
+            task_state=self.task_state,
+            physics_profile=physics_profile,
+            geometry_profile=geometry_profile,
+            vibration=vibration,
+            imu_mode=imu_mode,
+            imu_seed=imu_seed,
+            use_object_obs=use_object_obs,
+            controller_configs=controller_configs,
+            **kwargs,
+        )
 
-    def _load_model(self):
-        super()._load_model()
+    def _build_task_scene(self):
+        center = safe_center_xy_m(self.task_state)
+        add_task_target(self.arena, "edge_rescue", center)
+        self.table_surfaces = add_tabletop_pad(
+            self.arena.worktable_body, "edge_rescue_safe_surface", center, [((0, 0), SAFE_HALF_XY_M)]
+        )
+        body, spec = add_edge_rescue_object(
+            self.arena,
+            variant=self.task_state["variant"],
+            mass_kg=self.task_state["mass_kg"],
+        )
+        self._object_contact_spec = spec
+        self._object_collision_names = [
+            geom.get("name")
+            for geom in body.findall("geom")
+            if geom.get("name", "").startswith("edge_rescue_collision")
+        ]
+        return []
+
+    def _configure_task_model(self):
         robot = self.robots[0]
-        robot.init_qpos = np.asarray(self.geometry_profile["initial_joint_qpos_rad"])
-        robot.robot_model.set_base_xpos(self.geometry_profile["robot_base_pos_m"])
-        self.robot_base_body_name = robot.robot_model.root_body
-        self.gripper_body_name = robot.robot_model.eef_name["right"]
-        if type(robot.gripper["right"]).__name__ != "PandaGripper":
-            raise ValueError("EdgeRescue requires PandaGripper")
-        self.arena = ShakeBenchArena(
-            table_offset=self.geometry_profile["table_top_pos_m"],
-            isolator_config=self.physics_profile.isolator_config(),
-            worktable_mount=self.worktable_mount,
-            scene_config=self.scene_path,
-        )
-        self.worktable_body_name = self.arena.worktable_body_name
-        self.arena.worldbody.append(
-            ET.parse(xml_path_completion(self.geometry_profile["robot_support_mjcf"]))
-            .getroot()
-            .find("./worldbody/body[@name='robot_support']")
-        )
-        # Match Push-T's matte micro-speckled decal while retaining the green safe-zone colour.
-        ET.SubElement(
-            self.arena.asset,
-            "texture",
-            name="edge_rescue_safe_zone_grain",
-            type="2d",
-            builtin="flat",
-            width="128",
-            height="128",
-            rgb1="0.15 0.6 0.34",
-            mark="random",
-            markrgb="0.22 0.67 0.41",
-            random="0.2",
-        )
-        ET.SubElement(
-            self.arena.asset,
-            "material",
-            name="edge_rescue_safe_zone_matte",
-            texture="edge_rescue_safe_zone_grain",
-            texrepeat="8 8",
-            texuniform="true",
-            rgba="1 1 1 1",
-            emission="0",
-            specular="0.04",
-            shininess="0.08",
-        )
-        # Non-colliding decal: no lip, containment wall, or hidden stabilizing force.
-        ET.SubElement(
-            self.arena.worktable_body,
-            "geom",
-            name="edge_rescue_safe_zone",
-            type="box",
-            pos=array_to_string([*safe_center_xy_m(self.task_state), self.arena.table_half_size[2] + 0.0001]),
-            size=array_to_string([*SAFE_HALF_XY_M, 0.0001]),
-            material="edge_rescue_safe_zone_matte",
-            contype="0",
-            conaffinity="0",
-            mass="0",
-            group="1",
-        )
-        body = ET.SubElement(self.arena.worldbody, "body", name="edge_rescue_object", pos="0 0 0.4")
-        ET.SubElement(body, "freejoint", name="edge_rescue_free")
-        spec = variant_spec(self.task_state["variant"])
-        if "physics" in spec:
-            source = ET.parse(spec["root"] / "model.xml").getroot()
-            for asset in source.find("asset"):
-                if asset.get("file"):
-                    asset.set("file", str((spec["root"] / asset.get("file")).resolve()))
-                self.arena.asset.append(asset)
-            for child in source.find("./worldbody/body"):
-                if child.tag == "freejoint":
-                    continue
-                if child.tag == "inertial":
-                    ratio = self.task_state["mass_kg"] / spec["mass_kg"]
-                    child.set("mass", str(self.task_state["mass_kg"]))
-                    child.set(
-                        "diaginertia", array_to_string(np.array(spec["physics"]["principal_inertia_kg_m2"]) * ratio)
-                    )
-                elif child.tag == "geom":
-                    name = child.get("name", "")
-                    if name.startswith("collision_"):
-                        suffix = "" if name == "collision_0" else name.removeprefix("collision")
-                        child.set("name", "edge_rescue_collision" + suffix)
-                    else:
-                        child.set("name", "edge_rescue_visual")
-                body.append(child)
-            if body.find("geom[@name='edge_rescue_visual']") is None:
-                visual = deepcopy(body.find("geom[@name='edge_rescue_collision']"))
-                visual.attrib.update(name="edge_rescue_visual", mass="0", group="1", contype="0", conaffinity="0")
-                body.append(visual)
-        else:
-            name = spec["source_id"]
-            ET.SubElement(
-                self.arena.asset, "mesh", name="edge_rescue_mesh", file=str(spec["root"] / "meshes" / f"{name}.msh")
-            )
-            ET.SubElement(
-                self.arena.asset,
-                "texture",
-                name="edge_rescue_texture",
-                type="2d",
-                file=str(spec["root"] / "textures" / f"{name}.png"),
-            )
-            ET.SubElement(self.arena.asset, "material", name="edge_rescue_material", texture="edge_rescue_texture")
-            collision = {key: value for key, value in spec["collision"].items() if key not in {"class", "pos", "mass"}}
-            ET.SubElement(
-                body,
-                "geom",
-                name="edge_rescue_collision",
-                pos="0 0 0",
-                mass=str(self.task_state["mass_kg"]),
-                group="0",
-                **collision,
-            )
-            visual = {
-                key: value
-                for key, value in spec["visual"].items()
-                if key not in {"class", "mesh", "material", "pos", "euler", "size"}
-            }
-            visual_offset = np.fromstring(spec["visual"].get("pos", "0 0 0"), sep=" ") - np.fromstring(
-                spec["collision"].get("pos", "0 0 0"), sep=" "
-            )
-            quat = np.zeros(4)
-            mujoco.mju_euler2Quat(quat, np.fromstring(spec["visual"].get("euler", "0 0 0"), sep=" "), "xyz")
-            ET.SubElement(
-                body,
-                "geom",
-                name="edge_rescue_visual",
-                type="mesh",
-                mesh="edge_rescue_mesh",
-                material="edge_rescue_material",
-                pos=array_to_string(visual_offset),
-                quat=array_to_string(quat),
-                mass="0",
-                group="1",
-                contype="0",
-                conaffinity="0",
-                **visual,
-            )
-        self.model = ManipulationTask(self.arena, [robot.robot_model])
-        configure_scene_rendering(self.model.root, self.arena.scene_config)
         attrs = self.physics_profile.pair_attributes(self.task_state["sliding_friction"])
         mu = self.task_state["sliding_friction"]
         rolling = self.task_state["rolling_friction_m"]
-        contact = spec.get("physics", {}).get("contact", {})
+        contact = self._object_contact_spec.get("physics", {}).get("contact", {})
         torsion = contact.get("torsional_friction_m", 0.001)
-        attrs.update(condim="6", friction=f"{mu} {mu} {torsion} {rolling} {rolling}")
+        attrs.update(condim=str(contact.get("condim", 6)), friction=f"{mu} {mu} {torsion} {rolling} {rolling}")
         for key in ("solref", "solimp"):
             if key in contact:
                 attrs[key] = array_to_string(contact[key])
-        for collision in body.findall("geom"):
-            if not collision.get("name", "").startswith("edge_rescue_collision"):
-                continue
-            name = collision.get("name")
-            ET.SubElement(self.model.contact, "pair", geom1=name, geom2="table_collision", **attrs)
+        pad_mu = TARGET_SURFACE_SLIDING_MU
+        pad_attrs = dict(attrs, friction=f"{pad_mu} {pad_mu} {torsion} {rolling} {rolling}")
+        for name in self._object_collision_names:
+            for surface, on_pad in self.table_surfaces.items():
+                ET.SubElement(self.model.contact, "pair", geom1=name, geom2=surface, **(pad_attrs if on_pad else attrs))
             for partner in robot.gripper["right"].contact_geoms:
                 ET.SubElement(
                     self.model.contact,
@@ -548,8 +446,7 @@ class EdgeRescue(ShakeBenchTask):
                     **self.physics_profile.pair_attributes(0.5, finger_contact=True),
                 )
 
-    def _setup_references(self):
-        super()._setup_references()
+    def _setup_task_references(self):
         model = self.sim.model
         self.object_body_id = model.body_name2id("edge_rescue_object")
         self.table_body_id = model.body_name2id(self.worktable_body_name)
@@ -560,12 +457,12 @@ class EdgeRescue(ShakeBenchTask):
             model.geom_name2id(name) for name in model.geom_names if name.startswith("edge_rescue_collision")
         }
         self.table_geom_id = model.geom_name2id("table_collision")
+        self.table_geom_ids = {model.geom_name2id(name) for name in self.table_surfaces}
         self.robot_geom_ids = {
             model.geom_name2id(name) for name in model.geom_names if name.startswith(("robot0_", "gripper0_"))
         }
 
-    def _reset_internal(self):
-        super()._reset_internal()
+    def _reset_task_state(self):
         if not self.deterministic_reset:
             data = self.sim.data._data
             self.sim.forward()
@@ -576,12 +473,19 @@ class EdgeRescue(ShakeBenchTask):
             mujoco.mju_mulQuat(world_quat, data.xquat[self.table_body_id], np.asarray(quat, dtype=float))
             data.qpos[self.object_qpos_id : self.object_qpos_id + 7] = np.r_[top + rotation @ local, world_quat]
             data.qvel[self.object_dof_id : self.object_dof_id + 6] = 0
-        self.sim.forward()
-        self.deck_driver.reset_trace()
-        self.table_imu_provider.reset(self.sim, timestamp_s=float(self.sim.data.time))
+
+    def _reset_task_metrics(self):
         self.reset_task_metrics()
 
     def reset_task_metrics(self):
+        self._criteria = edge_rescue_success_criteria(
+            self.task_state,
+            purpose=getattr(self, "_success_purpose", "evaluation"),
+            program=getattr(getattr(self, "deck_driver", None), "trajectory", None),
+        )
+        self._collection_orbit_anchor = None
+        self._completed_orbits = 0
+        self._same_phase_drift = None
         self._success = self._violation = False
         self._candidate_since = self._fall_time_s = None
         self._first_robot_contact_s = self._first_safe_s = None
@@ -632,23 +536,31 @@ class EdgeRescue(ShakeBenchTask):
             self._max_displacement_m, float(np.hypot(x - self._start_xy[0], y - self._start_xy[1]))
         )
         if self.safe_zone_rule == "projected_area_fraction":
-            inside = bool(projection_fraction >= self.success_criteria["safe_projection_min_fraction"] - 1e-9)
+            inside = bool(projection_fraction >= self._criteria["safe_projection_min_fraction"] - 1e-9)
         else:
-            goal_extent = [0, 0] if self.safe_zone_rule == "object_center" else [ex, ey]
             inside = bool(
-                np.all(np.abs(np.array([x, y]) - safe_center_xy_m(self.task_state)) + goal_extent <= SAFE_HALF_XY_M)
+                np.all(np.abs(np.array([x, y]) - safe_center_xy_m(self.task_state)) + [ex, ey] <= SAFE_HALF_XY_M)
             )
         if inside and self._first_safe_s is None:
             self._first_safe_s = float(time_s)
         slow = speed <= SPEED_LIMIT_M_S and spin <= ANGULAR_SPEED_LIMIT_RAD_S
-        ready = finite and inside and slow and supported and released and not self._violation
+        hold_rule = self._criteria["hold_rule"]
+        orbital = hold_rule == "released_in_zone_across_orbits"
+        hold_eligible = self._first_robot_contact_s is not None if orbital else slow
+        ready = inside and (hold_rule == IN_ZONE_HOLD_RULE or (released and hold_eligible and supported))
+        ready = ready and not (self._violation or self._invalid)
         if ready:
             if self._candidate_since is None:
                 self._candidate_since = float(time_s)
-            if time_s - self._candidate_since >= self.success_criteria["hold_duration_s"] - 1e-7:
+                self._collection_orbit_anchor = (x, y)
+            if orbital:
+                self._check_collection_orbit_return(time_s, x, y)
+            elif supported and time_s - self._candidate_since >= self._criteria["hold_duration_s"] - 1e-7:
                 self._success = True
         else:
             self._candidate_since = None
+            self._completed_orbits = 0
+            self._same_phase_drift = None
         if self._violation or self._invalid:
             self._success = False
         self._conditions = dict(
@@ -663,9 +575,28 @@ class EdgeRescue(ShakeBenchTask):
             edge_clearance_m=float(np.min(TABLE_HALF_XY_M - np.abs([x, y]) - [ex, ey])),
             hold_elapsed_s=0.0 if self._candidate_since is None else float(time_s - self._candidate_since),
         )
+        if orbital:
+            self._conditions.update(completed_orbits=self._completed_orbits, same_phase_drift_m=self._same_phase_drift)
 
-    def _record_post_physics_metrics(self, sample_time_s, policy_step=False):
-        model, data = self.sim.model._model, self.sim.data._data
+    def _check_collection_orbit_return(self, time_s, x, y):
+        period = self._criteria["orbit_period_s"]
+        elapsed = time_s - self._candidate_since
+        due = (self._completed_orbits + 1) * period
+        if elapsed + 1e-10 < due:
+            return
+        anchor_x, anchor_y = self._collection_orbit_anchor
+        self._same_phase_drift = hypot(x - anchor_x, y - anchor_y)
+        if elapsed >= due + period or self._same_phase_drift > self._criteria["max_same_phase_drift_m"]:
+            self._candidate_since = float(time_s)
+            self._collection_orbit_anchor = (x, y)
+            self._completed_orbits = 0
+        else:
+            self._completed_orbits += 1
+            self._success |= self._completed_orbits >= self._criteria["required_orbits"]
+
+    def _score_sample(self, sample, policy_step=False):
+        sample_time_s = sample.time
+        model, data = sample.model, sample
         rotation = data.xmat[self.table_body_id].reshape(3, 3)
         top = data.xpos[self.table_body_id] + rotation @ [0, 0, self.arena.table_half_size[2]]
         position = data.xpos[self.object_body_id]
@@ -673,8 +604,8 @@ class EdgeRescue(ShakeBenchTask):
         relative_rotation = rotation.T @ data.xmat[self.object_body_id].reshape(3, 3)
         extent = object_extents(self.task_state["variant"], relative_rotation)
         v_obj, v_table = np.zeros(6), np.zeros(6)
-        mujoco.mj_objectVelocity(model, data, mujoco.mjtObj.mjOBJ_BODY, self.object_body_id, v_obj, 0)
-        mujoco.mj_objectVelocity(model, data, mujoco.mjtObj.mjOBJ_BODY, self.table_body_id, v_table, 0)
+        body_velocity(model, data, self.object_body_id, v_obj)
+        body_velocity(model, data, self.table_body_id, v_table)
         speed = np.linalg.norm(
             v_obj[3:] - v_table[3:] - np.cross(v_table[:3], position - data.xpos[self.table_body_id])
         )
@@ -682,7 +613,7 @@ class EdgeRescue(ShakeBenchTask):
         supported, contact_robot = False, False
         for c in data.contact[: data.ncon]:
             if c.dist <= 0.001 and (c.geom1 in self.object_geom_ids or c.geom2 in self.object_geom_ids):
-                supported |= c.geom1 == self.table_geom_id or c.geom2 == self.table_geom_id
+                supported |= c.geom1 in self.table_geom_ids or c.geom2 in self.table_geom_ids
                 contact_robot |= c.geom1 in self.robot_geom_ids or c.geom2 in self.robot_geom_ids
         released = (
             not contact_robot
@@ -707,38 +638,15 @@ class EdgeRescue(ShakeBenchTask):
             projection_fraction=fraction,
         )
 
-    def _get_observations(self, force_update=False):
-        obs = super()._get_observations(force_update=force_update)
-        obs.update(self.table_imu_provider.observation(self.sim))
-        assert_policy_observation_is_clean(obs)
-        return obs
-
     @property
     def success_criteria(self):
-        """Collection opts into its stricter target; direct use/evaluation keeps the historical goal."""
-        return edge_rescue_success_criteria(self.task_state, purpose=getattr(self, "_success_purpose", "evaluation"))
+        """Return a detached description of the active scoring protocol."""
+        return self._criteria.copy()
 
     @property
     def safe_zone_rule(self):
         """Keep the saved v1/v2 footprint and center criteria."""
-        return self.success_criteria["safe_zone_rule"]
-
-    def observation_contract(self):
-        contract = {key: dict(POLICY_FIELD_CONTRACT[key]) for key in self.table_imu_provider.policy_keys}
-        for key, shape, units, frame in (
-            ("robot0_joint_pos", (7,), "rad", "robot_base"),
-            ("robot0_joint_vel", (7,), "rad/s", "robot_base"),
-            ("robot0_gripper_qpos", (2,), "m", "gripper"),
-            ("robot0_gripper_qvel", (2,), "m/s", "gripper"),
-        ):
-            contract[key] = {"shape": shape, "dtype": "float64", "units": units, "frame": frame}
-        return {
-            key: {
-                **value,
-                "time": "delayed acquisition window" if key.startswith("table_imu") else "current control step",
-            }
-            for key, value in contract.items()
-        }
+        return self._criteria["safe_zone_rule"]
 
     def get_policy_task_context(self):
         return dict(
@@ -747,6 +655,7 @@ class EdgeRescue(ShakeBenchTask):
             scoreable=False,
             safe_center_xy_m=safe_center_xy_m(self.task_state).tolist(),
             safe_half_xy_m=SAFE_HALF_XY_M.tolist(),
+            target_surface_sliding_mu=TARGET_SURFACE_SLIDING_MU,
             safe_zone_rule=self.safe_zone_rule,
             safe_projection_min_fraction=(self.success_criteria["safe_projection_min_fraction"]),
             safe_projection_geometry="table-normal task collision envelope",
@@ -761,7 +670,7 @@ class EdgeRescue(ShakeBenchTask):
             start_region=self.task_state.get("start_region", "edge"),
         )
 
-    def get_metrics(self):
+    def _get_task_metrics(self):
         return {
             "success": {"passed": bool(self._success), "subconditions": deepcopy(self._conditions)},
             "task_rule_violation": bool(self._violation),
@@ -782,7 +691,8 @@ def object_extents(variant, rotation):
     spec = variant_spec(variant)
     rotation = np.asarray(rotation)
     if spec["kind"] == "mesh":
-        return np.max(np.abs(spec["vertices"] @ rotation.T), axis=0)
+        vertices = spec["vertices"]
+        return np.array([np.max(np.abs(vertices @ axis)) for axis in rotation])
     if spec["kind"] == "box":
         return np.abs(rotation) @ spec["size"]
     if spec["kind"] == "sphere":
@@ -811,18 +721,30 @@ def safe_projection_fraction(variant, position, rotation, *, center_xy_m=SAFE_CE
     if not np.isfinite(position).all() or not np.isfinite(rotation).all():
         return float("nan")
     spec = variant_spec(variant)
-    if spec["kind"] == "mesh":
-        return float(mesh_projected_area_fraction(spec["vertices"], position, rotation, center_xy_m, SAFE_HALF_XY_M))
-    return float(
-        projected_area_fraction(
-            {"box": 0, "cylinder": 1, "sphere": 2}[spec["kind"]],
-            spec["size"],
-            position,
-            rotation,
-            center_xy_m,
-            SAFE_HALF_XY_M,
+    if spec["kind"] != "mesh":
+        return float(
+            projected_area_fraction(
+                {"box": 0, "cylinder": 1, "sphere": 2}[spec["kind"]],
+                spec["size"],
+                position,
+                rotation,
+                center_xy_m,
+                SAFE_HALF_XY_M,
+            )
         )
-    )
+    vertices = spec["vertices"]
+    if "bounding_radius" in spec:
+        offset = np.abs(position[:2] - center_xy_m)
+        radius = spec["bounding_radius"]
+        if np.any(offset > SAFE_HALF_XY_M + radius):
+            return 0.0
+        if np.all(offset + radius < SAFE_HALF_XY_M):
+            return 1.0
+        # Only edges between front and back faces can bound the convex mesh's projection.
+        forward, backward = (spec["planes"][:, :3] @ rotation[2])[spec["projection_edge_faces"]].T
+        silhouette = ((forward >= -1e-12) & (backward <= 1e-12)) | ((backward >= -1e-12) & (forward <= 1e-12))
+        vertices = spec["projection_edge_vertices"][silhouette].reshape(-1, 3)
+    return float(mesh_projected_area_fraction(vertices, position, rotation, center_xy_m, SAFE_HALF_XY_M))
 
 
 register_task(
@@ -841,11 +763,20 @@ register_task(
                     else "from the table edge by pushing it "
                 )
                 + (
-                    "until at least two thirds of its tabletop projection is inside the green safe zone"
-                    if state["task"]["version"] >= 3
-                    else "into the green safe zone"
+                    f"until at least {MIN_SAFE_PROJECTION_FRACTION:.0%} of its tabletop projection is inside "
+                    "the green safe zone"
+                    if state.get("split") == "eval" and state["task"]["version"] >= 3
+                    else (
+                        "until at least two thirds of its tabletop projection is inside the green safe zone"
+                        if state["task"]["version"] >= 3
+                        else "into the green safe zone"
+                    )
                 )
-                + ", then withdraw and keep it stable."
+                + (
+                    f" and keep it there for {HOLD_DURATION_S:g} seconds."
+                    if state.get("split") == "eval"
+                    else ", then withdraw and keep it stable."
+                )
             ),
         },
         fingerprint=lambda state: {key: value for key, value in state.items() if key not in {"state_id", "split"}},

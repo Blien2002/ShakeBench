@@ -1,1 +1,1 @@
-"""Small helpers shared across ShakeBench: JSON artifacts and quaternion rotations."""
+"""Physics, sensors, runtime verification and evaluation."""

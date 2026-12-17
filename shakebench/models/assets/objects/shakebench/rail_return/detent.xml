@@ -1,0 +1,23 @@
+<mujoco model="RailReturn trackside detent">
+  <worldbody>
+    <body name="rail_return_station_detent">
+      <geom name="rail_return_station_detent_left_visual" type="mesh" mesh="rail_return_station_post" pos="0 -0.010 0.0122"
+            material="rail_return_lacquer_mat" rgba="0.28 0.53 0.80 1" group="1" mass="0" contype="0" conaffinity="0" />
+      <geom name="rail_return_station_detent_right_visual" type="mesh" mesh="rail_return_station_post" pos="0 0.010 0.0122"
+            material="rail_return_lacquer_mat" rgba="0.28 0.53 0.80 1" group="1" mass="0" contype="0" conaffinity="0" />
+      <site name="rail_return_station_detent_left" pos="0 -0.010 0.0176" size="0.001" rgba="0 0 0 0" />
+      <site name="rail_return_station_detent_right" pos="0 0.010 0.0176" size="0.001" rgba="0 0 0 0" />
+    </body>
+  </worldbody>
+  <tendon>
+    <!-- Retain both coupled vehicles during longitudinal shocks within the station. -->
+    <spatial name="rail_return_station_detent_left" stiffness="1000" springlength="0.016 1" rgba="0 0 0 0">
+      <site site="rail_return_station_detent_left" />
+      <site site="rail_return_wagon_detent_pin" />
+    </spatial>
+    <spatial name="rail_return_station_detent_right" stiffness="1000" springlength="0.016 1" rgba="0 0 0 0">
+      <site site="rail_return_station_detent_right" />
+      <site site="rail_return_wagon_detent_pin" />
+    </spatial>
+  </tendon>
+</mujoco>

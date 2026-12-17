@@ -1,0 +1,19 @@
+<mujoco model="ycb_sim_tomato_soup_can">
+  <asset>
+    <mesh name="can_mesh" file="meshes/005_tomato_soup_can.msh"/>
+    <texture name="can_texture" type="2d" file="textures/005_tomato_soup_can.png"/>
+    <material name="can_material" texture="can_texture"/>
+  </asset>
+  <worldbody>
+    <body>
+      <body name="object">
+        <geom name="visual" type="mesh" mesh="can_mesh" material="can_material"
+              pos="0.01 -0.084 -0.052" group="1" contype="0" conaffinity="0" mass="0"/>
+        <geom name="can" type="cylinder" size="0.033 0.05" mass="0.349" group="0" rgba="0.5 0.5 0.5 0"/>
+      </body>
+      <site name="bottom_site" pos="0 0 -0.05" size="0.005" rgba="0 0 0 0"/>
+      <site name="top_site" pos="0 0 0.05" size="0.005" rgba="0 0 0 0"/>
+      <site name="horizontal_radius_site" pos="0.033 0 0" size="0.005" rgba="0 0 0 0"/>
+    </body>
+  </worldbody>
+</mujoco>

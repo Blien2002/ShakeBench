@@ -1,0 +1,21 @@
+{
+  "contract_id": "shakebench.runtime.publication",
+  "package_contract": {
+    "full_audit_requires_explicit_evidence": true,
+    "network_access_required": false,
+    "raw_archive_required_for_runtime": false,
+    "runtime_verification": "structural_asset_checks_only"
+  },
+  "physics_profile": {
+    "asset_filename": "shakebench_official_physics.yaml",
+    "profile_id": "shakebench.official.physics"
+  },
+  "scene_assets": [
+    "geometry.json",
+    "scene.json",
+    "arenas/shakebench_arena.xml",
+    "arenas/shakebench_robot_support.xml"
+  ],
+  "schema_id": "shakebench.runtime.publication_contract",
+  "schema_version": 1
+}

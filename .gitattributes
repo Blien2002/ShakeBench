@@ -1,0 +1,8 @@
+# Keep frozen asset hashes independent of Git's local newline conversion.
+shakebench/models/assets/** -text
+*.obj binary
+*.stl binary
+*.STL binary
+*.npz binary
+*.png binary
+*.jpg binary

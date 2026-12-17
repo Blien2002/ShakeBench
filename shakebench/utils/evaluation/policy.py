@@ -1,0 +1,352 @@
+"""Run a batch of external policies on synchronized MJWarp worlds."""
+
+from __future__ import annotations
+
+import ast
+import importlib
+import inspect
+import time
+
+import numpy as np
+
+from shakebench.environments.registry import make_environment, task_type
+from shakebench.utils.evaluation.cameras import WRIST_CAMERA, resolve_main_camera
+from shakebench.utils.evaluation.outcomes import resolve_termination_cause
+from shakebench.utils.evaluation.rollout import (
+    ERROR_TAXONOMY,
+    PolicyOutputError,
+    PolicyTimeoutError,
+    ShakeBenchCameraObservation,
+)
+from shakebench.utils.evaluation.rollout import _predict as predict_actions
+from shakebench.utils.evaluation.rollout import (
+    action_evidence,
+    declared_deadline_s,
+    episode_outcome,
+    observation_features,
+    proprioception_metadata,
+    task_description,
+    validated_actions,
+)
+from shakebench.utils.sensing.privilege import assert_policy_observation_is_clean
+from shakebench.utils.vibration.calibration import vibration_record
+
+OBSERVATION_SOURCE = "cameras_mjwarp"
+TIMING = "device_simulation_paused_during_inference"
+
+
+def load_policy_factory(spec):
+    """Import "module:attribute" and return the policy factory callable."""
+    module_name, separator, attribute = str(spec).partition(":")
+    if not module_name or not separator or not attribute:
+        raise ValueError("--policy must be given as module:factory")
+    factory = getattr(importlib.import_module(module_name), attribute, None)
+    if not callable(factory):
+        raise ValueError(f"policy factory {spec!r} is not callable")
+    return factory
+
+
+def parse_policy_args(items):
+    """Parse repeated NAME=VALUE policy arguments without a shell-specific format."""
+    arguments = {}
+    for item in items:
+        name, separator, value = str(item).partition("=")
+        if not name or not separator:
+            raise ValueError(f"--policy-arg must be NAME=VALUE, got {item!r}")
+        try:
+            arguments[name] = ast.literal_eval(value)
+        except (SyntaxError, ValueError):
+            arguments[name] = value
+    return arguments
+
+
+def build_policy(factory, *, arguments, inference_timeout_s):
+    """Call the factory with the arguments it declares, nothing else."""
+    accepted = set(inspect.signature(factory).parameters)
+    kwargs = {name: value for name, value in arguments.items() if name in accepted}
+    if "inference_timeout_s" in accepted:
+        kwargs["inference_timeout_s"] = inference_timeout_s
+    unknown = sorted(set(arguments) - accepted)
+    if unknown:
+        raise ValueError(f"policy factory does not accept: {unknown}")
+    policy = factory(**kwargs)
+    if not hasattr(policy, "chunk_size"):
+        raise ValueError("policy object is missing 'chunk_size'")
+    if not any(callable(getattr(policy, name, None)) for name in ("predict", "predict_batch")):
+        raise ValueError("policy must implement predict() or predict_batch(observations, *, world_ids)")
+    if int(policy.chunk_size) < 1:
+        raise ValueError("policy chunk_size must be positive")
+    return policy
+
+
+def observation_identity(main_name, main_camera, width, height):
+    """Executable observation identity for one evaluation result."""
+    return {
+        "source": OBSERVATION_SOURCE,
+        "renderer": "mujoco_host",
+        "fields": observation_features(height, width, include_imu=True),
+        "timestamp": {"shape": [1], "dtype": "float32", "units": "episode seconds"},
+        "height": int(height),
+        "width": int(width),
+        "proprioception": proprioception_metadata(),
+        "cameras": {
+            "observation.images.main": {"kind": "compiled_camera", "camera": main_name, "preset": main_camera},
+            "observation.images.wrist": {"kind": "compiled_camera", "camera": WRIST_CAMERA},
+        },
+    }
+
+
+def _new_record(state, args, policy_id):
+    return {
+        "state_id": state.get("state_id"),
+        "gamma": args.gamma,
+        "horizon_steps": args.horizon_steps,
+        "policy_id": policy_id,
+        "success": False,
+        "episode_validity": None,
+        "score_outcome": None,
+        "termination_cause": None,
+        "terminated": False,
+        "truncated": False,
+        "invalid_execution_reason": None,
+        "reward_sum": 0.0,
+        "policy_calls": 0,
+        "policy_errors": [],
+        "error_taxonomy": ERROR_TAXONOMY,
+        "inference_wall_time_s": 0.0,
+        "action_horizon": args.action_horizon,
+        "inference_timeout_s": args.inference_timeout_s,
+        "timing": TIMING,
+        "physics_backend": "mujoco_warp",
+        "physics_profile": args.physics_profile,
+        "_executed": [],
+    }
+
+
+def _predict(policy, observation, inference_timeout_s):
+    """Run one policy call with the shared typed failure taxonomy."""
+    started = time.perf_counter()
+    try:
+        chunk, elapsed = predict_actions(
+            policy, observation, inference_timeout_s=inference_timeout_s, policy_deadline_s=declared_deadline_s(policy)
+        )
+    except PolicyTimeoutError as exc:
+        return None, time.perf_counter() - started, "policy_timeout", str(exc)
+    except PolicyOutputError as exc:
+        return None, time.perf_counter() - started, "policy_output_violation", str(exc)
+    except Exception as exc:  # noqa: BLE001 - one adapter failure must not lose the batch
+        return None, time.perf_counter() - started, "policy_exception", f"{type(exc).__name__}: {exc}"
+    return chunk, elapsed, None, None
+
+
+def _terminate(record, cause):
+    record["termination_cause"] = cause
+    record["success"] = cause == "success_latched"
+    record["episode_validity"], record["score_outcome"] = episode_outcome(cause)
+
+
+def policy_observation(images, env, instruction, step):
+    """Keep the complete measured camera/IMU payload and episode clock at the policy boundary."""
+    assert_policy_observation_is_clean(images)
+    current = getattr(env, "current_instruction", None)
+    return {
+        **images,
+        "task": current() if callable(current) else instruction,
+        "timestamp": np.array([step / 20], dtype=np.float32),
+    }
+
+
+def predict_worlds(policy, observations, world_ids, timeout):
+    """Infer an ordered subset; batch adapters own history keyed by stable world IDs.
+
+    Returns one (actions, attributed wall seconds, error type, message) tuple per world.
+    A failed batch request invalidates every request member; valid siblings survive a
+    malformed per-world action. Batch wall time is shared equally, never counted N times.
+    """
+    predict_batch = getattr(policy, "predict_batch", None)
+    if not callable(predict_batch):
+        return [_predict(policy, obs, timeout) for obs in observations]
+    started = time.perf_counter()
+    try:
+        chunks = predict_batch(observations, world_ids=world_ids)
+        elapsed = time.perf_counter() - started
+        if timeout is not None and elapsed > timeout:
+            raise PolicyTimeoutError(f"batch inference took {elapsed:.3f}s, exceeding {timeout}s")
+        if len(chunks) != len(world_ids):
+            raise PolicyOutputError("predict_batch must return one action chunk per requested world")
+    except Exception as exc:
+        if isinstance(exc, PolicyTimeoutError):
+            error = "policy_timeout"
+        elif isinstance(exc, PolicyOutputError):
+            error = "policy_output_violation"
+        else:
+            error = "policy_exception"
+        elapsed_per_world = (time.perf_counter() - started) / len(world_ids)
+        return [(None, elapsed_per_world, error, str(exc)) for _ in world_ids]
+    results = []
+    for chunk in chunks:
+        try:
+            results.append((validated_actions(chunk), elapsed / len(world_ids), None, None))
+        except PolicyOutputError as exc:
+            results.append((None, elapsed / len(world_ids), "policy_output_violation", str(exc)))
+    return results
+
+
+def run_batch(policy, states, *, args, policy_id):
+    """Simulate up to ``args.num_worlds`` states together on the device; one record per world."""
+    from shakebench.utils.data.mjwarp import MJWarpBatch
+
+    if not states:
+        raise ValueError("at least one state is required")
+    if args.action_horizon != 1 or policy.chunk_size < 1:
+        raise ValueError("official evaluation requires one action per control step")
+    deadline = declared_deadline_s(policy)
+    timeout = args.inference_timeout_s
+    if timeout is not None:
+        if not np.isfinite(timeout) or timeout <= 0:
+            raise ValueError("inference-timeout-s must be positive and finite")
+        if deadline is None or deadline > timeout:
+            raise ValueError("policy must declare deadline_s no greater than inference-timeout-s")
+    reset = getattr(policy, "reset", None)
+    reset_batch = getattr(policy, "reset_batch", None)
+    batched = callable(getattr(policy, "predict_batch", None))
+    if callable(reset_batch) and not batched:
+        raise ValueError("reset_batch requires predict_batch with world_ids")
+    if callable(reset) and len(states) > 1 and not (batched and callable(reset_batch)):
+        raise ValueError("stateful multi-world policies require predict_batch and reset_batch(world_ids)")
+    if callable(reset_batch):
+        reset_batch(world_ids=list(range(len(states))))
+    elif callable(reset):
+        reset()
+    envs, programs, readers = [], [], []
+    try:
+        for state in states:
+            env, program = make_environment(
+                state,
+                gamma=args.gamma,
+                mode=args.mode,
+                mode_params=args.mode_params,
+                horizon=args.horizon_steps,
+                physics_profile=args.physics_profile,
+                free_ring_peg=task_type(state) == "ring_on_peg",
+            )
+            envs.append(env)
+            programs.append(program)
+        if any(env.control_freq != 20 or env.action_dim != 7 for env in envs):
+            raise ValueError("evaluation requires the current 20 Hz, 7D action contract")
+        main_names = [resolve_main_camera(env.sim.model._model, args.main_camera) for env in envs]
+        main_name = main_names[0]
+        identity = observation_identity(main_name, args.main_camera, args.width, args.height)
+        large_contacts = task_type(states[0]) in {
+            "ring_on_peg",
+            "stack_blocks",
+            "cup_trap",
+            "peg_pull",
+            "peg_push",
+        }
+        batch = MJWarpBatch(
+            envs,
+            programs,
+            device=args.device,
+            nconmax=512 if large_contacts else 128,
+            njmax=2048 if large_contacts else 512,
+        )
+        readers.extend(
+            ShakeBenchCameraObservation(env, height=args.height, width=args.width, main_camera=name)
+            for env, name in zip(envs, main_names)
+        )
+        observations = batch.reset()
+        instructions = [task_description(state)["instruction"] for state in states]
+        records = [_new_record(state, args, policy_id) for state in states]
+
+        def render_worlds(worlds):
+            """Host-render the given worlds from the current device state."""
+
+            images = {}
+            snapshot = ShakeBenchCameraObservation.download_render_state(batch.data)
+            for world in worlds:
+                readers[world].sync_host_state(snapshot, world)
+                images[world] = readers[world].read(observations[world])
+            return images
+
+        for step in range(args.horizon_steps):
+            active = [w for w, record in enumerate(records) if record["termination_cause"] is None]
+            if not active:
+                break
+            try:
+                images = render_worlds(active)
+            except Exception as exc:
+                for w in active:
+                    records[w]["invalid_execution_reason"] = f"{type(exc).__name__}: {exc}"
+                    _terminate(records[w], "invalid_execution")
+                break
+            inputs = [policy_observation(images[w], envs[w], instructions[w], step) for w in active]
+            predictions = predict_worlds(policy, inputs, active, args.inference_timeout_s)
+            actions = np.zeros((len(states), 7), dtype=np.float32)
+            for w, (chunk, elapsed, error_type, message) in zip(active, predictions):
+                record = records[w]
+                record["inference_wall_time_s"] += elapsed
+                if error_type is not None:
+                    record["policy_errors"].append(
+                        {"step": len(record["_executed"]), "error_type": error_type, "message": message}
+                    )
+                    _terminate(record, "policy_error")
+                    continue
+                record["policy_calls"] += 1
+                actions[w] = chunk[0]
+            active = [w for w in active if records[w]["termination_cause"] is None]
+            if not active:
+                break
+            try:
+                observations, metrics = batch.step(actions)
+            except Exception as exc:
+                for w in active:
+                    records[w]["invalid_execution_reason"] = f"{type(exc).__name__}: {exc}"
+                    _terminate(records[w], "invalid_execution")
+                break
+            for w in active:
+                record = records[w]
+                record["_executed"].append(actions[w].copy())
+                if "privileged" in metrics:
+                    record.setdefault("privileged_steps", []).append({"step": step + 1, **metrics["privileged"][w]})
+                cause = None
+                if bool(metrics["invalid"][w]):
+                    cause = "invalid_execution"
+                else:
+                    if task_type(states[w]) == "panel_operation":
+                        record["final_metrics"] = metrics["task_metrics"][w]
+                    cause = resolve_termination_cause(
+                        prior_cause=None,
+                        task_rule_violation=bool(metrics.get("task_rule_violation", [False] * len(states))[w]),
+                        success_latched=bool(metrics["success"][w]),
+                        policy_abort=False,
+                        horizon_exhausted=step + 1 == args.horizon_steps,
+                    )
+                if cause is not None:
+                    _terminate(record, cause)
+        episodes = []
+        for world, record in enumerate(records):
+            if record["termination_cause"] is None:
+                _terminate(record, "horizon_exhausted")
+            record["reward_sum"] = 1.0 if record["success"] else 0.0
+            record["truncated"] = record["termination_cause"] == "horizon_exhausted"
+            record["terminated"] = record["termination_cause"] in {
+                "success_latched",
+                "task_rule_violation",
+                "policy_abort",
+                "policy_error",
+            }
+            record["observation_identity"] = identity
+            record["task_context"] = envs[world].get_policy_task_context()
+            if callable(getattr(programs[world], "to_dict", None)):
+                record["vibration"] = vibration_record(programs[world])
+            executed = record.pop("_executed")
+            record["steps"] = len(executed)
+            record.update(action_evidence(executed))
+            episodes.append(record)
+        return episodes
+    finally:
+        for reader in readers:
+            reader.close()
+        for env in envs:
+            env.close()

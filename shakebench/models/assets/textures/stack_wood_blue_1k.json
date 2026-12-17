@@ -1,7 +1,6 @@
 {
   "asset": "stack_wood_blue_1k",
   "source": "repository-generated",
-  "generator": "shakebench/scripts/generate_stack_textures.py",
   "license": "same as the ShakeBench repository",
   "ai_generated": false,
   "method": "solid procedural wood baked into the stack_parts atlas with stain and finish",

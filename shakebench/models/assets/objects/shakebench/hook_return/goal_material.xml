@@ -1,0 +1,6 @@
+<mujoco>
+  <asset>
+    <texture name="hook_return_goal_grain" type="2d" builtin="flat" width="128" height="128" rgb1="0.15 0.6 0.34" mark="random" markrgb="0.22 0.67 0.41" random="0.2" />
+    <material name="hook_return_goal_matte" texture="hook_return_goal_grain" texrepeat="8 8" texuniform="true" rgba="1 1 1 1" emission="0" specular="0.04" shininess="0.08" />
+  </asset>
+</mujoco>

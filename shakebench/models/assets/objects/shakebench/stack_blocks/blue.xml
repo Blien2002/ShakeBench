@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="blue_block">
+  <include file="assets.xml" />
+  <asset>
+    </asset>
+  <worldbody>
+    <body pos="0 0 0" name="blue_block_main">
+      <joint type="free" name="blue_block_joint0" />
+      <site type="sphere" group="0" pos="0 0 0" size="0.002 0.002 0.002" rgba="1 0 0 1" name="blue_block_default_site" />
+      <geom name="blue_block_collision" type="box" size="0.025 0.025 0.025" pos="0.0 0.0 0.0" rgba="0.5 0 0 1" density="650.0" friction="1 0.005 0.0001" solref="0.02 1.0" solimp="0.9 0.95 0.001" group="0" />
+      <geom name="blue_block_visual" type="mesh" mesh="stack_blue_mesh" material="stack_wood_blue" pos="0 0 0" group="1" contype="0" conaffinity="0" mass="0" />
+    </body>
+  </worldbody>
+  <custom>
+    <numeric name="bottom_offset" data="0.0 0.0 -0.025" />
+    <numeric name="top_offset" data="0.0 0.0 0.025" />
+    <numeric name="horizontal_radius" data="0.03535533905932738" />
+    <numeric name="bounding_box_half_size" data="0.025 0.025 0.025" />
+  </custom>
+</mujoco>

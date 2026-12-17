@@ -1,54 +1,25 @@
-# Repository Guidelines
+# Repository guidelines
 
-ShakeBench evaluates robot manipulation policies on a vibrating worktable. This repository is evaluation-only: task
-environments, state assets, the rollout boundary, policy adapters and evaluation entry points. Data collection, scripted
-experts (Oracles), teleoperation and training do not belong here.
+ShakeBench is the evaluation distribution. Keep benchmark tasks, licensed assets, the frozen state bank,
+policy adapters, evaluation entry points and the two privileged reference controllers. Keep training,
+teleoperation, data collection, local experiments, videos and datasets outside this repository.
 
-## Layout
+## Boundaries
 
-`shakebench/` is the only package.
+- Keep robosuite pinned and unmodified. Worktable timing and visibility hooks belong in
+  `shakebench/environments/runtime.py`. New environments extend `ShakeBenchEnv`.
+- `shakebench/oracles/` contains privileged reference agents. Normal policy evaluation must work without
+  importing these modules. Only policy-safe observations may cross the external policy boundary.
+- Shared behavior belongs in library modules, not scripts. Keep CLI help independent of simulation imports.
+- The CUDA suite is the comparison protocol. CPU and asynchronous diagnostics are unscored.
+  Do not mix reference controllers with learned policy results.
+- Do not change the frozen manifest, physical assets, time budgets or task scoring under an existing version.
+  Work on future releases in the development repository. Preserve attribution and source notices.
 
-- `environments/`: one module per task, named after its `task_type`; `base.py` holds `ShakeBenchEnv` (the robosuite
-  seam) and `ShakeBenchTask` (the shared worktable scaffold every task builds on).
-- `tasks/`: registry, pick-place catalog, success metrics, observation privilege, shared CPU runtime, and state assets
-  under `tasks/states/`.
-- `physics/`, `sensors/`, `scene/`, `models/`: excitation and deck dynamics, the table IMU, scene configuration and
-  cameras, MJCF models and packaged assets.
-- `rollout/`, `policies/`, `evaluation/`, `wrappers/`: the policy-facing boundary, adapters, evaluation runner, Gym.
-- `scripts/` and `demos/`: command-line entry points only. Nothing imports them; reused code belongs in the library.
+## Validation
 
-The simulation core (`environments`, `tasks`, `physics`, `sensors`, `scene`, `models`, `utils`) never imports `rollout`,
-`policies`, `evaluation` or `wrappers`. Local regression checks enforce these rules; public package smoke checks do not replace them.
-
-robosuite is an unmodified, pinned dependency (see `pyproject.toml`). Never vendor or patch it; extend `ShakeBenchEnv`.
-
-## Commands
-
-- `pip install -e ".[dev,gym]"`: editable install with test tooling.
-- `python tools/check_package.py cli`: help without simulator or graphics imports.
-- `MUJOCO_GL=disable python tools/check_package.py imports`: module and public-export smoke.
-- `python tools/check_package.py wheel --wheel PATH`: package/asset hash verification.
-- `pre-commit run --all-files`: Black and isort.
-
-## Style
-
-Python 3.10+, four-space indentation, 120-character lines, Black and isort (black profile), Google-style docstrings,
-`snake_case` functions and modules, `PascalCase` classes, `UPPER_SNAKE_CASE` constants.
-
-## Tests and documentation
-
-Full regression tests and detailed validation documents are retained in the local validation tree. The public
-repository excludes `tests/`, `docs/`, and generated audit reports. Keep local validation evidence when changing
-physics, sensing, task rules, observations or results, and summarize material changes in README.md. Asset licenses,
-source notices, runtime JSON configuration and state banks remain in the package.
-
-## Behavior-preserving changes
-
-Refactors must not change rollouts. Run `python tools/compare_rollouts.py record --out before.json` on the old checkout
-and `--out after.json` on the new one (each first on `PYTHONPATH`), then `python tools/compare_rollouts.py diff
-before.json after.json`; every task must be identical. Moving the robosuite pin requires the same check.
-
-## Commits and pull requests
-
-Short, imperative, sentence-case subjects; one change per commit. Pull requests list what changed, the test commands
-and results, and the rollout diff when relevant. Never commit `out/`, videos, datasets or local configuration.
+Install with `python -m pip install -e ".[dev,gym]"`. Run the checks in the README and CI. For a refactor,
+record the old and new revisions separately with `python tools/compare_rollouts.py record --out FILE`,
+then `python tools/compare_rollouts.py diff BEFORE AFTER`. Test GPU changes on an NVIDIA device.
+Use Python 3.10+, Black and isort. Full regression tests and audit reports stay in the local validation
+workspace. Keep package smoke checks under `tools/`. Use short imperative commit subjects.

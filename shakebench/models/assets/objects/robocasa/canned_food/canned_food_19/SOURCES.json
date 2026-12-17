@@ -1,5 +1,5 @@
 {
-  "source_model_xml": "/home/miracle04/Documents/Codex/2026-09-18/new-chat-2/work/robocasa-official/robocasa/models/assets/objects/objaverse/canned_food/canned_food_19/model.xml",
+  "source_model_xml": "objaverse/canned_food/canned_food_19/model.xml",
   "source_sha256": "009a2f03096c6044db21cf0c4be111976690600146cb9635014530f21c51779e",
   "source_instance": "objaverse/canned_food/canned_food_19",
   "source_license": "CC-BY-4.0, as stated in the local RoboCasa README",

@@ -1,0 +1,2748 @@
+{
+  "schema_id": "shakebench.generated_states",
+  "schema_version": 2,
+  "scoreable": false,
+  "split": "eval",
+  "scenario": "S3",
+  "scenario_catalog_version": "canonical_v3",
+  "states": [
+    {
+      "state_id": "panel_operation-press+toggle_up-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        -0.045689773142765594,
+        0.01785337492169556
+      ],
+      "panel_yaw_rad": -0.3228777019935298,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        -0.24041563227903592,
+        -0.05509257397996023,
+        0.19748521494555632,
+        -1.9189390150418972,
+        -0.05320581704199879,
+        2.0662141825806493,
+        2.0162242960104693
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 1595890410,
+      "imu_seed": 2431627670,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_up-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.013733910541221375,
+        0.05013480897579947
+      ],
+      "panel_yaw_rad": -0.0068854951291887345,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        0.017133121744065706,
+        -0.3556091704833289,
+        0.04351779855620647,
+        -2.223785385382592,
+        0.01908881009799947,
+        1.9051360997281441,
+        0.7774142120514228
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 1296885384,
+      "imu_seed": 1476102231,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_up-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        -0.04239007414143618,
+        0.09621528943194835
+      ],
+      "panel_yaw_rad": 0.19149831805193468,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        -0.036905149474242165,
+        -0.3902095405546667,
+        0.04372617366022454,
+        -2.2102574241755972,
+        -0.027905223282416864,
+        2.003748876938226,
+        0.8100655709062339
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 3657548400,
+      "imu_seed": 2206490128,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_up-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        -0.0011783230924258953,
+        -0.0755968347716593
+      ],
+      "panel_yaw_rad": 0.009732216098594981,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        -0.18116924512179403,
+        0.1973965677223732,
+        -0.021058812991168217,
+        -1.5978655539721816,
+        0.0526698308243702,
+        1.9995883758148372,
+        1.4963819716564783
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 3840882355,
+      "imu_seed": 3962127191,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_up-eval-S3-s612081703-00004",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.01297510603262196,
+        -0.05155936622799025
+      ],
+      "panel_yaw_rad": -0.34573771880028514,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        0.000651596434875855,
+        -0.37658727038872625,
+        0.03614413718111624,
+        -2.238277620244974,
+        -0.006686639552134602,
+        1.9485524636788645,
+        0.7729216885362314
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 2740945368,
+      "imu_seed": 2484649834,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_up-eval-S3-s612081703-00005",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.004335964427319622,
+        -0.0021378644138431574
+      ],
+      "panel_yaw_rad": 0.2623291339547024,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        0.06248061166637478,
+        -0.42032644051954204,
+        0.0163193603111134,
+        -2.223924908368601,
+        -0.008286965266339642,
+        1.9161190698140693,
+        0.7994588523531849
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 1962645173,
+      "imu_seed": 3313999545,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_down-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        -0.0406071316768624,
+        0.11382028448599515
+      ],
+      "panel_yaw_rad": 0.23291955621317523,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        0.08315644132075421,
+        -0.032954147092010486,
+        0.08343347339881342,
+        -1.908209092137999,
+        0.019151640315827553,
+        2.0847497804219417,
+        0.7718517652281738
+      ],
+      "arm_start_label": "near_lever",
+      "gripper_open": false,
+      "excitation_seed": 726355783,
+      "imu_seed": 153998952,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_down-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.0734051823575607,
+        0.09312323056610267
+      ],
+      "panel_yaw_rad": -0.18144119486121374,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        -0.040917092661288956,
+        -0.4210653808975131,
+        0.056780771498669176,
+        -2.180902804945151,
+        -0.013703891176831495,
+        1.9488010466892456,
+        0.7892107107307292
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 2400340200,
+      "imu_seed": 536405639,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_down-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        -0.04557624511997335,
+        0.002790800912752203
+      ],
+      "panel_yaw_rad": 0.27992709973428237,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        0.02382202384294453,
+        0.11474461209481536,
+        -0.14080162984235658,
+        -1.7010088810001878,
+        0.10642440901550548,
+        2.0067845105375293,
+        -0.770007082299538
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 760545411,
+      "imu_seed": 393986689,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_down-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        -0.005345724649616114,
+        0.09841339056686452
+      ],
+      "panel_yaw_rad": 0.0696010575006123,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        0.035285281658488335,
+        -0.003944019977125976,
+        0.16357243964251156,
+        -1.8872694338149074,
+        -0.030080261631979462,
+        2.0913797698754286,
+        1.0980553703016342
+      ],
+      "arm_start_label": "near_lever",
+      "gripper_open": false,
+      "excitation_seed": 630567091,
+      "imu_seed": 3031949306,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_down-eval-S3-s612081703-00004",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        -0.04500179676371378,
+        0.09310109267657929
+      ],
+      "panel_yaw_rad": 0.01025872911225012,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        0.013351828008838714,
+        -0.4207855064637205,
+        0.009561686997325911,
+        -2.2212821496314783,
+        -0.03319613789522265,
+        1.9350902055889752,
+        0.8159671884807674
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 2217312245,
+      "imu_seed": 3133326899,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+toggle_down-eval-S3-s612081703-00005",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.013518124484309987,
+        0.008699135319271273
+      ],
+      "panel_yaw_rad": 0.2031510249437029,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        0.0018674241461875607,
+        -0.40026990245484356,
+        -0.04067065749480996,
+        -2.2164933055290925,
+        -0.011806744450227535,
+        1.9777507561979435,
+        0.7872700521778432
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 3666404012,
+      "imu_seed": 2051784325,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+press-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.0639991289219107,
+        0.08816070800899212
+      ],
+      "panel_yaw_rad": 0.11559982922362133,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_up",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.05519490715239633,
+        -0.35942541241520803,
+        -0.0007359171363434255,
+        -2.1845444565258076,
+        -0.0011253843143646295,
+        1.9461297050378712,
+        0.7464759505558249
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 316777316,
+      "imu_seed": 2059174761,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+press-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.028866759371546993,
+        -0.026648650071162544
+      ],
+      "panel_yaw_rad": -0.062023855465389466,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_up",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.039552088690795795,
+        -0.3713166088355557,
+        0.025912553166422325,
+        -2.2111496643016664,
+        0.019258198521419575,
+        1.932740761652177,
+        0.7825243814754432
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 992598454,
+      "imu_seed": 965867120,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+press-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.09011995132846183,
+        -0.07082591738879432
+      ],
+      "panel_yaw_rad": -0.15534408491127671,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "toggle_up",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.01784675831227357,
+        -0.42249153907312564,
+        -0.023601627286532208,
+        -2.1851425391962174,
+        -0.04788395532885449,
+        1.8969812777191355,
+        0.7456316721164231
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 2732723318,
+      "imu_seed": 83527459,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+press-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.0737939321001197,
+        0.03026561442997297
+      ],
+      "panel_yaw_rad": 0.22088757656518349,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_up",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.07763122921464756,
+        0.4118840574205009,
+        0.08134493357323602,
+        -1.2967012139979741,
+        0.01540087920830373,
+        1.911952053804095,
+        1.775723969958747
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 3486946622,
+      "imu_seed": 1177983909,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+press-eval-S3-s612081703-00004",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.0971306942421336,
+        0.03635331414973894
+      ],
+      "panel_yaw_rad": 0.11135719442879954,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "toggle_up",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.0779171349402081,
+        0.4990246497199697,
+        0.07317579529213185,
+        -1.1637063271358317,
+        -0.00864238305129088,
+        1.8700194248591717,
+        1.8114527416264707
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 2400597778,
+      "imu_seed": 8570546,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+press-eval-S3-s612081703-00005",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        -0.04806835367162809,
+        0.11117951892958466
+      ],
+      "panel_yaw_rad": 0.06665803769029993,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_up",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.09276676066732982,
+        0.06394493957794248,
+        0.22207014484134624,
+        -1.7922968316099814,
+        -0.07325409516034201,
+        2.05744474231343,
+        1.1521607745219897
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 2834330118,
+      "imu_seed": 3354721052,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+press-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.04626283822586687,
+        -0.11563137926729335
+      ],
+      "panel_yaw_rad": -0.24944805940829096,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_down",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.07229874561105781,
+        0.3469763708662805,
+        -0.0227890006793349,
+        -1.405478517910106,
+        -0.02656070962452097,
+        1.959670784819334,
+        0.9825020197807335
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 1634761864,
+      "imu_seed": 4108030111,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+press-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.052437694743007274,
+        -0.01568947701765211
+      ],
+      "panel_yaw_rad": -0.3075098188815655,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_down",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.012214599560331638,
+        0.43432494729780496,
+        0.11972204596321231,
+        -1.269406114267009,
+        -0.1384115355152955,
+        1.8926604382696794,
+        1.1674275909430127
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 3410569987,
+      "imu_seed": 2590863038,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+press-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.018023222633786917,
+        0.11223820697774872
+      ],
+      "panel_yaw_rad": -0.31139953641154244,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "toggle_down",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.06526102735784849,
+        0.37469384967165226,
+        0.25217017763634764,
+        -1.3590367100438392,
+        -0.22134126015918873,
+        1.8908617650342612,
+        1.5138355474691618
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 3045894830,
+      "imu_seed": 408875097,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+press-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.016296707281197628,
+        0.08211786206523611
+      ],
+      "panel_yaw_rad": -0.07126129365752037,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_down",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.11485476891472667,
+        0.197422760294558,
+        -0.09506161769932772,
+        -1.6000263754404418,
+        -0.001343221647584959,
+        2.0055723270547605,
+        -0.14414416835346167
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 2796545767,
+      "imu_seed": 68783634,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+press-eval-S3-s612081703-00004",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        -0.02040131196176377,
+        -0.026550951671059572
+      ],
+      "panel_yaw_rad": -0.080610780764099,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_down",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.020040992931852703,
+        0.16634220819498957,
+        0.07470875009401377,
+        -1.646552128127543,
+        -0.04421865318603309,
+        2.0202344229654714,
+        1.0558776886801478
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 3917368214,
+      "imu_seed": 4235906659,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+press-eval-S3-s612081703-00005",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_lever"
+      },
+      "panel_xy_m": [
+        0.05018735378515196,
+        0.050765899223240596
+      ],
+      "panel_yaw_rad": -0.01409038499853199,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "toggle_down",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.06674128882319119,
+        0.29968621943294516,
+        -0.10919374939788314,
+        -1.462500951266099,
+        0.03962191970656517,
+        1.9703304273838016,
+        -0.29136947105844363
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 502079515,
+      "imu_seed": 40761875,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_on-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.03761004126607722,
+        0.03610905081903901
+      ],
+      "panel_yaw_rad": -0.036976389620979044,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        0.015880765908649598,
+        -0.10953844226714078,
+        0.020850205920649838,
+        -2.0061272581883896,
+        -0.015019338148941276,
+        2.1059178306931736,
+        0.7756676162645688
+      ],
+      "arm_start_label": "near_lever",
+      "gripper_open": false,
+      "excitation_seed": 399143922,
+      "imu_seed": 745857261,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_on-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.07164821318316746,
+        0.024853945030070074
+      ],
+      "panel_yaw_rad": 0.0858685778024123,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        0.026389034345565752,
+        0.3099722845489935,
+        0.02119376603110867,
+        -1.4549295951264978,
+        0.0022098254391555642,
+        1.9745656663955555,
+        0.7585112508937559
+      ],
+      "arm_start_label": "near_lever",
+      "gripper_open": false,
+      "excitation_seed": 2471516569,
+      "imu_seed": 2244252255,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_on-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.032142365610713985,
+        0.10287126108070432
+      ],
+      "panel_yaw_rad": -0.049026014604932444,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        0.036827511270745586,
+        -0.3634702469559357,
+        -0.023432608358064527,
+        -2.213894282869598,
+        -0.010374913121095826,
+        1.9660278556091755,
+        0.7921532304199597
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 35699499,
+      "imu_seed": 3403811004,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_on-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.00045576252302849396,
+        0.055178759332124294
+      ],
+      "panel_yaw_rad": -0.30453947023208566,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        -0.04228937577014303,
+        -0.039016447954774436,
+        0.19350085914327375,
+        -1.9330703961574751,
+        -0.09735310854729548,
+        2.0811323649455877,
+        1.2894336372261137
+      ],
+      "arm_start_label": "near_lever",
+      "gripper_open": false,
+      "excitation_seed": 3263000555,
+      "imu_seed": 3963941265,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_on-eval-S3-s612081703-00004",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.051493419355552045,
+        0.10739057091758411
+      ],
+      "panel_yaw_rad": 0.24482063637936186,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        0.04735592845373261,
+        -0.3946376484028215,
+        0.04650707987408758,
+        -2.1822702986701157,
+        -0.03250448416103698,
+        1.8994187951563433,
+        0.7884430423195987
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 4072615553,
+      "imu_seed": 3308621226,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_on-eval-S3-s612081703-00005",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.03029107620948407,
+        -0.005000203201022388
+      ],
+      "panel_yaw_rad": 0.3222771674876926,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        0.02565760122431006,
+        -0.37665512483350194,
+        0.057071056126694816,
+        -2.2126468292953807,
+        0.0008518295723257853,
+        1.952185109458274,
+        0.7800204985240652
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 47633682,
+      "imu_seed": 1651516339,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_off-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.0037590205749397365,
+        0.023241560351656698
+      ],
+      "panel_yaw_rad": -0.24574434173450327,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        -0.00676416723396474,
+        -0.3674955788637202,
+        0.0055445639289519125,
+        -2.171219092612429,
+        0.011752300557755542,
+        2.0078744118945857,
+        0.8296049483488989
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 1432889957,
+      "imu_seed": 1250003029,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_off-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.044354581441347934,
+        -0.06402048891301332
+      ],
+      "panel_yaw_rad": -0.014257161986415634,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        0.021109789320880826,
+        -0.4161133249190223,
+        0.016020503887804148,
+        -2.221392619364401,
+        -0.016409984902505084,
+        1.9411325468389815,
+        0.7397827965103649
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 1180490088,
+      "imu_seed": 1249156182,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_off-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.04593138488793655,
+        -0.09568535029708788
+      ],
+      "panel_yaw_rad": -0.2490571352595857,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        -0.09239598481430937,
+        -0.15987573033430813,
+        -0.035509976237984964,
+        -2.070853932891451,
+        -0.035704088448453374,
+        2.1191596456623225,
+        0.9627469171733367
+      ],
+      "arm_start_label": "near_lever",
+      "gripper_open": false,
+      "excitation_seed": 1619789219,
+      "imu_seed": 1317520692,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_off-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.011421290049314123,
+        -0.012590714612324097
+      ],
+      "panel_yaw_rad": -0.2271334494233383,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        0.03330093574539473,
+        -0.35986436933955973,
+        0.009081132457102428,
+        -2.1485291950916032,
+        0.001157723173687641,
+        1.9148518666167287,
+        0.8076965926839926
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 3103566869,
+      "imu_seed": 4066355802,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_off-eval-S3-s612081703-00004",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.026552685716954683,
+        0.09407087435581418
+      ],
+      "panel_yaw_rad": 0.22592872325405605,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "press",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        0.012165481788268326,
+        -0.4100177342283002,
+        0.0033428493794022385,
+        -2.1999252412799915,
+        0.0032104174117785172,
+        1.8996712675072014,
+        0.7671065752256951
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 824218439,
+      "imu_seed": 3993136399,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-press+turn_off-eval-S3-s612081703-00005",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.022771039921559322,
+        -0.056189305212816676
+      ],
+      "panel_yaw_rad": -0.29690837575405316,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "press",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        0.016738366231588277,
+        0.1560548827738284,
+        -0.19759542877267008,
+        -1.6669246051098534,
+        0.005970699907883345,
+        2.0284789572813344,
+        -0.3020885202305749
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 2333801261,
+      "imu_seed": 2876167795,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+press-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.04599304871155542,
+        0.10082070707463475
+      ],
+      "panel_yaw_rad": -0.10016682939127833,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "turn_on",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.04029517764467127,
+        -0.17948773608059426,
+        0.17840866777941974,
+        -2.0929190821655643,
+        -0.039286397989504666,
+        2.115393695189923,
+        1.0895666686722483
+      ],
+      "arm_start_label": "near_lever",
+      "gripper_open": false,
+      "excitation_seed": 672562838,
+      "imu_seed": 1354819354,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+press-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.02897694589868098,
+        0.11458529725424416
+      ],
+      "panel_yaw_rad": 0.2133749922947354,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.1358582136835177,
+        0.28512467097133465,
+        0.15778828903782818,
+        -1.496763731494859,
+        -0.06396562357217768,
+        1.9874665887133018,
+        0.7434067623230491
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 4135481525,
+      "imu_seed": 1966931214,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+press-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.055985513510977025,
+        0.03226194321771825
+      ],
+      "panel_yaw_rad": -0.1098136998213157,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.02677449288636303,
+        -0.3884363004972398,
+        0.0436443615026735,
+        -2.186373667884531,
+        0.02591206494880149,
+        2.004634898397484,
+        0.7883904126887413
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 2668510602,
+      "imu_seed": 285988530,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+press-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.0890242206553538,
+        -0.11276010611640637
+      ],
+      "panel_yaw_rad": 0.19706546779675088,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.06538972582727315,
+        -0.419019058938299,
+        0.006928556119699285,
+        -2.2413540828039955,
+        -0.010114135413368006,
+        1.9223320990410326,
+        0.8461697713634462
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 102353747,
+      "imu_seed": 3891473776,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+press-eval-S3-s612081703-00004",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.00633157076966382,
+        0.10484647401954073
+      ],
+      "panel_yaw_rad": -0.11469097454285032,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.015313164439918989,
+        -0.43014281949831945,
+        -0.016232652410912683,
+        -2.248840542763398,
+        -0.02796223762674584,
+        1.89506859581648,
+        0.8041982116977627
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 3848265622,
+      "imu_seed": 353343922,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+press-eval-S3-s612081703-00005",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.026617544809936056,
+        0.035669340725026116
+      ],
+      "panel_yaw_rad": 0.2675432321593157,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.07925950792057287,
+        0.11178565060888632,
+        0.07005215107166314,
+        -1.7165973197236266,
+        0.01924951396315379,
+        2.0364509307426606,
+        0.7403311411511044
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 2712914124,
+      "imu_seed": 40224646,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+press-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.07899639522739534,
+        -0.08342083140162732
+      ],
+      "panel_yaw_rad": -0.06979184989786708,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_off",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.035480717639149215,
+        -0.33661438447670544,
+        0.03337718747313225,
+        -2.189873578399511,
+        0.04644590002165916,
+        1.9612143275713334,
+        0.776652425199121
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 3899191129,
+      "imu_seed": 2007400334,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+press-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.08583371225192386,
+        0.07176870947377967
+      ],
+      "panel_yaw_rad": -0.2911748903280445,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_off",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        0.026317665368967246,
+        -0.3835832787656399,
+        -0.03027610512818937,
+        -2.1571614064690072,
+        0.0006869743187533803,
+        1.9706414466852304,
+        0.7722985588060758
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 3104811940,
+      "imu_seed": 2411052823,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+press-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        0.09350425424926799,
+        -0.11763378106713153
+      ],
+      "panel_yaw_rad": -0.08249795870154203,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "turn_off",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.030650682810155358,
+        -0.3820741728318421,
+        -0.020649801392446834,
+        -2.2079520117283886,
+        0.016027128002205886,
+        1.9132801549231295,
+        0.8145149475396843
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 2977784480,
+      "imu_seed": 2498768725,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+press-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.032108137758388756,
+        -0.10304712758542722
+      ],
+      "panel_yaw_rad": -0.07939672488998561,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "turn_off",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.06284511915776468,
+        -0.13000974313012478,
+        -0.12862440828554236,
+        -2.039871220835429,
+        0.008174894064154477,
+        2.119478939635055,
+        0.6106428754387192
+      ],
+      "arm_start_label": "near_lever",
+      "gripper_open": false,
+      "excitation_seed": 1232338288,
+      "imu_seed": 2596646793,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+press-eval-S3-s612081703-00004",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.043730883011843955,
+        -0.07439343085654701
+      ],
+      "panel_yaw_rad": -0.3162762600049284,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_off",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.07135236481551264,
+        -0.13400526128802262,
+        -0.008854120162794278,
+        -2.03719012288559,
+        -0.05788292093503041,
+        2.1067469160986683,
+        0.9497928397675728
+      ],
+      "arm_start_label": "near_lever",
+      "gripper_open": false,
+      "excitation_seed": 3495683513,
+      "imu_seed": 2258334424,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+press-eval-S3-s612081703-00005",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "button_knob"
+      },
+      "panel_xy_m": [
+        -0.007230450973461748,
+        -0.04590621137386784
+      ],
+      "panel_yaw_rad": -0.1299980250250725,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "turn_off",
+        "press"
+      ],
+      "arm_qpos_rad": [
+        -0.01075950262308835,
+        0.15564863505592144,
+        -0.004080817730746067,
+        -1.6631330385598881,
+        -0.02581496563247099,
+        2.0272087145322333,
+        0.7792420960170356
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 2040980528,
+      "imu_seed": 2360803076,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+turn_on-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        -0.010675439427261561,
+        -0.015932660812682686
+      ],
+      "panel_yaw_rad": -0.12168472514137377,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_up",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        -0.11599772716274499,
+        0.16518733784233086,
+        0.022923607638011396,
+        -1.6341925826595696,
+        -0.010395442421394414,
+        2.009165497451269,
+        2.0246223060558726
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 4078862466,
+      "imu_seed": 1486446693,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+turn_on-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.03996377178678899,
+        0.07268043231918514
+      ],
+      "panel_yaw_rad": -0.1614936343783342,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "toggle_up",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        0.0013576836218321979,
+        -0.38832662347581376,
+        0.03247250410387485,
+        -2.211847839105837,
+        -0.04870238699417813,
+        1.9436980730944464,
+        0.8228037099813381
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 3383239270,
+      "imu_seed": 2686622618,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+turn_on-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.00034252376796473777,
+        -0.044623457100582534
+      ],
+      "panel_yaw_rad": -0.32479515793732533,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_up",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        -0.04400112696129204,
+        0.24071590535180762,
+        0.0839640136179894,
+        -1.5497540321617636,
+        -0.10214917160555528,
+        1.984754247271366,
+        1.0974081994051206
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 3508925880,
+      "imu_seed": 2646326457,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+turn_off-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.024244024848413467,
+        0.08843802344230994
+      ],
+      "panel_yaw_rad": -0.044807263343688675,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "toggle_up",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        0.09716440459646707,
+        0.2858228004543977,
+        -0.06298159389672649,
+        -1.4680798080635076,
+        0.0005958209192992864,
+        1.962620181449117,
+        -0.2584567867538582
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 3461133879,
+      "imu_seed": 3839165919,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+turn_off-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.012691096458081141,
+        -0.06194415986498519
+      ],
+      "panel_yaw_rad": -0.2465068304400862,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_up",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        -0.07642254172573204,
+        0.25364207037163233,
+        0.05047304745202449,
+        -1.5320670726063934,
+        -0.06295598182505031,
+        1.9898749635305495,
+        1.1779805217527863
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 2777205866,
+      "imu_seed": 3951446909,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_up+turn_off-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.09795334229106877,
+        0.05388365665003764
+      ],
+      "panel_yaw_rad": -0.21799104895627713,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_up",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        0.06565758333525855,
+        0.594849133138544,
+        0.14479780702021575,
+        -1.0235991464020677,
+        -0.16599965349282314,
+        1.8059000304189818,
+        1.082538984864659
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 912248275,
+      "imu_seed": 796065439,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+turn_on-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.06673280928947856,
+        0.04430459997618863
+      ],
+      "panel_yaw_rad": 0.31386741333549534,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "toggle_down",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        0.002981380833907092,
+        -0.3830611182039086,
+        0.022017237469578,
+        -2.2157259096711104,
+        -0.018852965957259642,
+        1.9617090056639734,
+        0.7566037395077884
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 4118324952,
+      "imu_seed": 2439556897,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+turn_on-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.019435137488656135,
+        0.08213562753838766
+      ],
+      "panel_yaw_rad": 0.2360779551647207,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "toggle_down",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        -0.07082121731208181,
+        0.2475106802406564,
+        0.14407761301551097,
+        -1.5346063522617515,
+        0.0006303887801892335,
+        1.9865972490175874,
+        1.6622600747243303
+      ],
+      "arm_start_label": "near_knob",
+      "gripper_open": true,
+      "excitation_seed": 525217611,
+      "imu_seed": 3072854330,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+turn_on-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.04583784722927678,
+        -0.08046669685083706
+      ],
+      "panel_yaw_rad": -0.1686426482188855,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_down",
+        "turn_on"
+      ],
+      "arm_qpos_rad": [
+        0.002616161754764126,
+        -0.41504987275679645,
+        -0.04727324645263838,
+        -2.226952878681743,
+        0.020610205104898655,
+        1.896548166969483,
+        0.8193842829944584
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 4286621392,
+      "imu_seed": 3016816480,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+turn_off-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.03739128647832744,
+        -0.08730574024999227
+      ],
+      "panel_yaw_rad": -0.23264993511499646,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_down",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        -0.04127783479058445,
+        0.32448937544149753,
+        0.009770832075551697,
+        -1.4359865155035143,
+        -0.048137640947737675,
+        1.9659264821570126,
+        0.9482703399655883
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 694521529,
+      "imu_seed": 2784343159,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+turn_off-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.045518811520863706,
+        -0.08886347744009133
+      ],
+      "panel_yaw_rad": 0.2297118570461018,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "toggle_down",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        0.0224001210175964,
+        -0.2962664875420858,
+        0.01808376542019253,
+        -2.2292344382099674,
+        0.012155780114718844,
+        1.915505108930706,
+        0.8061985683844762
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 966926844,
+      "imu_seed": 2691003227,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-toggle_down+turn_off-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        -0.00024397515719286333,
+        -0.0702193501651034
+      ],
+      "panel_yaw_rad": 0.20092837359078702,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "toggle_down",
+        "turn_off"
+      ],
+      "arm_qpos_rad": [
+        -0.0062586452175324575,
+        -0.42064651861839375,
+        -0.03213833069590207,
+        -2.146967325695519,
+        -0.021103765682392844,
+        1.9036795171361245,
+        0.7846108863311906
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 4239895777,
+      "imu_seed": 1431892330,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+toggle_up-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.04386101996472107,
+        0.06121191702898801
+      ],
+      "panel_yaw_rad": 0.3392505920269325,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        -0.005746506530330363,
+        -0.3660471408352833,
+        -0.0060519500629208816,
+        -2.1682269986292972,
+        -0.00593270712614458,
+        1.8982487237430508,
+        0.7507650300600192
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 890885101,
+      "imu_seed": 3075342630,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+toggle_up-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.03240485812602008,
+        -0.04762700113005737
+      ],
+      "panel_yaw_rad": -0.02697444185440978,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "turn_on",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        -0.017721404648605527,
+        -0.36118758563576103,
+        -0.0005901486089791546,
+        -2.215049636915456,
+        -0.06494109627766315,
+        1.9568710215027376,
+        0.780715165678081
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 179496143,
+      "imu_seed": 2709550651,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+toggle_up-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.023596754302844566,
+        -0.05917091736335184
+      ],
+      "panel_yaw_rad": 0.03689467726746659,
+      "controls": {
+        "knob_on": false,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        -0.0071591385759540984,
+        -0.33168060383654374,
+        0.02088623346122207,
+        -2.206423303459063,
+        0.008572545850656317,
+        1.9672752414445733,
+        0.7370791396205131
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 1313713218,
+      "imu_seed": 2987011016,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+toggle_down-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        -0.004217653445013972,
+        0.11058257200841623
+      ],
+      "panel_yaw_rad": 0.3380084842039059,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        -0.03315606715859755,
+        -0.3614550725841016,
+        0.011794874722117215,
+        -2.1598294570990455,
+        -0.011866658693444504,
+        1.9570844155258158,
+        0.7649695555007551
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 3826700550,
+      "imu_seed": 2353450318,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+toggle_down-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.014670832712196644,
+        0.05331105805779604
+      ],
+      "panel_yaw_rad": -0.1165772449524268,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        0.03882404289203117,
+        0.33062916793883984,
+        0.18990949178428485,
+        -1.4227875057887989,
+        -0.13817430323481503,
+        1.944414306798454,
+        1.1426538678192895
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 4245851732,
+      "imu_seed": 411426074,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_on+toggle_down-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.004190394807650724,
+        -0.017156423541431903
+      ],
+      "panel_yaw_rad": 0.3187527647925003,
+      "controls": {
+        "knob_on": false,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_on",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        0.06297940126505183,
+        0.17739513475699661,
+        -0.016724621083957895,
+        -1.6296474335718547,
+        0.06527788135765263,
+        2.008577444139539,
+        0.55145165232531
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 3707217721,
+      "imu_seed": 2993035951,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+toggle_up-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.02636510867155273,
+        -0.028194813102701333
+      ],
+      "panel_yaw_rad": 0.121757028792285,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "turn_off",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        0.00933299077072489,
+        0.19743350829301518,
+        -0.0070603265618507365,
+        -1.6135326847230524,
+        0.02921483210603301,
+        2.019230964715051,
+        0.7609159737507368
+      ],
+      "arm_start_label": "near_button",
+      "gripper_open": false,
+      "excitation_seed": 4079491152,
+      "imu_seed": 3010045516,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+toggle_up-eval-S3-s612081703-00001",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.06424195197036112,
+        0.048990808958897514
+      ],
+      "panel_yaw_rad": 0.016408243370254372,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": true
+      },
+      "steps": [
+        "turn_off",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        0.00921403158182273,
+        -0.36188569363360656,
+        -0.016147186120062145,
+        -2.2072189222900556,
+        0.010283052961118639,
+        1.9401813602733904,
+        0.7436051478155811
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 1310000724,
+      "imu_seed": 4082785457,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+toggle_up-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.09570700401461966,
+        -0.043669083346641255
+      ],
+      "panel_yaw_rad": 0.03442775186004898,
+      "controls": {
+        "knob_on": true,
+        "lever_up": false,
+        "button_on": false
+      },
+      "steps": [
+        "turn_off",
+        "toggle_up"
+      ],
+      "arm_qpos_rad": [
+        0.0010988682042973852,
+        -0.42859556949641864,
+        0.029081773238992234,
+        -2.2383077761688353,
+        -0.018947327472743775,
+        1.9832166168126224,
+        0.8262572250655075
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 4161337833,
+      "imu_seed": 2974723867,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+toggle_down-eval-S3-s612081703-00000",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        -0.004447467399356614,
+        -0.008330897779098692
+      ],
+      "panel_yaw_rad": 0.24016896379749803,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_off",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        0.053273677051129044,
+        -0.3709888446592132,
+        -0.026121048052886238,
+        -2.2207398134563388,
+        0.04784038594106278,
+        2.0279402951645604,
+        0.7836850040363804
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 2478247431,
+      "imu_seed": 1483403307,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+toggle_down-eval-S3-s612081703-00002",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.08200793830757881,
+        0.06818509658431904
+      ],
+      "panel_yaw_rad": -0.11323578269394588,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": true
+      },
+      "steps": [
+        "turn_off",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        -0.03966212408763144,
+        -0.41448833711542415,
+        -0.06523017714542474,
+        -2.2347396437994345,
+        0.0007628066847355164,
+        1.9169654213644967,
+        0.7356350097057999
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 2919962997,
+      "imu_seed": 2448683204,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "panel_operation-turn_off+toggle_down-eval-S3-s612081703-00003",
+      "task": {
+        "task_type": "panel_operation",
+        "version": 1,
+        "variant": "lever_knob"
+      },
+      "panel_xy_m": [
+        0.01099198894797472,
+        -0.04082177242197002
+      ],
+      "panel_yaw_rad": 0.27896166590432053,
+      "controls": {
+        "knob_on": true,
+        "lever_up": true,
+        "button_on": false
+      },
+      "steps": [
+        "turn_off",
+        "toggle_down"
+      ],
+      "arm_qpos_rad": [
+        -0.019980917651636003,
+        -0.39011068141584404,
+        -0.03120108669401981,
+        -2.216158231507377,
+        0.0006606544218750596,
+        1.9282713234217914,
+        0.8311144622537215
+      ],
+      "arm_start_label": "home",
+      "gripper_open": true,
+      "excitation_seed": 1669167039,
+      "imu_seed": 2813804183,
+      "t0_s": 0.0,
+      "split": "eval"
+    }
+  ],
+  "variant_by_state": {
+    "panel_operation-press+toggle_up-eval-S3-s612081703-00000": "panel_operation/button_lever",
+    "panel_operation-press+toggle_up-eval-S3-s612081703-00001": "panel_operation/button_lever",
+    "panel_operation-press+toggle_up-eval-S3-s612081703-00002": "panel_operation/button_lever",
+    "panel_operation-press+toggle_up-eval-S3-s612081703-00003": "panel_operation/button_lever",
+    "panel_operation-press+toggle_up-eval-S3-s612081703-00004": "panel_operation/button_lever",
+    "panel_operation-press+toggle_up-eval-S3-s612081703-00005": "panel_operation/button_lever",
+    "panel_operation-press+toggle_down-eval-S3-s612081703-00000": "panel_operation/button_lever",
+    "panel_operation-press+toggle_down-eval-S3-s612081703-00001": "panel_operation/button_lever",
+    "panel_operation-press+toggle_down-eval-S3-s612081703-00002": "panel_operation/button_lever",
+    "panel_operation-press+toggle_down-eval-S3-s612081703-00003": "panel_operation/button_lever",
+    "panel_operation-press+toggle_down-eval-S3-s612081703-00004": "panel_operation/button_lever",
+    "panel_operation-press+toggle_down-eval-S3-s612081703-00005": "panel_operation/button_lever",
+    "panel_operation-toggle_up+press-eval-S3-s612081703-00000": "panel_operation/button_lever",
+    "panel_operation-toggle_up+press-eval-S3-s612081703-00001": "panel_operation/button_lever",
+    "panel_operation-toggle_up+press-eval-S3-s612081703-00002": "panel_operation/button_lever",
+    "panel_operation-toggle_up+press-eval-S3-s612081703-00003": "panel_operation/button_lever",
+    "panel_operation-toggle_up+press-eval-S3-s612081703-00004": "panel_operation/button_lever",
+    "panel_operation-toggle_up+press-eval-S3-s612081703-00005": "panel_operation/button_lever",
+    "panel_operation-toggle_down+press-eval-S3-s612081703-00000": "panel_operation/button_lever",
+    "panel_operation-toggle_down+press-eval-S3-s612081703-00001": "panel_operation/button_lever",
+    "panel_operation-toggle_down+press-eval-S3-s612081703-00002": "panel_operation/button_lever",
+    "panel_operation-toggle_down+press-eval-S3-s612081703-00003": "panel_operation/button_lever",
+    "panel_operation-toggle_down+press-eval-S3-s612081703-00004": "panel_operation/button_lever",
+    "panel_operation-toggle_down+press-eval-S3-s612081703-00005": "panel_operation/button_lever",
+    "panel_operation-press+turn_on-eval-S3-s612081703-00000": "panel_operation/button_knob",
+    "panel_operation-press+turn_on-eval-S3-s612081703-00001": "panel_operation/button_knob",
+    "panel_operation-press+turn_on-eval-S3-s612081703-00002": "panel_operation/button_knob",
+    "panel_operation-press+turn_on-eval-S3-s612081703-00003": "panel_operation/button_knob",
+    "panel_operation-press+turn_on-eval-S3-s612081703-00004": "panel_operation/button_knob",
+    "panel_operation-press+turn_on-eval-S3-s612081703-00005": "panel_operation/button_knob",
+    "panel_operation-press+turn_off-eval-S3-s612081703-00000": "panel_operation/button_knob",
+    "panel_operation-press+turn_off-eval-S3-s612081703-00001": "panel_operation/button_knob",
+    "panel_operation-press+turn_off-eval-S3-s612081703-00002": "panel_operation/button_knob",
+    "panel_operation-press+turn_off-eval-S3-s612081703-00003": "panel_operation/button_knob",
+    "panel_operation-press+turn_off-eval-S3-s612081703-00004": "panel_operation/button_knob",
+    "panel_operation-press+turn_off-eval-S3-s612081703-00005": "panel_operation/button_knob",
+    "panel_operation-turn_on+press-eval-S3-s612081703-00000": "panel_operation/button_knob",
+    "panel_operation-turn_on+press-eval-S3-s612081703-00001": "panel_operation/button_knob",
+    "panel_operation-turn_on+press-eval-S3-s612081703-00002": "panel_operation/button_knob",
+    "panel_operation-turn_on+press-eval-S3-s612081703-00003": "panel_operation/button_knob",
+    "panel_operation-turn_on+press-eval-S3-s612081703-00004": "panel_operation/button_knob",
+    "panel_operation-turn_on+press-eval-S3-s612081703-00005": "panel_operation/button_knob",
+    "panel_operation-turn_off+press-eval-S3-s612081703-00000": "panel_operation/button_knob",
+    "panel_operation-turn_off+press-eval-S3-s612081703-00001": "panel_operation/button_knob",
+    "panel_operation-turn_off+press-eval-S3-s612081703-00002": "panel_operation/button_knob",
+    "panel_operation-turn_off+press-eval-S3-s612081703-00003": "panel_operation/button_knob",
+    "panel_operation-turn_off+press-eval-S3-s612081703-00004": "panel_operation/button_knob",
+    "panel_operation-turn_off+press-eval-S3-s612081703-00005": "panel_operation/button_knob",
+    "panel_operation-toggle_up+turn_on-eval-S3-s612081703-00000": "panel_operation/lever_knob",
+    "panel_operation-toggle_up+turn_on-eval-S3-s612081703-00001": "panel_operation/lever_knob",
+    "panel_operation-toggle_up+turn_on-eval-S3-s612081703-00002": "panel_operation/lever_knob",
+    "panel_operation-toggle_up+turn_off-eval-S3-s612081703-00001": "panel_operation/lever_knob",
+    "panel_operation-toggle_up+turn_off-eval-S3-s612081703-00002": "panel_operation/lever_knob",
+    "panel_operation-toggle_up+turn_off-eval-S3-s612081703-00003": "panel_operation/lever_knob",
+    "panel_operation-toggle_down+turn_on-eval-S3-s612081703-00000": "panel_operation/lever_knob",
+    "panel_operation-toggle_down+turn_on-eval-S3-s612081703-00001": "panel_operation/lever_knob",
+    "panel_operation-toggle_down+turn_on-eval-S3-s612081703-00002": "panel_operation/lever_knob",
+    "panel_operation-toggle_down+turn_off-eval-S3-s612081703-00000": "panel_operation/lever_knob",
+    "panel_operation-toggle_down+turn_off-eval-S3-s612081703-00001": "panel_operation/lever_knob",
+    "panel_operation-toggle_down+turn_off-eval-S3-s612081703-00002": "panel_operation/lever_knob",
+    "panel_operation-turn_on+toggle_up-eval-S3-s612081703-00000": "panel_operation/lever_knob",
+    "panel_operation-turn_on+toggle_up-eval-S3-s612081703-00001": "panel_operation/lever_knob",
+    "panel_operation-turn_on+toggle_up-eval-S3-s612081703-00002": "panel_operation/lever_knob",
+    "panel_operation-turn_on+toggle_down-eval-S3-s612081703-00000": "panel_operation/lever_knob",
+    "panel_operation-turn_on+toggle_down-eval-S3-s612081703-00002": "panel_operation/lever_knob",
+    "panel_operation-turn_on+toggle_down-eval-S3-s612081703-00003": "panel_operation/lever_knob",
+    "panel_operation-turn_off+toggle_up-eval-S3-s612081703-00000": "panel_operation/lever_knob",
+    "panel_operation-turn_off+toggle_up-eval-S3-s612081703-00001": "panel_operation/lever_knob",
+    "panel_operation-turn_off+toggle_up-eval-S3-s612081703-00003": "panel_operation/lever_knob",
+    "panel_operation-turn_off+toggle_down-eval-S3-s612081703-00000": "panel_operation/lever_knob",
+    "panel_operation-turn_off+toggle_down-eval-S3-s612081703-00002": "panel_operation/lever_knob",
+    "panel_operation-turn_off+toggle_down-eval-S3-s612081703-00003": "panel_operation/lever_knob"
+  }
+}

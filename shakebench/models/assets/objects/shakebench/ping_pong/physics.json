@@ -1,0 +1,69 @@
+{
+  "schema_id": "shakebench.object_physics",
+  "schema_version": 1,
+  "variant": "ping_pong",
+  "physics_timestep_s": 0.0002,
+  "table_surface": "phenolic tabletop; no measurements of this exact material pair",
+  "status": "literature_reference_parameters_with_declared_contact_approximations",
+  "axes_m": [
+    0.02,
+    0.02,
+    0.02
+  ],
+  "mass_kg": 0.0027,
+  "body_model": "rigid thin spherical ABS ping-pong shell; deformation unresolved",
+  "inertia_basis": "I=(2/3)*m*r^2; thin-shell approximation, not a specimen measurement",
+  "contact": {
+    "sliding_friction": 0.25,
+    "rolling_friction_m": 0.00002,
+    "torsional_friction_m": 0.00002,
+    "sliding_basis": "Rounded plastic-ball playing-table prior; low-speed phenolic transfer unmeasured",
+    "rolling_basis": "Unmeasured nominal value; not inferred from rebound or task success",
+    "torsional_basis": "Unmeasured nominal value",
+    "solref": [-5000000.0, -40.0],
+    "normal_basis": "Effective 5 kHz native CPU ball-table contact fitted to the ITTF 300 mm vertical drop test; official profile impedance and friction solver reference are inherited"
+  },
+  "normal_calibration": {
+    "drop_height_m": 0.3,
+    "rebound_height_range_m": [0.23, 0.26],
+    "simulated_rebound_range_m": [0.2344, 0.2381],
+    "impact_phase_samples": 12,
+    "simulated_contact_duration_s": [0.0012, 0.0014]
+  },
+  "references": [
+    {
+      "url": "https://documents.ittf.sport/sites/default/files/public/2026-02/2026_Statutes_v1_consolidated_clean.pdf",
+      "locator": "laws2.1.3 and2.3",
+      "supports": "40mm,2.7g; playing-table30cm drop gives about23cm rebound, not generic phenolic measurement"
+    },
+    {
+      "url": "https://documents.ittf.sport/sites/default/files/public/2026-04/ITTFCouncil_Working_Documents-2026-v1.pdf",
+      "locator": "Tables Manual 1, section 3.1.4",
+      "supports": "Approved playing-table rebound of 230–260 mm from a spin-free 300 mm drop"
+    },
+    {
+      "url": "https://doi.org/10.1515/hukin-2017-0004",
+      "locator": "plastic-ball sliding-friction regression",
+      "supports": "mu=.0011*v_cp+.2526, v_cp in km/h; launches15–115km/h, not low-speed rolling"
+    },
+    {
+      "url": "https://link.aps.org/accepted/10.1103/PhysRevE.106.014207",
+      "locator": "tableI; figures5–6",
+      "supports": "modern ABS40mm2.7g ball on glass: contact about0.6ms; fixed0.2ms task step is a numerical limitation"
+    }
+  ],
+  "uncalibrated_parameters": [
+    "phenolic_sliding_friction",
+    "rolling_resistance",
+    "torsional_resistance",
+    "impact_duration_and_shell_compression",
+    "finite_shell_inertia"
+  ],
+  "fully_calibrated": false,
+  "limitations": [
+    "Reference-surface coefficients are priors, not measurements of the ShakeBench tabletop.",
+    "The normal fit matches reference rebound height; contact duration and shell compression on phenolic remain unmeasured.",
+    "Ball coefficients are also reused for paper-cup contact as an uncalibrated task approximation; literature evidence does not establish cup or gripper contact.",
+    "No learned model, scripted target motion or task-success tuning is used."
+  ]
+}

@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <asset>
+    <texture name="push_t_decal_grain" type="2d" builtin="flat" width="128" height="128" rgb1="0.24 0.25 0.26" mark="random" markrgb="0.31 0.32 0.33" random="0.2" />
+    <material name="push_t_decal" texture="push_t_decal_grain" texrepeat="8 8" texuniform="true" rgba="1 1 1 1" emission="0" specular="0.04" shininess="0.08" />
+  </asset>
+  <worldbody>
+    <body name="push_t_target" pos="0.0 0.0 0.0" quat="1.0 0 0 0.0">
+      <geom name="push_t_target_0" type="box" pos="0.0 0.06 5e-05" size="0.08299999999999999 0.023 5e-05" material="push_t_decal" group="1" contype="0" conaffinity="0" mass="0" />
+      <geom name="push_t_target_1" type="box" pos="0.0 -0.015 5e-05" size="0.023 0.068 5e-05" material="push_t_decal" group="1" contype="0" conaffinity="0" mass="0" />
+    </body>
+  </worldbody>
+</mujoco>

@@ -16,7 +16,8 @@ CLI_MODULES = (
     "shakebench.scripts.evaluate",
     "shakebench.scripts.evaluate_async",
     "shakebench.scripts.eval_websocket_policy",
-    "shakebench.demos.demo_policy_video",
+    "shakebench.scripts.diagnose",
+    "shakebench.scripts.inspect_suite",
 )
 
 
@@ -46,7 +47,7 @@ def check_imports():
 
     import shakebench
 
-    optional = {"torch", "safetensors", "draccus", "deployment"}
+    optional = {"torch", "safetensors", "draccus", "deployment", "warp", "mujoco_warp", "h5py", "gymnasium"}
     imported, unavailable = [], []
     for item in pkgutil.walk_packages(shakebench.__path__, prefix="shakebench."):
         try:
@@ -60,9 +61,16 @@ def check_imports():
     # Request the lazy public exports too: default environments must remain registered.
     from robosuite.environments.base import REGISTERED_ENVS
 
+    from shakebench.utils.evaluation.suite import load_suite
+
+    _, labels, digest = load_suite()
+    if len(labels) != 4 or not all(len(row) == 622 and len(set(row.values())) == 24 for row in labels.values()):
+        raise RuntimeError("incorrect benchmark membership")
+    print("Verified 2,488 frozen episodes", digest)
+
     for name in shakebench.__all__:
         getattr(shakebench, name)
-    if not {"PanelOperation", "VibrationPickPlace"} <= REGISTERED_ENVS.keys():
+    if "PanelOperation" not in REGISTERED_ENVS or not REGISTERED_ENVS["PickPlace"].__module__.startswith("robosuite."):
         raise RuntimeError("default public exports did not register environments")
     print(json.dumps({"modules_imported": len(imported), "optional_unavailable": unavailable, "public_exports": True}))
 

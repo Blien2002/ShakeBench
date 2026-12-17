@@ -8,8 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from shakebench.rollout.task_env import validated_actions
-from shakebench.scene.cameras import CAMERAS
+from shakebench.utils.evaluation.rollout import CAMERAS, validated_actions
 
 CONTRACT_FILE = "shakebench_policy.json"
 FEATURE_KEYS = (*CAMERAS, "observation.state", "action")

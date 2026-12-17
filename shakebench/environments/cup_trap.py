@@ -1,81 +1,47 @@
-"""Catch a free ball, egg or low can with an inverted hollow cup.
+"""Catch a free ball, egg, low can or walnut with an inverted hollow cup.
 
 Only reset writes object poses. Vibration, rolling, grasping and capture all use
 ordinary contacts; neither object has an actuator, weld or trajectory driver.
 """
 
-import hashlib
-import json
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from copy import deepcopy
-from pathlib import Path
 from types import SimpleNamespace
 
+import mujoco
 import numpy as np
-from robosuite.models.objects import MujocoXMLObject
-from robosuite.models.tasks import ManipulationTask
 from robosuite.utils.mjcf_utils import array_to_string
 
-from shakebench.environments.base import ShakeBenchTask
-from shakebench.models import xml_path_completion
-from shakebench.models.arenas import ShakeBenchArena
-from shakebench.scene.config import configure_scene_rendering
-from shakebench.scene.geometry import DEFAULT_GEOMETRY_PROFILE
-from shakebench.sensors.providers import POLICY_FIELD_CONTRACT
-from shakebench.tasks.privilege import assert_policy_observation_is_clean
-from shakebench.tasks.registry import TaskDefinition, register_state_loader, register_task
+from shakebench.environments.base import ShakeBenchEnv
+from shakebench.environments.registry import (
+    TaskDefinition,
+    register_state_loader,
+    register_task,
+    validate_common_state_fields,
+)
+from shakebench.models.objects.shakebench_objects import BALL_RADIUS_M, CUP_ASSET
+from shakebench.models.objects.shakebench_objects import CUP_BASE_Z_M as ASSET_BASE_Z_M
+from shakebench.models.objects.shakebench_objects import CUP_FLOOR_M as ASSET_FLOOR_M
+from shakebench.models.objects.shakebench_objects import CUP_FLOOR_RADIUS_M as ASSET_FLOOR_RADIUS_M
+from shakebench.models.objects.shakebench_objects import CUP_HEIGHT_M as ASSET_HEIGHT_M
+from shakebench.models.objects.shakebench_objects import CUP_INNER_RADIUS_M as ASSET_INNER_RADIUS_M
+from shakebench.models.objects.shakebench_objects import CUP_TRAP_OBJECT_PHYSICS as OBJECT_PHYSICS
+from shakebench.models.objects.shakebench_objects import CUP_TRAP_OBJECT_PHYSICS_ASSETS as OBJECT_PHYSICS_ASSETS
+from shakebench.models.objects.shakebench_objects import CUP_TRAP_VARIANTS as OBJECT_VARIANTS
+from shakebench.models.objects.shakebench_objects import (
+    LOW_CAN_PHYSICS,
+    TENNIS_BALL_ASSET,
+    TENNIS_BALL_PHYSICS,
+    TENNIS_BALL_PHYSICS_ASSET,
+    add_cup_trap_object,
+    make_cup_trap_cup,
+)
+from shakebench.utils.simulation.geometry import DEFAULT_GEOMETRY_PROFILE
+from shakebench.utils.simulation.sampling import ContactCalibration
 
 STATE_SCHEMA = "shakebench.cup_trap.states"
-OBJECT_PHYSICS_ASSET = "shakebench_cup_trap_object_physics.json"
-OBJECT_PHYSICS = json.loads(Path(xml_path_completion(OBJECT_PHYSICS_ASSET)).read_text())
-BALL_RADIUS_M = OBJECT_PHYSICS["variants"]["ping_pong"]["axes_m"][0]
-TENNIS_BALL_PHYSICS_ASSET = "objects/edge_rescue/tennis_ball/physics.json"
-TENNIS_BALL_PHYSICS = json.loads(Path(xml_path_completion(TENNIS_BALL_PHYSICS_ASSET)).read_text())
-LOW_CAN_PHYSICS_ASSET = "objects/robocasa/canned_food/canned_food_19/physics.json"
-LOW_CAN_PHYSICS = json.loads(Path(xml_path_completion(LOW_CAN_PHYSICS_ASSET)).read_text())
-OBJECT_PHYSICS["variants"]["low_can"] = LOW_CAN_PHYSICS
-OBJECT_VARIANTS = {
-    "ping_pong": {
-        "axes_m": (BALL_RADIUS_M,) * 3,
-        "mass_kg": OBJECT_PHYSICS["variants"]["ping_pong"]["mass_kg"],
-        "friction": OBJECT_PHYSICS["variants"]["ping_pong"]["contact"]["sliding_friction"],
-        "rgba": "1.0 0.63 0.085 1",
-        "name": "ball",
-        "body_model": OBJECT_PHYSICS["variants"]["ping_pong"]["body_model"],
-    },
-    "egg": {
-        "axes_m": tuple(OBJECT_PHYSICS["variants"]["egg"]["axes_m"]),
-        "mass_kg": OBJECT_PHYSICS["variants"]["egg"]["mass_kg"],
-        "friction": OBJECT_PHYSICS["variants"]["egg"]["contact"]["sliding_friction"],
-        "rgba": "0.96 0.94 0.87 1",
-        "name": "egg",
-        "body_model": OBJECT_PHYSICS["variants"]["egg"]["body_model"],
-    },
-    "tennis_ball": {
-        "axes_m": (TENNIS_BALL_PHYSICS["radius_m"],) * 3,
-        "mass_kg": TENNIS_BALL_PHYSICS["mass_kg"],
-        "friction": TENNIS_BALL_PHYSICS["contact"]["sliding_friction"],
-        "rgba": "1 1 1 1",
-        "name": "tennis ball",
-        "body_model": "rigid sphere with literature inertia and reference-surface normal fit; felt and deformation unresolved",
-    },
-    "low_can": {
-        "axes_m": tuple(LOW_CAN_PHYSICS["axes_m"]),
-        "mass_kg": LOW_CAN_PHYSICS["mass_kg"],
-        "friction": LOW_CAN_PHYSICS["contact"]["sliding_friction"],
-        "rgba": "1 1 1 1",
-        "name": "low can",
-        "body_model": LOW_CAN_PHYSICS["body_model"],
-    },
-}
-CUP_ASSET = "objects/robocasa/paper_cup/coffee_cup_4/model.xml"
-TENNIS_BALL_ASSET = "objects/dm_control/tennis_ball/model.xml"
-ASSET_INNER_RADIUS_M = 0.033174
-ASSET_HEIGHT_M = 0.09841466
-ASSET_FLOOR_M = 0.0043473
-ASSET_FLOOR_RADIUS_M = 0.0207553
-ASSET_BASE_Z_M = -0.0575
+
 CAVITY_SLOPE = (ASSET_INNER_RADIUS_M - ASSET_FLOOR_RADIUS_M) / (ASSET_HEIGHT_M - ASSET_FLOOR_M)
 CUP_SEGMENTS = 24
 WALL_NORMALS = np.column_stack(
@@ -94,6 +60,11 @@ CUP_SPAWN_LOW_M = (-0.20, 0.10)
 CUP_SPAWN_HIGH_M = (-0.08, 0.19)
 
 
+def state_variants():
+    """Return the sampling variants and balanced conditions for this task."""
+    return {variant: {"variant": variant} for variant in OBJECT_VARIANTS}
+
+
 def default_state(variant="ping_pong", *, cup_present=True):
     """Return a reproducible state; version 2 is the passive no-cup scene."""
     if not isinstance(variant, str) or variant not in OBJECT_VARIANTS:
@@ -108,11 +79,7 @@ def default_state(variant="ping_pong", *, cup_present=True):
         "cup_xy_m": [-0.14, 0.15],
         "ball_mass_kg": spec["mass_kg"],
         "ball_sliding_friction": spec["friction"],
-        "ball_rolling_friction_m": (
-            TENNIS_BALL_PHYSICS["contact"]["rolling_friction_m"]
-            if variant == "tennis_ball"
-            else OBJECT_PHYSICS["variants"][variant]["contact"]["rolling_friction_m"]
-        ),
+        "ball_rolling_friction_m": OBJECT_PHYSICS[variant]["contact"]["rolling_friction_m"],
         "cup_inner_radius_m": 0.040,
         "excitation_seed": 0,
         "imu_seed": 0,
@@ -130,6 +97,7 @@ def default_state(variant="ping_pong", *, cup_present=True):
 
 def validate_state(state):
     """Validate legacy with-cup v1 states and explicit passive no-cup v2 states."""
+    validate_common_state_fields(state)
     if not isinstance(state, Mapping):
         raise ValueError("cup_trap state must be a mapping")
     legacy_required = set(default_state())
@@ -150,13 +118,9 @@ def validate_state(state):
         raise ValueError(f"cup_trap state fields do not match version {version}")
     variant = state.get("variant", "ping_pong")
     if not isinstance(variant, str) or variant not in OBJECT_VARIANTS:
-        raise ValueError("variant must be ping_pong, egg, tennis_ball or low_can")
+        raise ValueError(f"variant must be one of {tuple(OBJECT_VARIANTS)}")
     if state["task"] != {"task_type": "cup_trap", "version": version} or type(state["task"]["version"]) is not int:
         raise ValueError("task identity disagrees with cup_trap state version")
-    if not isinstance(state["state_id"], str) or not state["state_id"].strip():
-        raise ValueError("state_id must be nonempty")
-    if "split" in state and state["split"] not in {"train", "eval"}:
-        raise ValueError("split must be train or eval")
     result = deepcopy(dict(state))
     # Preserve legacy ping-pong execution fingerprints and state assets.
     if variant == "ping_pong":
@@ -165,7 +129,6 @@ def validate_state(state):
         ("ball_mass_kg", 0.001, 0.020 if variant == "ping_pong" else 0.100),
         ("ball_sliding_friction", 0.02, 1.0 if variant == "low_can" else 0.8),
         ("ball_rolling_friction_m", 0.0, 0.002 if variant == "tennis_ball" else 0.001),
-        ("t0_s", 0, float("inf")),
     ]
     if cup_present:
         numeric_fields.append(("cup_inner_radius_m", 0.035, 0.042))
@@ -179,10 +142,12 @@ def validate_state(state):
         ):
             raise ValueError(f"{key} must be finite in [{low}, {high}]")
         result[key] = float(value)
-    bounding_radius = max(OBJECT_VARIANTS[variant]["axes_m"])
-    if variant == "low_can":
-        bounding_radius = np.linalg.norm(LOW_CAN_PHYSICS["support_vertices_m"], axis=1).max()
     if cup_present:
+        spec = OBJECT_VARIANTS[variant]
+        if "support_vertices_m" in spec:
+            bounding_radius = np.linalg.norm(spec["support_vertices_m"], axis=1).max()
+        else:
+            bounding_radius = max(spec["axes_m"])
         minimum_mouth = bounding_radius * (np.sqrt(1 + CAVITY_SLOPE**2) + CAVITY_SLOPE) + GEOMETRY_TOLERANCE_M
         if result["cup_inner_radius_m"] < minimum_mouth:
             raise ValueError(f"cup mouth is too small to contain {variant}")
@@ -199,18 +164,16 @@ def validate_state(state):
         and np.linalg.norm(np.subtract(result["ball_xy_m"], result["cup_xy_m"])) < result["cup_inner_radius_m"] + 0.08
     ):
         raise ValueError("initial cup and ball must be separated")
-    for key in ("excitation_seed", "imu_seed"):
-        if type(state[key]) is not int or not 0 <= state[key] < 2**32:
-            raise ValueError(f"{key} must be an integer in [0, 2**32)")
+    result["t0_s"] = float(state["t0_s"])
     return result
 
 
-def sample_state(rng, *, split="train", state_id="cup-trap-sampled", variant="ping_pong", cup_present=True):
+def sample_state(rng, *, split="train", state_id=None, variant="ping_pong", cup_present=True):
     """Sample a ball and, for legacy v1, a separated cup; preserve the chosen scene."""
     state = {
         **default_state(variant, cup_present=cup_present),
         "split": split,
-        "state_id": state_id,
+        "state_id": "cup-trap-sampled" if state_id is None else state_id,
         "ball_xy_m": rng.uniform([-0.16, -0.14], [-0.06, -0.04]).tolist(),
         "excitation_seed": int(rng.integers(2**32)),
         "imu_seed": int(rng.integers(2**32)),
@@ -236,8 +199,29 @@ def load_states(payload):
     return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
-class CupTrap(ShakeBenchTask):
+class CupTrap(ShakeBenchEnv):
     """Panda releases an inverted cup over a freely moving target."""
+
+    _refresh_robot_state_on_reset = False
+
+    def _make_runtime_spec(self):
+        support = (0.004, 4.0)
+        finger = (0.004, 1.0)
+        model = self.sim.model._model
+        pads = self.robots[0].gripper["right"].important_geoms
+        fingers = {model.geom(n).id for n in pads["left_fingerpad"] + pads["right_fingerpad"]}
+        objects = self.ball_geom_ids | self.cup_geom_ids
+        fingers = {model.geom(n).id for n in self.robots[0].gripper["right"].contact_geoms}
+        return self._runtime_spec_for(
+            self.cup_body_id,
+            objects,
+            bodies=(self.ball_body_id, self.cup_body_id, self.table_body_id),
+            contact_rules=(
+                ContactCalibration(tuple(objects), tuple(range(model.ngeom)), support),
+                ContactCalibration(tuple(objects), tuple(fingers), finger),
+            ),
+            geom_solref=((tuple(objects | {self.table_geom_id}), support),),
+        )
 
     def __init__(
         self,
@@ -260,13 +244,22 @@ class CupTrap(ShakeBenchTask):
         self.object_variant = self.task_state.get("variant", "ping_pong")
         self.object_axes_m = np.asarray(OBJECT_VARIANTS[self.object_variant]["axes_m"])
         self.object_support_vertices_m = np.asarray(
-            (LOW_CAN_PHYSICS["support_vertices_m"] if self.object_variant == "low_can" else []),
+            OBJECT_VARIANTS[self.object_variant].get("support_vertices_m", []),
             dtype=float,
         ).reshape(-1, 3)
-        self._init_worktable(self.task_state, physics_profile, geometry_profile, vibration, imu_mode, imu_seed)
-        self.use_object_obs = use_object_obs
         self.reset_task_metrics()
-        self._init_robosuite(robots, controller_configs, self.task_state, kwargs)
+        super().__init__(
+            robots=robots,
+            task_state=self.task_state,
+            physics_profile=physics_profile,
+            geometry_profile=geometry_profile,
+            vibration=vibration,
+            imu_mode=imu_mode,
+            imu_seed=imu_seed,
+            use_object_obs=use_object_obs,
+            controller_configs=controller_configs,
+            **kwargs,
+        )
 
     @property
     def grasp_local(self):
@@ -287,146 +280,40 @@ class CupTrap(ShakeBenchTask):
             raise RuntimeError("a no-cup passive scene has no cup floor")
         return ASSET_FLOOR_M * self.task_state["cup_inner_radius_m"] / ASSET_INNER_RADIUS_M
 
-    def _load_model(self):
-        super()._load_model()
-        robot = self.robots[0]
-        robot.init_qpos = np.asarray(self.geometry_profile["initial_joint_qpos_rad"])
-        robot.robot_model.set_base_xpos(self.geometry_profile["robot_base_pos_m"])
-        self.robot_base_body_name = robot.robot_model.root_body
-        self.gripper_body_name = robot.robot_model.eef_name["right"]
-        if type(robot.gripper["right"]).__name__ != "PandaGripper":
-            raise ValueError("CupTrap requires PandaGripper")
-        self.arena = ShakeBenchArena(
-            table_offset=self.geometry_profile["table_top_pos_m"],
-            isolator_config=self.physics_profile.isolator_config(),
-            worktable_mount=self.worktable_mount,
-            scene_config=self.scene_path,
+    def _build_task_scene(self):
+        self.ball_geom_names = add_cup_trap_object(
+            self.arena,
+            variant=self.object_variant,
+            axes_m=self.object_axes_m,
+            mass=self.task_state["ball_mass_kg"],
         )
-        self.worktable_body_name = self.arena.worktable_body_name
-        self.arena.worldbody.append(
-            ET.parse(xml_path_completion(self.geometry_profile["robot_support_mjcf"]))
-            .getroot()
-            .find("./worldbody/body[@name='robot_support']")
-        )
-        ball = ET.SubElement(self.arena.worldbody, "body", name="cup_trap_ball")
-        ET.SubElement(ball, "freejoint", name="cup_trap_ball_joint")
-        mass = self.task_state["ball_mass_kg"]
-        if self.object_variant == "low_can":
-            inertia = np.asarray(LOW_CAN_PHYSICS["principal_inertia_kg_m2"]) * mass / LOW_CAN_PHYSICS["mass_kg"]
-        elif self.object_variant == "egg":
-            inertia = mass / 5 * (np.sum(self.object_axes_m**2) - self.object_axes_m**2)
-        else:
-            factor = TENNIS_BALL_PHYSICS["inertia_factor"] if self.object_variant == "tennis_ball" else 2 / 3
-            inertia = np.full(3, factor * mass * self.object_axes_m[0] ** 2)
-        ET.SubElement(
-            ball,
-            "inertial",
-            pos=(array_to_string(LOW_CAN_PHYSICS["inertial_pos_m"]) if self.object_variant == "low_can" else "0 0 0"),
-            quat=(
-                array_to_string(LOW_CAN_PHYSICS["inertial_quat_wxyz"])
-                if self.object_variant == "low_can"
-                else "1 0 0 0"
-            ),
-            mass=str(mass),
-            diaginertia=array_to_string(inertia),
-        )
-        self.ball_geom_names = ["cup_trap_ball_collision"]
         self.cup_geom_names = []
-
-        def shape(body, name, rgba, **attributes):
-            for visual in (False, True):
-                ET.SubElement(
-                    body,
-                    "geom",
-                    name=f"{name}_{'visual' if visual else 'collision'}",
-                    **attributes,
-                    group=str(int(visual)),
-                    contype="0" if visual else "2",
-                    conaffinity="0" if visual else "3",
-                    mass="0" if visual else "0.001",
-                    rgba=rgba,
-                )
-
-        if self.object_variant == "low_can":
-            self._add_low_can(ball)
-        elif self.object_variant == "tennis_ball":
-            source = ET.parse(xml_path_completion(TENNIS_BALL_ASSET)).getroot()
-            for asset in source.find("asset"):
-                if asset.get("file"):
-                    asset.set(
-                        "file",
-                        xml_path_completion("objects/dm_control/tennis_ball/" + asset.get("file")),
-                    )
-                self.arena.asset.append(asset)
-            attributes = dict(source.find("./worldbody/body/geom").attrib)
-            attributes.pop("mass")
-            attributes["size"] = str(self.object_axes_m[0])
-            # The visual asset must not override shared physical dimensions or inertia.
-        else:
-            ball_material = dict(specular="0.02", shininess="0.05")
-            if self.object_variant == "ping_pong":
-                # shortcut: emission approximates shell scattering; use SSS for calibrated light transmission.
-                ball_material.update(specular="0", shininess="0.025", emission="0.19")
-            ET.SubElement(
-                self.arena.asset,
-                "material",
-                name="cup_trap_ball_matte",
-                **ball_material,
-            )
-            attributes = dict(
-                type="ellipsoid" if self.object_variant == "egg" else "sphere",
-                size=(
-                    array_to_string(self.object_axes_m) if self.object_variant == "egg" else str(self.object_axes_m[0])
-                ),
-                material="cup_trap_ball_matte",
-            )
-        if self.object_variant != "low_can":
-            shape(
-                ball,
-                "cup_trap_ball",
-                OBJECT_VARIANTS[self.object_variant]["rgba"],
-                **attributes,
-            )
         if self.cup_present:
             # Legacy v1 cup geometry and contact model remain byte-for-byte on their old path.
-            scale = self.task_state["cup_inner_radius_m"] / ASSET_INNER_RADIUS_M
-            self.cup = MujocoXMLObject(
-                xml_path_completion(CUP_ASSET),
-                name="cup_trap_cup",
-                joints=[dict(type="free", damping="0")],
-                obj_type="all",
-                duplicate_collision_geoms=False,
-                scale=scale,
+            self.cup = make_cup_trap_cup(
+                inner_radius_m=self.task_state["cup_inner_radius_m"],
+                height_m=self.cup_height_m,
+                contact_tolerance_m=CONTACT_TOLERANCE_M,
             )
-            cup = self.cup.get_obj()
-            for child in cup:
-                if child.tag in {"geom", "site"}:
-                    position = np.fromstring(child.get("pos", "0 0 0"), sep=" ")
-                    child.set("pos", array_to_string(position - [0, 0, ASSET_BASE_Z_M * scale]))
-            for site in cup.iter("site"):
-                site.set("rgba", "0 0 0 0")
             self.cup_geom_names = list(self.cup.contact_geoms)
-            for geom in cup.iter("geom"):
-                geom.set("mass", "0")
-                if geom.get("name") in self.cup_geom_names:
-                    geom.set("contype", "2")
-                    geom.set("conaffinity", "3")
-                    geom.set("gap", str(CONTACT_TOLERANCE_M))
-            ET.SubElement(
-                cup,
-                "inertial",
-                pos=array_to_string([0, 0, self.cup_height_m / 2]),
-                mass="0.012",
-                diaginertia=array_to_string(np.array([0.000012, 0.000012, 0.000008]) * scale**2),
-            )
-            self.model = ManipulationTask(self.arena, [robot.robot_model], [self.cup])
+            objects = [self.cup]
         else:
             # Version 2 has no cup body, geom, collision pair, or cup asset in the compiled scene.
             self.cup = SimpleNamespace(root_body="cup_trap_ball", joints=())
             self.cup_geom_names = []
-            self.model = ManipulationTask(self.arena, [robot.robot_model], [])
-        self.model.root.find("option").set("jacobian", "dense")
-        configure_scene_rendering(self.model.root, self.arena.scene_config)
+            objects = []
+        return objects
+
+    def _configure_task_model(self):
+        robot = self.robots[0]
+        option = self.model.root.find("option")
+        option.set("jacobian", "dense")
+        if self.cup_present:
+            # Native convex collision can report a full wall-length overlap when a thin cup mesh grazes the table.
+            flag = option.find("flag")
+            if flag is None:
+                flag = ET.SubElement(option, "flag")
+            flag.set("nativeccd", "disable")
         fingers = set(robot.gripper["right"].contact_geoms)
         for object_geom in self.ball_geom_names + self.cup_geom_names:
             partners = ["table_collision", *sorted(fingers)]
@@ -445,11 +332,7 @@ class CupTrap(ShakeBenchTask):
                 if ball_pair and not finger:
                     mu = self.task_state["ball_sliding_friction"]
                     roll = self.task_state["ball_rolling_friction_m"]
-                    torsion = (
-                        TENNIS_BALL_PHYSICS["contact"]["torsional_friction_m"]
-                        if self.object_variant == "tennis_ball"
-                        else OBJECT_PHYSICS["variants"][self.object_variant]["contact"]["torsional_friction_m"]
-                    )
+                    torsion = OBJECT_PHYSICS[self.object_variant]["contact"]["torsional_friction_m"]
                     attributes.update(
                         condim="3" if self.object_variant == "low_can" else "6",
                         friction=f"{mu} {mu} {torsion} {roll} {roll}",
@@ -461,6 +344,15 @@ class CupTrap(ShakeBenchTask):
                             solref=array_to_string(contact["solref"]),
                             solimp=array_to_string(contact["solimp"]),
                         )
+                    if (
+                        self.object_variant == "ping_pong"
+                        and partner == "table_collision"
+                        and self.physics_profile.scoreable
+                        and self.physics_profile.model_timestep_s == OBJECT_PHYSICS["ping_pong"]["physics_timestep_s"]
+                    ):
+                        # The elliptic contact cone otherwise inherits the new normal damping for friction.
+                        attributes["solreffriction"] = attributes["solref"]
+                        attributes["solref"] = array_to_string(OBJECT_PHYSICS["ping_pong"]["contact"]["solref"])
                 ET.SubElement(
                     self.model.contact,
                     "pair",
@@ -469,47 +361,7 @@ class CupTrap(ShakeBenchTask):
                     **attributes,
                 )
 
-    def _add_low_can(self, body):
-        """Keep the original visual and seven collision meshes at their baked scale."""
-        path = Path(xml_path_completion(LOW_CAN_PHYSICS["asset"]))
-        if hashlib.sha256(path.read_bytes()).hexdigest() != LOW_CAN_PHYSICS["model_sha256"]:
-            raise ValueError("low-can mesh scale changed; regenerate its physics.json before running")
-        source = ET.parse(path).getroot()
-        assets = source.find("asset")
-        names = {a.get("name"): "cup_trap_low_can_" + a.get("name") for a in assets if a.get("name")}
-        for element in source.iter():
-            for attribute in ("mesh", "material", "texture"):
-                if element.get(attribute) in names:
-                    element.set(attribute, names[element.get(attribute)])
-        for asset in assets:
-            if asset.get("name"):
-                asset.set("name", names[asset.get("name")])
-            if asset.get("file"):
-                asset.set("file", str(path.parent / asset.get("file")))
-            self.arena.asset.append(asset)
-        collision_defaults = source.find("./default/default[@class='collision']/geom")
-        self.ball_geom_names = []
-        for index, geom in enumerate(source.findall("./worldbody/body/body/geom")):
-            if geom.get("name") == "reg_bbox":
-                continue
-            collision = geom.get("class") == "collision"
-            attributes = dict(collision_defaults.attrib) if collision else {}
-            attributes.update(geom.attrib)
-            attributes.pop("class", None)
-            name = f"cup_trap_low_can_{'collision' if collision else 'visual'}_{index}"
-            attributes.update(
-                name=name,
-                mass="0",
-                group="0" if collision else "1",
-                contype="2" if collision else "0",
-                conaffinity="3" if collision else "0",
-            )
-            ET.SubElement(body, "geom", **attributes)
-            if collision:
-                self.ball_geom_names.append(name)
-
-    def _setup_references(self):
-        super()._setup_references()
+    def _setup_task_references(self):
         model = self.sim.model
         self.ball_body_id = model.body_name2id("cup_trap_ball")
         self.cup_body_id = model.body_name2id(self.cup.root_body)
@@ -521,8 +373,7 @@ class CupTrap(ShakeBenchTask):
             model.geom_name2id(name) for name in model.geom_names if name.startswith(("robot0_", "gripper0_"))
         }
 
-    def _reset_internal(self):
-        super()._reset_internal()
+    def _reset_task_state(self):
         if not self.deterministic_reset:
             if self.cup_present and self._randomize_cup_position:
                 self.task_state["cup_xy_m"] = self._placement_rng.uniform(CUP_SPAWN_LOW_M, CUP_SPAWN_HIGH_M).tolist()
@@ -535,7 +386,7 @@ class CupTrap(ShakeBenchTask):
                             *self.task_state["ball_xy_m"],
                             (
                                 -self.object_support_vertices_m[:, 2].min()
-                                if self.object_variant == "low_can"
+                                if len(self.object_support_vertices_m)
                                 else self.object_axes_m[0]
                             )
                             + 0.0001,
@@ -557,9 +408,8 @@ class CupTrap(ShakeBenchTask):
                     ],
                 )
                 self.sim.data.set_joint_qvel(self.cup.joints[0], np.zeros(6))
-        self.sim.forward()
-        self.deck_driver.reset_trace()
-        self.table_imu_provider.reset(self.sim, timestamp_s=float(self.sim.data.time))
+
+    def _reset_task_metrics(self):
         self.reset_task_metrics()
 
     def reset_task_metrics(self):
@@ -603,12 +453,13 @@ class CupTrap(ShakeBenchTask):
             hold_elapsed_s=0.0 if self._candidate_since is None else float(time_s - self._candidate_since),
         )
 
-    def _record_post_physics_metrics(self, sample_time_s, policy_step=False):
+    def _score_sample(self, sample, policy_step=False):
+        sample_time_s = sample.time
         if not self.cup_present:
             self._success = False
             self._conditions = {"cup_present": False, "scoreable": False}
             return
-        d = self.sim.data._data
+        d = sample
         ball, cup = d.xpos[self.ball_body_id], d.xpos[self.cup_body_id]
         rotation = d.xmat[self.cup_body_id].reshape(3, 3)
         table = d.xmat[self.table_body_id].reshape(3, 3)
@@ -616,20 +467,19 @@ class CupTrap(ShakeBenchTask):
         relative = rotation.T @ (ball - cup)
         scale = self.task_state["cup_inner_radius_m"] / ASSET_INNER_RADIUS_M
         radius = ASSET_FLOOR_RADIUS_M * scale + CAVITY_SLOPE * (relative[2] - self.cup_bottom_m)
-        wall_extent = self.object_support(WALL_PLANES @ rotation.T)
+        wall_extent = self.object_support(WALL_PLANES @ rotation.T, sample=sample)
         radial = np.min(radius - WALL_NORMALS @ relative[:2] - wall_extent) / np.sqrt(1 + CAVITY_SLOPE**2)
-        cup_axis_extent = self.object_support(rotation[:, 2])
-        cup_axis_lower = self.object_support(-rotation[:, 2])
+        cup_axis_extent = self.object_support(rotation[:, 2], sample=sample)
+        cup_axis_lower = self.object_support(-rotation[:, 2], sample=sample)
         rim = cup + rotation[:, 2] * self.cup_height_m
         gap = np.dot(rim - top, table[:, 2])
         tilt_radius = (self.task_state["cup_inner_radius_m"] + 0.008) * np.linalg.norm(table[:, 2] @ rotation[:, :2])
         supported, contact_robot, penetration = False, False, 0.0
         objects = self.ball_geom_ids | self.cup_geom_ids
-        for c in d.contact[: d.ncon]:
-            a, b = c.geom1, c.geom2
+        for (a, b), distance in zip(d.contact.geom.tolist(), d.contact.dist.tolist()):
             if a in objects or b in objects:
-                penetration = max(penetration, -float(c.dist))
-                if c.dist <= CONTACT_TOLERANCE_M:
+                penetration = max(penetration, -distance)
+                if distance <= CONTACT_TOLERANCE_M:
                     supported |= (a in self.cup_geom_ids and b == self.table_geom_id) or (
                         b in self.cup_geom_ids and a == self.table_geom_id
                     )
@@ -637,10 +487,12 @@ class CupTrap(ShakeBenchTask):
         eef = d.site_xpos[self.robots[0].eef_site_id["right"]]
         released = not contact_robot and np.linalg.norm(eef - cup) >= RELEASE_DISTANCE_M
         ball_t, cup_t = table.T @ (ball - top), table.T @ (cup - top)
-        table_extents = np.maximum(self.object_support(table.T), self.object_support(-table.T))
+        table_extents = np.maximum(
+            self.object_support(table.T, sample=sample), self.object_support(-table.T, sample=sample)
+        )
         on_table = (
             np.all(np.abs(ball_t[:2]) + table_extents[:2] < [0.325, 0.30])
-            and ball_t[2] >= self.object_support(-table[:, 2]) - 0.003
+            and ball_t[2] >= self.object_support(-table[:, 2], sample=sample) - 0.003
             and np.all(np.abs(cup_t[:2]) < [0.325, 0.30])
             and cup_t[2] >= -0.003
         )
@@ -658,36 +510,14 @@ class CupTrap(ShakeBenchTask):
             on_table,
         )
 
-    def object_support(self, directions_world):
+    def object_support(self, directions_world, sample=None):
         """Exact support of the target along world directions, including rotation."""
-        rotation = self.sim.data.xmat[self.ball_body_id].reshape(3, 3)
+        sample = self.capture_physics_sample() if sample is None else sample
+        rotation = sample.xmat[self.ball_body_id].reshape(3, 3)
         local = np.asarray(directions_world) @ rotation
         if len(self.object_support_vertices_m):
             return np.max(local @ self.object_support_vertices_m.T, axis=-1)
         return np.linalg.norm(local * self.object_axes_m, axis=-1)
-
-    def _get_observations(self, force_update=False):
-        obs = super()._get_observations(force_update=force_update)
-        obs.update(self.table_imu_provider.observation(self.sim))
-        assert_policy_observation_is_clean(obs)
-        return obs
-
-    def observation_contract(self):
-        contract = {key: dict(POLICY_FIELD_CONTRACT[key]) for key in self.table_imu_provider.policy_keys}
-        for key, shape, units, frame in (
-            ("robot0_joint_pos", (7,), "rad", "robot_base"),
-            ("robot0_joint_vel", (7,), "rad/s", "robot_base"),
-            ("robot0_gripper_qpos", (2,), "m", "gripper"),
-            ("robot0_gripper_qvel", (2,), "m/s", "gripper"),
-        ):
-            contract[key] = dict(shape=shape, dtype="float64", units=units, frame=frame)
-        return {
-            key: {
-                **value,
-                "time": "delayed acquisition window" if key.startswith("table_imu") else "current control step",
-            }
-            for key, value in contract.items()
-        }
 
     def get_policy_task_context(self):
         context = {
@@ -697,25 +527,24 @@ class CupTrap(ShakeBenchTask):
             "variant": self.object_variant,
             "cup_present": self.cup_present,
             "object_axes_m": self.object_axes_m.tolist(),
-            "ball_radius_m": (None if self.object_variant in {"egg", "low_can"} else float(self.object_axes_m[0])),
+            "ball_radius_m": (
+                float(self.object_axes_m[0]) if self.object_variant in {"ping_pong", "tennis_ball"} else None
+            ),
             "object_body_model": OBJECT_VARIANTS[self.object_variant]["body_model"],
-            "object_physics_evidence_asset": (
-                LOW_CAN_PHYSICS_ASSET
-                if self.object_variant == "low_can"
-                else (TENNIS_BALL_PHYSICS_ASSET if self.object_variant == "tennis_ball" else OBJECT_PHYSICS_ASSET)
-            ),
+            "object_physics_evidence_asset": OBJECT_PHYSICS_ASSETS[self.object_variant],
             "object_physics_fully_calibrated": False,
-            "object_physics_evidence": deepcopy(
-                TENNIS_BALL_PHYSICS
-                if self.object_variant == "tennis_ball"
-                else OBJECT_PHYSICS["variants"][self.object_variant]
-            ),
+            "object_physics_evidence": deepcopy(OBJECT_PHYSICS[self.object_variant]),
             **(
                 {
                     "object_asset": LOW_CAN_PHYSICS["asset"],
                     "object_asset_license": "CC-BY-4.0",
                 }
                 if self.object_variant == "low_can"
+                else {}
+            ),
+            **(
+                {"object_asset": OBJECT_VARIANTS[self.object_variant]["asset"], "object_asset_license": "CC-BY-4.0"}
+                if self.object_variant == "walnut_7"
                 else {}
             ),
             **(
@@ -754,7 +583,7 @@ class CupTrap(ShakeBenchTask):
             )
         return context
 
-    def get_metrics(self):
+    def _get_task_metrics(self):
         return {
             "success": {"passed": bool(self._success), "subconditions": deepcopy(self._conditions)},
             "task_rule_violation": bool(self._violation),

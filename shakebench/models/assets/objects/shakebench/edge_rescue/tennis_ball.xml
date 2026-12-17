@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <asset>
+    <texture name="edge_tennis_texture" file="../../dm_control/tennis_ball/tennis_ball.png" gridsize="3 4" gridlayout=".U..LFRB.D.." />
+    <material name="edge_tennis_material" texture="edge_tennis_texture" specular=".02" shininess=".05" />
+  </asset>
+  <worldbody>
+    <body name="edge_rescue_object" pos="0 0 0.4">
+      <freejoint name="edge_rescue_free" />
+      <inertial pos="0 0 0" mass="0.0574" diaginertia="3.437973000000001e-05 3.437973000000001e-05 3.437973000000001e-05" />
+      <geom name="edge_rescue_collision" type="sphere" size=".033" material="edge_tennis_material" condim="6" priority="1" friction=".23 .0001 .00076725" solref="-600000.0 -152.82928466796875" solimp="0.9 0.998 0.001 0.5 2.0" />
+      <geom name="edge_rescue_visual" type="sphere" size=".033" material="edge_tennis_material" condim="6" priority="1" friction=".23 .0001 .00076725" solref="-600000.0 -152.82928466796875" solimp="0.9 0.998 0.001 0.5 2.0" mass="0" group="1" contype="0" conaffinity="0" />
+    </body>
+  </worldbody>
+</mujoco>

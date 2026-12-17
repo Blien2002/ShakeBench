@@ -1,47 +1,44 @@
-"""ShakeBench: the shaken-worktable manipulation benchmark built on robosuite.
+"""Evaluation tools for robot manipulation on a moving worktable."""
 
-The public environment and make exports register the default ShakeBench tasks
-when first requested. Package import alone leaves simulator and renderer setup
-until runtime, so command-line help also works without a graphics driver.
+from importlib import import_module
 
-Optional policy dependencies load inside the adapter that needs them.
-"""
-
-__all__ = [
-    "CupTrap",
-    "HookReturn",
-    "PanelOperation",
-    "RailReturn",
-    "ShakeBenchArena",
-    "StackBridge",
-    "VibrationPickPlace",
-    "make",
-]
+__version__ = "1.0.0"
+_TASKS = {
+    "CupTrap": "cup_trap",
+    "EdgeRescue": "edge_rescue",
+    "PanelOperation": "panel_operation",
+    "PegPull": "peg_pull",
+    "PegPush": "peg_push",
+    "PickPlace": "pick_place",
+    "PushT": "push_t",
+    "RailReturn": "rail_return",
+    "RingOnPeg": "ring_on_peg",
+    "StackBlocks": "stack_blocks",
+    "StackBridge": "stack_bridge",
+    "Upright": "upright",
+    "WineRack": "wine_rack",
+}
+__all__ = ["make", "ShakeBenchTaskEnv", "ShakeBenchArena", *_TASKS]
 
 
 def __getattr__(name):
-    if name not in __all__:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    if name in _TASKS:
+        return getattr(import_module(f"shakebench.environments.{_TASKS[name]}"), name)
+    if name == "ShakeBenchTaskEnv":
+        from shakebench.utils.evaluation.rollout import ShakeBenchTaskEnv
 
-    from robosuite.environments.base import make
+        return ShakeBenchTaskEnv
+    if name == "ShakeBenchArena":
+        from shakebench.models.arenas import ShakeBenchArena
 
-    from shakebench.environments.cup_trap import CupTrap
-    from shakebench.environments.hook_return import HookReturn
-    from shakebench.environments.rail_return import RailReturn
-    from shakebench.environments.stack_bridge import StackBridge
-    from shakebench.environments.panel_operation import PanelOperation
-    from shakebench.environments.vibration_pick_place import VibrationPickPlace
-    from shakebench.models.arenas import ShakeBenchArena
+        return ShakeBenchArena
+    raise AttributeError(name)
 
-    exports = {
-        "CupTrap": CupTrap,
-        "HookReturn": HookReturn,
-        "RailReturn": RailReturn,
-        "StackBridge": StackBridge,
-        "PanelOperation": PanelOperation,
-        "ShakeBenchArena": ShakeBenchArena,
-        "VibrationPickPlace": VibrationPickPlace,
-        "make": make,
-    }
-    globals().update(exports)
-    return exports[name]
+
+def make(env_name, *args, **kwargs):
+    """Construct a ShakeBench task by class name, e.g. StackBridge."""
+    if env_name in _TASKS:
+        return __getattr__(env_name)(*args, **kwargs)
+    from robosuite.environments.base import make as upstream_make
+
+    return upstream_make(env_name, *args, **kwargs)

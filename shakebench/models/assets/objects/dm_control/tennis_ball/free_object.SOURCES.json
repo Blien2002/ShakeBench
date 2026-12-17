@@ -1,0 +1,16 @@
+{
+  "visual": "model.xml",
+  "visual_license": "Apache-2.0",
+  "visual_source": "https://github.com/google-deepmind/dm_control",
+  "physics_reference": "physics.json",
+  "adaptations": "Reuse existing matte texture; literature mass/radius/inertia and fitted reference normal contact; shared light-load rolling prior uses D=(1+k)*R*mu_R.",
+  "physics_consumers": [
+    "EdgeRescue",
+    "CupTrap"
+  ],
+  "rolling_reference": "https://doi.org/10.1088/0143-0807/36/6/065047",
+  "sha256": {
+    "free_object.xml": "89f02189274a40e30b0b64ca25bed914ecffd7c8c8c803cfb13859ca546cbb28",
+    "physics.json": "1881f28c2ba92e2f3aca53266b13f176a4d607cdb200a7344c9e7ede6d2849bd"
+  }
+}

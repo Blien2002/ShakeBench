@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <asset>
+    <material name="cup_trap_ball_matte" specular="0" shininess="0.025" emission="0.19" />
+  </asset>
+  <worldbody>
+    <body name="cup_trap_ball">
+      <freejoint name="cup_trap_ball_joint" />
+      <inertial pos="0 0 0" quat="1 0 0 0" mass="0.0027" diaginertia="7.2e-07 7.2e-07 7.2e-07" />
+      <geom name="cup_trap_ball_collision" type="sphere" size="0.02" material="cup_trap_ball_matte" group="0" contype="2" conaffinity="3" mass="0.001" rgba="1.0 0.63 0.085 1" />
+      <geom name="cup_trap_ball_visual" type="sphere" size="0.02" material="cup_trap_ball_matte" group="1" contype="0" conaffinity="0" mass="0" rgba="1.0 0.63 0.085 1" />
+    </body>
+  </worldbody>
+</mujoco>

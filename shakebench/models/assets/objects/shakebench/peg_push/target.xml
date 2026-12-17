@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <include file="../ring_pedestal/goal_support_mesh.xml" />
+  <include file="../hook_return/goal_material.xml" />
+  <worldbody>
+    <geom name="peg_push_goal_decal" type="cylinder" pos="0.0 0.0 0.0001" size="0.085 0.0001" material="hook_return_goal_matte" contype="0" conaffinity="0" mass="0" group="1" />
+    <!-- A convex prism avoids false deep contacts when the board grazes the rim. -->
+    <geom name="peg_push_goal_surface" type="mesh" mesh="pedestal_goal_support_mesh" pos="0 0 -0.00999"
+          rgba="0 0 0 0" contype="0" conaffinity="0" mass="0" group="0" />
+    <site name="peg_push_goal" type="cylinder" pos="0.0 0.0 0.0003" size="0.085 0.0002" rgba="0 0 0 0" group="5" />
+  </worldbody>
+</mujoco>

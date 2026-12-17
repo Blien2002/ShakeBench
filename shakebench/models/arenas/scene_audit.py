@@ -18,7 +18,7 @@ from typing import Any
 import mujoco
 import numpy as np
 
-from shakebench.scene.config import (
+from shakebench.utils.simulation.scene import (
     DECK_BODY_NAME,
     DECK_FREEJOINT_NAME,
     SCENE_BODY_PREFIX,

@@ -10,7 +10,7 @@
       "generated_sha256": "7753bea6eb1809303f5149b913d90380149d5cf0ca9bc12a32a2b329f7766ffb",
       "instance": "apple/apple_0",
       "source_license": "CC-BY-4.0",
-      "source_model_xml": "/tmp/pickv2/objaverse/apple/apple_0/model.xml",
+      "source_model_xml": "objaverse/apple/apple_0/model.xml",
       "source_revision": "objaverse.zip downloaded 2026-09-18 (RoboCasa `main` 4f8a2980def75a55dff96b990745b83540425f09)",
       "source_sha256": "79e3aef49f74ffa4b87f696614466cef57ca7d982930b8914cf2a8d9d6eb5091",
       "source_url": "https://huggingface.co/datasets/robocasa/robocasa-assets",
@@ -18,25 +18,6 @@
         -0.032113768588425545,
         0.03207727074735714,
         0.033469874487796654
-      ]
-    },
-    "boxed_drink": {
-      "applied_scale": [
-        0.8,
-        0.8,
-        0.8
-      ],
-      "generated_sha256": "e6441dcc58d76d7ee103f152a3fb08fca87273babc324e013b380a18703a2f6c",
-      "instance": "boxed_drink/boxed_drink_0",
-      "source_license": "CC-BY-4.0",
-      "source_model_xml": "/home/miracle04/Documents/Codex/2026-09-18/new-chat-2/work/robocasa-official/robocasa/models/assets/objects/objaverse/boxed_drink/boxed_drink_0/model.xml",
-      "source_revision": "objaverse.zip downloaded 2026-09-18 (RoboCasa `main` 4f8a2980def75a55dff96b990745b83540425f09)",
-      "source_sha256": "8d4d22819b69b375fbff657df62b7529a20a38ed962841339ec8ebe802772ff3",
-      "source_url": "https://huggingface.co/datasets/robocasa/robocasa-assets",
-      "support_lower_upper_radius_m": [
-        -0.042455948763379235,
-        0.04245500207115078,
-        0.02698896744340692
       ]
     },
     "mug": {
@@ -48,7 +29,7 @@
       "generated_sha256": "dcf1d839641e3277c778770b3e9ca551da32ca8e02a4af37f597a7608ded2b06",
       "instance": "mug/mug_1",
       "source_license": "CC-BY-4.0",
-      "source_model_xml": "/tmp/pickv2/objaverse/mug/mug_1/model.xml",
+      "source_model_xml": "objaverse/mug/mug_1/model.xml",
       "source_revision": "objaverse.zip downloaded 2026-09-18 (RoboCasa `main` 4f8a2980def75a55dff96b990745b83540425f09)",
       "source_sha256": "9ace21f37f78d07162ed1077d180543b11742afcd3629a5ea2ce66f072536d7b",
       "source_url": "https://huggingface.co/datasets/robocasa/robocasa-assets",
@@ -57,26 +38,6 @@
         0.03615560148526571,
         0.04600000015929159
       ]
-    },
-    "rack_water_bottle": {
-      "applied_scale": [
-        1.5142495356025882,
-        1.5142495356025882,
-        1.5142495356025882
-      ],
-      "generated_sha256": "acffe0ecd613689d6141a70d31ef5431e803f6a03f05adb6069a520210cab588",
-      "instance": "bottled_water/bottled_water_16",
-      "source_license": "CC-BY-4.0",
-      "source_model_xml": "robocasa/models/assets/objects/objaverse/bottled_water/bottled_water_16/model.xml",
-      "source_revision": "objaverse.zip downloaded 2026-09-18 (RoboCasa `main` 4f8a2980def75a55dff96b990745b83540425f09)",
-      "source_sha256": "605946dc600b5b6bd85a5b32b7ab34af3fa70ed609c74080d117996c956de05c",
-      "source_url": "https://huggingface.co/datasets/robocasa/robocasa-assets",
-      "support_lower_upper_radius_m": [
-        -0.12776431561529336,
-        0.12823568438470664,
-        0.033455961585012996
-      ],
-      "visual_adaptation": "Original water-bottle label; milky white semi-transparent bottle wall (alpha 0.55) and cap colored to match the label's indigo (median RGB 1, 0, 93). Collision meshes unchanged."
     },
     "wine_bottle": {
       "applied_scale": [
@@ -87,7 +48,7 @@
       "generated_sha256": "876b9cf28f0c0514c0e9095dc91083a68416a699180e77e1cf72480dfd84af10",
       "instance": "wine/wine_3",
       "source_license": "CC-BY-4.0",
-      "source_model_xml": "/home/miracle04/Documents/Codex/2026-09-18/new-chat-2/work/robocasa-official/robocasa/models/assets/objects/objaverse/wine/wine_3/model.xml",
+      "source_model_xml": "objaverse/wine/wine_3/model.xml",
       "source_revision": "objaverse.zip downloaded 2026-09-18 (RoboCasa `main` 4f8a2980def75a55dff96b990745b83540425f09)",
       "source_sha256": "9e79fc8a174b1721cf4071a2505a538e46e9808f17643a0b1fca306814d8a143",
       "source_url": "https://huggingface.co/datasets/robocasa/robocasa-assets",

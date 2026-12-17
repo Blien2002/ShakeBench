@@ -1,0 +1,32 @@
+<mujoco>
+  <include file="../hook_return/tool_assets.xml" />
+  <asset>
+    <mesh name="u_pusher_head_mesh" file="pusher_head.obj" />
+  </asset>
+  <worldbody>
+    <body name="u_pusher_tool">
+      <freejoint name="u_pusher_joint" />
+      <geom name="u_pusher_shaft" type="capsule" group="0" mass="0.055" friction="0.7 0.005 0.0001" fromto="-0.257 0 0 -0.014 0 0" size="0.007" />
+      <geom name="u_pusher_grip" type="box" group="0" mass="0.025" friction="0.7 0.005 0.0001" size="0.029 0.014 0.012" pos="-0.235 0 0" />
+      <geom name="u_pusher_bend_00" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="0.018 -0.032 0 0.0097178 -0.0309096 0" size="0.007" />
+      <geom name="u_pusher_bend_01" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="0.0097178 -0.0309096 0 0.002 -0.0277128 0" size="0.007" />
+      <geom name="u_pusher_bend_02" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="0.002 -0.0277128 0 -0.0046274 -0.0226274 0" size="0.007" />
+      <geom name="u_pusher_bend_03" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="-0.0046274 -0.0226274 0 -0.0097128 -0.016 0" size="0.007" />
+      <geom name="u_pusher_bend_04" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="-0.0097128 -0.016 0 -0.0129096 -0.0082822 0" size="0.007" />
+      <geom name="u_pusher_bend_05" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="-0.0129096 -0.0082822 0 -0.014 0 0" size="0.007" />
+      <geom name="u_pusher_bend_06" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="-0.014 0 0 -0.0129096 0.0082822 0" size="0.007" />
+      <geom name="u_pusher_bend_07" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="-0.0129096 0.0082822 0 -0.0097128 0.016 0" size="0.007" />
+      <geom name="u_pusher_bend_08" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="-0.0097128 0.016 0 -0.0046274 0.0226274 0" size="0.007" />
+      <geom name="u_pusher_bend_09" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="-0.0046274 0.0226274 0 0.002 0.0277128 0" size="0.007" />
+      <geom name="u_pusher_bend_10" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="0.002 0.0277128 0 0.0097178 0.0309096 0" size="0.007" />
+      <geom name="u_pusher_bend_11" type="capsule" group="0" mass="0.0018" friction="0.7 0.005 0.0001" fromto="0.0097178 0.0309096 0 0.018 0.032 0" size="0.007" />
+      <geom name="u_pusher_left" type="capsule" group="0" mass="0.0042" friction="0.7 0.005 0.0001" fromto="0.018 0.032 0 0.038 0.032 0" size="0.007" />
+      <geom name="u_pusher_right" type="capsule" group="0" mass="0.0042" friction="0.7 0.005 0.0001" fromto="0.018 -0.032 0 0.038 -0.032 0" size="0.007" />
+      <geom name="u_pusher_shaft_visual" type="cylinder" material="hook_return_steel_material" group="1" mass="0" contype="0" conaffinity="0" fromto="-0.2042 0 0 -0.014 0 0" size="0.007" />
+      <geom name="u_pusher_head_visual" type="mesh" material="hook_return_steel_material" group="1" mass="0" contype="0" conaffinity="0" mesh="u_pusher_head_mesh" />
+      <geom name="u_pusher_grip_visual" type="mesh" material="hook_return_rubber_material" group="1" mass="0" contype="0" conaffinity="0" mesh="hook_return_grip_render_mesh" pos="-0.235 0 0" />
+      <geom name="u_pusher_neck_visual" type="cylinder" material="hook_return_rubber_material" group="1" mass="0" contype="0" conaffinity="0" fromto="-0.2078 0 0 -0.2042 0 0" size="0.007" />
+      <site name="u_pusher_grasp" pos="-0.235 0 0" size="0.001" rgba="0 0 0 0" group="5" />
+    </body>
+  </worldbody>
+</mujoco>

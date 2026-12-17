@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <asset>
+    <texture name="edge_rescue_safe_zone_grain" type="2d" builtin="flat" width="128" height="128" rgb1="0.15 0.6 0.34" mark="random" markrgb="0.22 0.67 0.41" random="0.2" />
+    <material name="edge_rescue_safe_zone_matte" texture="edge_rescue_safe_zone_grain" texrepeat="8 8" texuniform="true" rgba="1 1 1 1" emission="0" specular="0.04" shininess="0.08" />
+  </asset>
+  <worldbody>
+    <geom name="edge_rescue_safe_zone" type="box" pos="0.0 0.0 9.99999999999994e-05" size="0.1 0.1 0.0001" material="edge_rescue_safe_zone_matte" contype="0" conaffinity="0" mass="0" group="1" />
+  </worldbody>
+</mujoco>

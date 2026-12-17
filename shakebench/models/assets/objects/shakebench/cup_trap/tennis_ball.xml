@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <asset>
+    <texture name="cup_trap_tennis_ball_texture" file="../../dm_control/tennis_ball/tennis_ball.png" gridsize="3 4" gridlayout=".U..LFRB.D.." />
+    <material name="cup_trap_ball_matte" texture="cup_trap_tennis_ball_texture" specular="0.02" shininess="0.05" />
+  </asset>
+  <worldbody>
+    <body name="cup_trap_ball">
+      <freejoint name="cup_trap_ball_joint" />
+      <inertial pos="0 0 0" quat="1 0 0 0" mass="0.0574" diaginertia="3.437973000000001e-05 3.437973000000001e-05 3.437973000000001e-05" />
+      <geom name="cup_trap_ball_collision" type="sphere" size="0.033" material="cup_trap_ball_matte" condim="6" friction="0.23 0.0001 0.00076725" solref="-600000 -152.82928466796875" solimp="0.9 0.998 0.001 0.5 2" group="0" contype="2" conaffinity="3" mass="0.001" rgba="1 1 1 1" />
+      <geom name="cup_trap_ball_visual" type="sphere" size="0.033" material="cup_trap_ball_matte" condim="6" friction="0.23 0.0001 0.00076725" solref="-600000 -152.82928466796875" solimp="0.9 0.998 0.001 0.5 2" group="1" contype="0" conaffinity="0" mass="0" rgba="1 1 1 1" />
+    </body>
+  </worldbody>
+</mujoco>

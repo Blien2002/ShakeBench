@@ -6,39 +6,42 @@ from copy import deepcopy
 
 import mujoco
 import numpy as np
-from robosuite.models.tasks import ManipulationTask
 from robosuite.utils.mjcf_utils import array_to_string
 
-from shakebench.environments.base import ShakeBenchTask
-from shakebench.models import xml_path_completion
-from shakebench.models.arenas import ShakeBenchArena
-from shakebench.models.objects.push_t import (
+from shakebench.environments.base import ShakeBenchEnv
+from shakebench.environments.registry import (
+    TaskDefinition,
+    register_state_loader,
+    register_task,
+    validate_common_state_fields,
+)
+from shakebench.models.objects.shakebench_objects import (
     CONTOUR_SAMPLE_SPACING_M,
     DECAL_MARGIN_M,
     DECAL_RECTANGLES,
     HALF_HEIGHT_M,
     OUTLINE,
+    TARGET_SURFACE_SLIDING_MU,
+    add_tabletop_pad,
+    add_task_target,
     coverage,
     inside_decal,
     make_tee,
     projected_geometry,
 )
-from shakebench.scene.config import configure_scene_rendering
-from shakebench.scene.geometry import DEFAULT_GEOMETRY_PROFILE, load_geometry_profile
-from shakebench.sensors.providers import POLICY_FIELD_CONTRACT
-from shakebench.tasks.privilege import assert_policy_observation_is_clean
-from shakebench.tasks.registry import TaskDefinition, register_state_loader, register_task
+from shakebench.utils.simulation.geometry import DEFAULT_GEOMETRY_PROFILE, load_geometry_profile
+from shakebench.utils.simulation.sampling import ContactCalibration
 
 STATE_SCHEMA = "shakebench.push_t.states"
 SCHEMA_VERSION = 5
 TASK_VERSION = 5
-SUCCESS_HOLD_S = 0.5
+SUCCESS_HOLD_S = 0.2
 SUCCESS_COVERAGE_THRESHOLD = 0.90
 LIFT_HEIGHT_M = 0.005
 LIFT_DURATION_S = 0.2
 PUSHER_SLIDING_MU = 0.5
 PUSH_T_TABLE_SLIDING_MU = 0.50
-PUSH_T_CONTACT_REVISION = "push_t_contact_v2"
+PUSH_T_CONTACT_REVISION = "push_t_contact"
 MAX_VISIBLE_X_M = 0.10
 MAX_VISIBLE_ABS_Y_M = 0.25
 MIN_START_GOAL_DISTANCE_M = 0.05
@@ -69,6 +72,11 @@ def start_faces_reachable(xy, yaw):
     return True
 
 
+def state_variants():
+    """Return the sampling variants and balanced conditions for this task."""
+    return {"default": {"strata": [{"goal_id": goal} for goal in range(len(FIXED_GOALS))]}}
+
+
 def default_state():
     """Explicit stationary start, in metres relative to the tabletop."""
     return {
@@ -85,24 +93,19 @@ def default_state():
 
 def validate_state(state):
     """Reject hidden fields, invalid geometry, thresholds and random seeds."""
+    validate_common_state_fields(state)
     required = set(default_state())
     if not isinstance(state, Mapping) or not required <= set(state) or set(state) - required - {"split"}:
         raise ValueError(f"push_t state fields must match version {TASK_VERSION}")
     if state["task"] != {"task_type": "push_t", "version": TASK_VERSION} or type(state["task"]["version"]) is not int:
         raise ValueError(f"expected push_t task version {TASK_VERSION}")
-    if not isinstance(state["state_id"], str) or not state["state_id"].strip():
-        raise ValueError("state_id must be nonempty")
     if type(state["goal_id"]) is not int or not 0 <= state["goal_id"] < len(FIXED_GOALS):
         raise ValueError("goal_id must select a fixed goal")
-    if "split" in state and state["split"] not in ("train", "eval"):
-        raise ValueError("split must be train or eval")
     result = deepcopy(dict(state))
-    for key in ("object_yaw_rad", "t0_s"):
+    for key in ("object_yaw_rad",):
         if isinstance(state[key], bool) or not isinstance(state[key], (int, float)) or not np.isfinite(state[key]):
             raise ValueError(f"{key} must be finite")
         result[key] = float(state[key])
-    if result["t0_s"] < 0:
-        raise ValueError("t0_s must be nonnegative")
     goal_xy, goal_yaw = FIXED_GOALS[state["goal_id"]]
     for xy_value, yaw in ((state["object_xy_m"], result["object_yaw_rad"]), (goal_xy, goal_yaw)):
         xy = np.asarray(xy_value, dtype=float)
@@ -132,16 +135,23 @@ def validate_state(state):
         yaw_delta = np.arctan2(np.sin(result["object_yaw_rad"] - goal_yaw), np.cos(result["object_yaw_rad"] - goal_yaw))
         if not minimum - 1e-12 <= distance <= maximum + 1e-12 or abs(yaw_delta) > max_yaw + 1e-12:
             raise ValueError(f"{split} state distance or relative yaw is outside its sampling bounds")
-    for key in ("excitation_seed", "imu_seed"):
-        if type(state[key]) is not int or not 0 <= state[key] < 2**32:
-            raise ValueError(f"{key} must be an integer in [0, 2**32)")
+    result["t0_s"] = float(state["t0_s"])
     return result
 
 
-def sample_state(rng, *, split="train", state_id=None):
+def sample_state(rng, *, split="train", state_id=None, goal_id=None):
     """Sample starts around either fixed goal, with tighter evaluation bounds."""
     if split not in ("train", "eval"):
         raise ValueError("split must be train or eval")
+    if goal_id is not None:
+        if type(goal_id) is not int or not 0 <= goal_id < len(FIXED_GOALS):
+            raise ValueError("unknown Push-T goal_id")
+        # Condition the original sampler on the goal without changing its random draws.
+        for _ in range(10000):
+            state = sample_state(rng, split=split, state_id=state_id)
+            if state["goal_id"] == goal_id:
+                return state
+        raise ValueError("could not sample the requested Push-T goal")
     for _ in range(10_000):
         state = default_state()
         goal_id = int(rng.integers(len(FIXED_GOALS)))
@@ -191,8 +201,34 @@ def load_states(payload):
     return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
-class PushT(ShakeBenchTask):
+class PushT(ShakeBenchEnv):
     """Push the wooden T onto the textured dark gray tabletop target without lifting."""
+
+    _refresh_robot_state_on_reset = False
+
+    def _make_runtime_spec(self):
+        support = (0.004, 4.0)
+        finger = (0.004, 1.0)
+        model = self.sim.model._model
+        pads = self.robots[0].gripper["right"].important_geoms
+        fingers = {model.geom(n).id for n in pads["left_fingerpad"] + pads["right_fingerpad"]}
+        objects, supports = set(self.tee_geom_ids), self.table_geom_ids
+        fingers = {
+            i
+            for i in range(model.ngeom)
+            if (model.geom(i).name or "").startswith("gripper0_right_") and model.geom(i).name.endswith("_collision")
+        }
+        return self._runtime_spec_for(
+            self.tee_body_id,
+            objects,
+            bodies=(self.target_body_id,),
+            support_geoms=sorted(supports),
+            contact_rules=(
+                ContactCalibration(tuple(objects), tuple(supports), support),
+                ContactCalibration(tuple(objects), tuple(fingers), finger),
+            ),
+            geom_solref=((tuple(objects | supports), support),),
+        )
 
     def __init__(
         self,
@@ -210,7 +246,6 @@ class PushT(ShakeBenchTask):
     ):
         self.task_state = validate_state(default_state() if task_state is None else task_state)
         self.target_xy_m, self.target_yaw_rad = FIXED_GOALS[self.task_state["goal_id"]]
-        self._init_worktable(self.task_state, physics_profile, geometry_profile, vibration, imu_mode, imu_seed)
         self._success = False
         self._violation = False
         self._lift_since = None
@@ -219,106 +254,56 @@ class PushT(ShakeBenchTask):
         self._max_coverage = 0.0
         self._coverage = 0.0
         self._last_coverage_sample_s = float("-inf")
-        self.use_object_obs = use_object_obs
-        self._init_robosuite(robots, controller_configs, self.task_state, kwargs)
+        super().__init__(
+            robots=robots,
+            task_state=self.task_state,
+            physics_profile=physics_profile,
+            geometry_profile=geometry_profile,
+            vibration=vibration,
+            imu_mode=imu_mode,
+            imu_seed=imu_seed,
+            use_object_obs=use_object_obs,
+            controller_configs=controller_configs,
+            **kwargs,
+        )
 
-    def _load_model(self):
-        super()._load_model()
-        robot = self.robots[0]
-        robot.init_qpos = np.asarray(self.geometry_profile["initial_joint_qpos_rad"])
-        robot.robot_model.set_base_xpos(self.geometry_profile["robot_base_pos_m"])
-        self.robot_base_body_name = robot.robot_model.root_body
-        self.gripper_body_name = robot.robot_model.eef_name["right"]
-        if type(robot.gripper["right"]).__name__ != "PandaGripper":
-            raise ValueError("PushT requires PandaGripper")
-        self.arena = ShakeBenchArena(
-            table_offset=self.geometry_profile["table_top_pos_m"],
-            isolator_config=self.physics_profile.isolator_config(),
-            worktable_mount=self.worktable_mount,
-            scene_config=self.scene_path,
-        )
-        self.worktable_body_name = self.arena.worktable_body_name
-        support = (
-            ET.parse(xml_path_completion(self.geometry_profile["robot_support_mjcf"]))
-            .getroot()
-            .find("./worldbody/body[@name='robot_support']")
-        )
-        self.arena.worldbody.append(support)
-        target = ET.SubElement(
+    def _build_task_scene(self):
+        add_task_target(self.arena, "push_t", self.target_xy_m, self.target_yaw_rad)
+        self.table_surfaces = add_tabletop_pad(
             self.arena.worktable_body,
-            "body",
-            name="push_t_target",
-            pos=array_to_string([*self.target_xy_m, self.arena.table_half_size[2]]),
-            quat=array_to_string([np.cos(self.target_yaw_rad / 2), 0, 0, np.sin(self.target_yaw_rad / 2)]),
+            "push_t_target_surface",
+            self.target_xy_m,
+            DECAL_RECTANGLES,
+            yaw=self.target_yaw_rad,
         )
-        # Native micro-speckles distinguish the matte decal from the pale laminate.
-        ET.SubElement(
-            self.arena.asset,
-            "texture",
-            name="push_t_decal_grain",
-            type="2d",
-            builtin="flat",
-            width="128",
-            height="128",
-            rgb1="0.24 0.25 0.26",
-            mark="random",
-            markrgb="0.31 0.32 0.33",
-            random="0.2",
-        )
-        ET.SubElement(
-            self.arena.asset,
-            "material",
-            name="push_t_decal",
-            texture="push_t_decal_grain",
-            texrepeat="8 8",
-            texuniform="true",
-            rgba="1 1 1 1",
-            emission="0",
-            specular="0.04",
-            shininess="0.08",
-        )
-        # A 0.1 mm visual decal: no collision, no mass, rigidly attached to the table.
-        for index, (center, size) in enumerate(DECAL_RECTANGLES):
-            ET.SubElement(
-                target,
-                "geom",
-                name=f"push_t_target_{index}",
-                type="box",
-                pos=array_to_string([*center, 0.00005]),
-                size=array_to_string([*size, 0.00005]),
-                material="push_t_decal",
-                group="1",
-                contype="0",
-                conaffinity="0",
-                mass="0",
-            )
         self.tee = make_tee()
-        self.model = ManipulationTask(self.arena, [robot.robot_model], [self.tee])
-        configure_scene_rendering(self.model.root, self.arena.scene_config)
+        return [self.tee]
+
+    def _configure_task_model(self):
+        robot = self.robots[0]
         gripper = robot.gripper["right"]
         pads = gripper.important_geoms
         pusher_names = [
             f"{gripper.naming_prefix}hand_collision",
             *dict.fromkeys(pads["left_finger"] + pads["right_finger"]),
         ]
+        partners = [
+            (name, TARGET_SURFACE_SLIDING_MU if on_pad else PUSH_T_TABLE_SLIDING_MU, False)
+            for name, on_pad in self.table_surfaces.items()
+        ] + [(name, PUSHER_SLIDING_MU, True) for name in pusher_names]
         for geom in self.tee.contact_geoms:
-            for partner in ["table_collision", *pusher_names]:
-                pusher = partner in pusher_names
-                attributes = self.physics_profile.pair_attributes(
-                    PUSHER_SLIDING_MU if pusher else PUSH_T_TABLE_SLIDING_MU,
-                    finger_contact=pusher,
-                )
+            for partner, mu, pusher in partners:
+                attributes = self.physics_profile.pair_attributes(mu, finger_contact=pusher)
                 ET.SubElement(self.model.contact, "pair", geom1=geom, geom2=partner, **attributes)
 
-    def _setup_references(self):
-        super()._setup_references()
+    def _setup_task_references(self):
         self.tee_body_id = self.sim.model.body_name2id(self.tee.root_body)
         self.target_body_id = self.sim.model.body_name2id("push_t_target")
         self.tee_geom_ids = {self.sim.model.geom_name2id(name) for name in self.tee.contact_geoms}
         self.table_geom_id = self.sim.model.geom_name2id("table_collision")
+        self.table_geom_ids = {self.sim.model.geom_name2id(name) for name in self.table_surfaces}
 
-    def _reset_internal(self):
-        super()._reset_internal()
+    def _reset_task_state(self):
         if not self.deterministic_reset:
             yaw = self.task_state["object_yaw_rad"]
             self.sim.data.set_joint_qpos(
@@ -332,9 +317,9 @@ class PushT(ShakeBenchTask):
                 ],
             )
             self._settle()
-        self.sim.forward()
-        self.deck_driver.reset_trace()
-        self.table_imu_provider.reset(self.sim, timestamp_s=float(self.sim.data.time))
+
+    def _reset_task_metrics(self):
+        self._support_interruptions = 0
         self._success = self._violation = False
         self._candidate_since = self._lift_since = None
         self._conditions = {}
@@ -374,8 +359,9 @@ class PushT(ShakeBenchTask):
             raise RuntimeError("T block reset did not settle within 5 simulation seconds")
         data.qvel[:], data.qacc_warmstart[:], data.time = 0, 0, 0
 
-    def _record_post_physics_metrics(self, sample_time_s, policy_step=False):
-        data = self.sim.data._data
+    def _score_sample(self, sample, policy_step=False):
+        sample_time_s = sample.time
+        data = sample
         target_rotation = data.xmat[self.target_body_id].reshape(3, 3)
         position = target_rotation.T @ (data.xpos[self.tee_body_id] - data.xpos[self.target_body_id])
         rotation = target_rotation.T @ data.xmat[self.tee_body_id].reshape(3, 3)
@@ -389,8 +375,8 @@ class PushT(ShakeBenchTask):
         supported = any(
             c.dist <= 0.001
             and (
-                (c.geom1 in self.tee_geom_ids and c.geom2 == self.table_geom_id)
-                or (c.geom2 in self.tee_geom_ids and c.geom1 == self.table_geom_id)
+                (c.geom1 in self.tee_geom_ids and c.geom2 in self.table_geom_ids)
+                or (c.geom2 in self.tee_geom_ids and c.geom1 in self.table_geom_ids)
             )
             for c in data.contact[: data.ncon]
         )
@@ -404,6 +390,8 @@ class PushT(ShakeBenchTask):
             self._lift_since = None
         inside_target = contained or self._coverage >= SUCCESS_COVERAGE_THRESHOLD
         ready = inside_target and supported and not lifted
+        if self._candidate_since is not None and inside_target and not supported:
+            self._support_interruptions += 1
         if ready and not self._violation:
             if self._candidate_since is None:
                 self._candidate_since = sample_time_s
@@ -422,29 +410,6 @@ class PushT(ShakeBenchTask):
             "lift_elapsed_s": 0.0 if self._lift_since is None else sample_time_s - self._lift_since,
         }
 
-    def _get_observations(self, force_update=False):
-        obs = super()._get_observations(force_update=force_update)
-        obs.update(self.table_imu_provider.observation(self.sim))
-        assert_policy_observation_is_clean(obs)
-        return obs
-
-    def observation_contract(self):
-        contract = {key: dict(POLICY_FIELD_CONTRACT[key]) for key in self.table_imu_provider.policy_keys}
-        for key, shape, units, frame in (
-            ("robot0_joint_pos", (7,), "rad", "robot_base"),
-            ("robot0_joint_vel", (7,), "rad/s", "robot_base"),
-            ("robot0_gripper_qpos", (2,), "m", "gripper"),
-            ("robot0_gripper_qvel", (2,), "m/s", "gripper"),
-        ):
-            contract[key] = {"shape": shape, "dtype": "float64", "units": units, "frame": frame}
-        return {
-            key: {
-                **value,
-                "time": "delayed acquisition window" if key.startswith("table_imu") else "current control step",
-            }
-            for key, value in contract.items()
-        }
-
     def get_policy_task_context(self):
         return {
             "task_type": "push_t",
@@ -459,6 +424,7 @@ class PushT(ShakeBenchTask):
             "lift_duration_s": LIFT_DURATION_S,
             "pusher_sliding_mu": PUSHER_SLIDING_MU,
             "table_sliding_mu": PUSH_T_TABLE_SLIDING_MU,
+            "target_surface_sliding_mu": TARGET_SURFACE_SLIDING_MU,
             "contact_physics_revision": PUSH_T_CONTACT_REVISION,
             "max_visible_x_m": MAX_VISIBLE_X_M,
             "start_face_reach_radius_m": REACH_RADIUS_M,
@@ -471,7 +437,7 @@ class PushT(ShakeBenchTask):
             "eval_max_start_goal_yaw_delta_rad": EVAL_MAX_YAW_DELTA_RAD,
         }
 
-    def get_metrics(self):
+    def _get_task_metrics(self):
         conditions = deepcopy(self._conditions)
         final_coverage = float(conditions.pop("coverage", 0.0))
         return {

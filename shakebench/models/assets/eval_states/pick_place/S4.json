@@ -1,0 +1,3166 @@
+{
+  "schema_id": "shakebench.generated_states",
+  "schema_version": 2,
+  "split": "eval",
+  "scoreable": false,
+  "generator": {
+    "selection": "first_screened_in_candidate_order",
+    "scenario_catalog_version": "canonical_v3"
+  },
+  "variant_by_state": {
+    "pick_place-mug-eval-S4-s291120273-00000": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00001": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00002": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00003": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00004": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00005": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00006": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00007": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00008": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00009": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00010": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00011": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00012": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00013": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00014": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00015": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00016": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00017": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00018": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00019": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00020": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00021": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00022": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00023": "pick_place/mug",
+    "pick_place-mug-eval-S4-s291120273-00024": "pick_place/mug",
+    "pick_place-apple-eval-S4-s291120273-00000": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00001": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00002": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00003": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00004": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00005": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00006": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00007": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00008": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00009": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00010": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00011": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00012": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00013": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00014": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00015": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00016": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00017": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00018": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00019": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00020": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00021": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00022": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00023": "pick_place/apple",
+    "pick_place-apple-eval-S4-s291120273-00024": "pick_place/apple",
+    "pick_place-can-eval-S4-s291120273-00000": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00001": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00002": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00003": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00004": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00005": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00006": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00007": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00008": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00009": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00010": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00011": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00012": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00013": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00014": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00015": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00016": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00017": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00018": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00019": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00020": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00021": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00022": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00023": "pick_place/can",
+    "pick_place-can-eval-S4-s291120273-00024": "pick_place/can"
+  },
+  "states": [
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00000",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.12768638085731734,
+        -0.1452598142708822
+      ],
+      "object_yaw_rad": 2.880635448252071,
+      "object_start_quat_wxyz": [
+        -0.6080158974809531,
+        -2.4383803308138562e-05,
+        -3.210032268341851e-05,
+        0.7939248495830262
+      ],
+      "object_pose_worktable": [
+        -0.12768638085731734,
+        -0.1452598142708822,
+        0.0661574961493569,
+        -0.6080158974809531,
+        -2.4383803308138562e-05,
+        -3.210032268341851e-05,
+        0.7939248495830262
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 4001220166,
+      "imu_seed": 2373589147,
+      "t0_s": 0.40412434255908036,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00001",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.13408017855987076,
+        -0.06653409350470084
+      ],
+      "object_yaw_rad": 1.9023370839567018,
+      "object_start_quat_wxyz": [
+        0.5380101072051767,
+        0.6588937650661997,
+        -0.2557934189584524,
+        0.4593189063379685
+      ],
+      "object_pose_worktable": [
+        -0.13408017855987076,
+        -0.06653409350470084,
+        0.05478028593,
+        0.5380101072051767,
+        0.6588937650661997,
+        -0.2557934189584524,
+        0.4593189063379685
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 4070828139,
+      "imu_seed": 4060995960,
+      "t0_s": 0.12552112113754754,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00002",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.08497623406437756,
+        -0.1046109112489188
+      ],
+      "object_yaw_rad": 1.334979736889811,
+      "object_start_quat_wxyz": [
+        0.11898620286308942,
+        -3.986856616219285e-05,
+        -5.958020839207702e-06,
+        0.9928959068820977
+      ],
+      "object_pose_worktable": [
+        -0.08497623406437756,
+        -0.1046109112489188,
+        0.0661574961493569,
+        0.11898620286308942,
+        -3.986856616219285e-05,
+        -5.958020839207702e-06,
+        0.9928959068820977
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3889894836,
+      "imu_seed": 360434218,
+      "t0_s": 0.3923822036760838,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00003",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.052869718322761786,
+        -0.05751465451492556
+      ],
+      "object_yaw_rad": 2.694705770228309,
+      "object_start_quat_wxyz": [
+        0.3190842825900118,
+        0.7065669198540561,
+        0.01828809977877871,
+        0.6313588153961666
+      ],
+      "object_pose_worktable": [
+        -0.052869718322761786,
+        -0.05751465451492556,
+        0.05478028593,
+        0.3190842825900118,
+        0.7065669198540561,
+        0.01828809977877871,
+        0.6313588153961666
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 880936815,
+      "imu_seed": 2209286743,
+      "t0_s": 0.40137032326959343,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00004",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.16397515787585032,
+        -0.11821810762841627
+      ],
+      "object_yaw_rad": 3.8378197571428574,
+      "object_start_quat_wxyz": [
+        -0.9053279432984067,
+        -6.86098001028775e-06,
+        -3.9723135997149244e-05,
+        0.424713213189885
+      ],
+      "object_pose_worktable": [
+        -0.16397515787585032,
+        -0.11821810762841627,
+        0.0661574961493569,
+        -0.9053279432984067,
+        -6.86098001028775e-06,
+        -3.9723135997149244e-05,
+        0.424713213189885
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 873893508,
+      "imu_seed": 3510052207,
+      "t0_s": 0.9678428975294503,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00005",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.07400004174747851,
+        -0.18691496463501683
+      ],
+      "object_yaw_rad": 0.39591578647390674,
+      "object_start_quat_wxyz": [
+        0.7066435276465726,
+        0.30570204249451804,
+        -0.637273511171025,
+        -0.03291896124790267
+      ],
+      "object_pose_worktable": [
+        -0.07400004174747851,
+        -0.18691496463501683,
+        0.05478028593,
+        0.7066435276465726,
+        0.30570204249451804,
+        -0.637273511171025,
+        -0.03291896124790267
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1400956777,
+      "imu_seed": 2146166946,
+      "t0_s": 0.019934122481361505,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00006",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.16473507960852513,
+        -0.08466246579906787
+      ],
+      "object_yaw_rad": 1.909295893151495,
+      "object_start_quat_wxyz": [
+        -0.16710170879034025,
+        -3.6548577122447355e-05,
+        -1.7005942798742434e-05,
+        0.9859396620961893
+      ],
+      "object_pose_worktable": [
+        -0.16473507960852513,
+        -0.08466246579906787,
+        0.0661574961493569,
+        -0.16710170879034025,
+        -3.6548577122447355e-05,
+        -1.7005942798742434e-05,
+        0.9859396620961893
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 163568191,
+      "imu_seed": 611999196,
+      "t0_s": 0.33031674968374336,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00007",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.11673628368381479,
+        -0.151628980220395
+      ],
+      "object_yaw_rad": 0.5818419394682643,
+      "object_start_quat_wxyz": [
+        0.706648114130783,
+        0.3635396467820353,
+        -0.6061437057688216,
+        0.0328203590754452
+      ],
+      "object_pose_worktable": [
+        -0.11673628368381479,
+        -0.151628980220395,
+        0.05478028593,
+        0.706648114130783,
+        0.3635396467820353,
+        -0.6061437057688216,
+        0.0328203590754452
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2089507601,
+      "imu_seed": 1279512791,
+      "t0_s": 0.18178537904636882,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00008",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.06778137173332541,
+        -0.08695928529819562
+      ],
+      "object_yaw_rad": 2.511623768033623,
+      "object_start_quat_wxyz": [
+        -0.4520419867777959,
+        -2.985908808411814e-05,
+        -2.708201319943656e-05,
+        0.8919966595032645
+      ],
+      "object_pose_worktable": [
+        -0.06778137173332541,
+        -0.08695928529819562,
+        0.0661574961493569,
+        -0.4520419867777959,
+        -2.985908808411814e-05,
+        -2.708201319943656e-05,
+        0.8919966595032645
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2409014486,
+      "imu_seed": 89009465,
+      "t0_s": 0.5047979893102722,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00009",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.05218990635459768,
+        -0.1379717546094451
+      ],
+      "object_yaw_rad": 6.089352922227792,
+      "object_start_quat_wxyz": [
+        -0.6665770168989067,
+        -0.10730352999156033,
+        0.6986109212407985,
+        0.2368624362717481
+      ],
+      "object_pose_worktable": [
+        -0.05218990635459768,
+        -0.1379717546094451,
+        0.05478028593,
+        -0.6665770168989067,
+        -0.10730352999156033,
+        0.6986109212407985,
+        0.2368624362717481
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3008803546,
+      "imu_seed": 3486113245,
+      "t0_s": 0.658131071544593,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00010",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.04779328550714569,
+        -0.16584203646790766
+      ],
+      "object_yaw_rad": 3.028672031253534,
+      "object_start_quat_wxyz": [
+        -0.6650624034564426,
+        -2.1943195878419546e-05,
+        -3.381562855827012e-05,
+        0.7467877863782585
+      ],
+      "object_pose_worktable": [
+        -0.04779328550714569,
+        -0.16584203646790766,
+        0.0661574961493569,
+        -0.6650624034564426,
+        -2.1943195878419546e-05,
+        -3.381562855827012e-05,
+        0.7467877863782585
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1285111171,
+      "imu_seed": 3935911698,
+      "t0_s": 0.4318094358603758,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00011",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.03196324376903671,
+        -0.16187548912083677
+      ],
+      "object_yaw_rad": 3.222333592422957,
+      "object_start_quat_wxyz": [
+        0.14340885258324612,
+        0.677352564048058,
+        0.20190287467762372,
+        0.6927211806890201
+      ],
+      "object_pose_worktable": [
+        -0.03196324376903671,
+        -0.16187548912083677,
+        0.05478028593,
+        0.14340885258324612,
+        0.677352564048058,
+        0.20190287467762372,
+        0.6927211806890201
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1716299686,
+      "imu_seed": 3331602681,
+      "t0_s": 0.5024623496717613,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00012",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.034102271609937826,
+        -0.1213426860240811
+      ],
+      "object_yaw_rad": 5.4355593195895695,
+      "object_start_quat_wxyz": [
+        -0.935817644860347,
+        2.3678685711104217e-05,
+        -3.262392409175099e-05,
+        -0.35248451589117086
+      ],
+      "object_pose_worktable": [
+        -0.034102271609937826,
+        -0.1213426860240811,
+        0.0661574961493569,
+        -0.935817644860347,
+        2.3678685711104217e-05,
+        -3.262392409175099e-05,
+        -0.35248451589117086
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1682797557,
+      "imu_seed": 1648861237,
+      "t0_s": 0.5450375984218478,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00013",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.05959410992398327,
+        -0.18350463988104013
+      ],
+      "object_yaw_rad": 4.404287866923378,
+      "object_start_quat_wxyz": [
+        -0.26687910124270514,
+        0.44997652436454,
+        0.5450618261687158,
+        0.6551368395185232
+      ],
+      "object_pose_worktable": [
+        -0.05959410992398327,
+        -0.18350463988104013,
+        0.05478028593,
+        -0.26687910124270514,
+        0.44997652436454,
+        0.5450618261687158,
+        0.6551368395185232
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2653620458,
+      "imu_seed": 3832082250,
+      "t0_s": 0.19908151279617814,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00014",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.14980501548329744,
+        -0.07634588232451027
+      ],
+      "object_yaw_rad": 6.072211924740309,
+      "object_start_quat_wxyz": [
+        -0.7784830238084695,
+        3.269963276161653e-05,
+        -2.357402378477203e-05,
+        -0.6276656594214963
+      ],
+      "object_pose_worktable": [
+        -0.14980501548329744,
+        -0.07634588232451027,
+        0.0661574961493569,
+        -0.7784830238084695,
+        3.269963276161653e-05,
+        -2.357402378477203e-05,
+        -0.6276656594214963
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 249317025,
+      "imu_seed": 942433914,
+      "t0_s": 0.7795901159569361,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00015",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.15169599625917943,
+        -0.08635562343609342
+      ],
+      "object_yaw_rad": 6.230777670336592,
+      "object_start_quat_wxyz": [
+        -0.6816463391464277,
+        -0.15639464813251022,
+        0.6892836722722184,
+        0.1891745265692677
+      ],
+      "object_pose_worktable": [
+        -0.15169599625917943,
+        -0.08635562343609342,
+        0.05478028593,
+        -0.6816463391464277,
+        -0.15639464813251022,
+        0.6892836722722184,
+        0.1891745265692677
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1517262063,
+      "imu_seed": 2904120282,
+      "t0_s": 0.5649179585413362,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00016",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.028644798162574356,
+        -0.16525814214715123
+      ],
+      "object_yaw_rad": 0.00795108548081101,
+      "object_start_quat_wxyz": [
+        0.7052552321565689,
+        -3.5079240321185147e-05,
+        1.986070186670452e-05,
+        0.7089534934611604
+      ],
+      "object_pose_worktable": [
+        -0.028644798162574356,
+        -0.16525814214715123,
+        0.0661574961493569,
+        0.7052552321565689,
+        -3.5079240321185147e-05,
+        1.986070186670452e-05,
+        0.7089534934611604
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3543649993,
+      "imu_seed": 2007924378,
+      "t0_s": 0.9562210918034646,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00017",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.1671304894232757,
+        -0.14577812848621793
+      ],
+      "object_yaw_rad": 0.6503928936633464,
+      "object_start_quat_wxyz": [
+        0.7051083535058492,
+        0.3840979199853708,
+        -0.5933296340892459,
+        0.05701704123070181
+      ],
+      "object_pose_worktable": [
+        -0.1671304894232757,
+        -0.14577812848621793,
+        0.05478028593,
+        0.7051083535058492,
+        0.3840979199853708,
+        -0.5933296340892459,
+        0.05701704123070181
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 4182352623,
+      "imu_seed": 1832775258,
+      "t0_s": 0.38655309436356255,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00018",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.12257927215933145,
+        -0.1678015187477258
+      ],
+      "object_yaw_rad": 4.77936109336473,
+      "object_start_quat_wxyz": [
+        -0.9994840170453472,
+        1.1902716322885777e-05,
+        -3.8513970507940236e-05,
+        -0.032120056754244786
+      ],
+      "object_pose_worktable": [
+        -0.12257927215933145,
+        -0.1678015187477258,
+        0.0661574961493569,
+        -0.9994840170453472,
+        1.1902716322885777e-05,
+        -3.8513970507940236e-05,
+        -0.032120056754244786
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3742758347,
+      "imu_seed": 2389979862,
+      "t0_s": 0.9907182186598156,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00019",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.1632528520830133,
+        -0.1070537089409561
+      ],
+      "object_yaw_rad": 2.779331642103266,
+      "object_start_quat_wxyz": [
+        0.2920920091786818,
+        0.705160908662814,
+        0.04815973130532761,
+        0.6442910765705158
+      ],
+      "object_pose_worktable": [
+        -0.1632528520830133,
+        -0.1070537089409561,
+        0.05478028593,
+        0.2920920091786818,
+        0.705160908662814,
+        0.04815973130532761,
+        0.6442910765705158
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3428263472,
+      "imu_seed": 2736046857,
+      "t0_s": 0.3491883630173086,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00020",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.11581063890978371,
+        -0.17024496036956316
+      ],
+      "object_yaw_rad": 4.578734308141985,
+      "object_start_quat_wxyz": [
+        -0.9976761110914497,
+        7.985888567339419e-06,
+        -3.951235457347005e-05,
+        0.0681349817086706
+      ],
+      "object_pose_worktable": [
+        -0.11581063890978371,
+        -0.17024496036956316,
+        0.0661574961493569,
+        -0.9976761110914497,
+        7.985888567339419e-06,
+        -3.951235457347005e-05,
+        0.0681349817086706
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 284821618,
+      "imu_seed": 2994975324,
+      "t0_s": 0.20772904391695002,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00021",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.08683433831520573,
+        -0.15712875563693604
+      ],
+      "object_yaw_rad": 5.071170432871524,
+      "object_start_quat_wxyz": [
+        -0.46660396012004773,
+        0.24679560803432954,
+        0.6623165366201665,
+        0.531704314045619
+      ],
+      "object_pose_worktable": [
+        -0.08683433831520573,
+        -0.15712875563693604,
+        0.05478028593,
+        -0.46660396012004773,
+        0.24679560803432954,
+        0.6623165366201665,
+        0.531704314045619
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 667069213,
+      "imu_seed": 2393047222,
+      "t0_s": 0.7206160756603259,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00022",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.17189871556150954,
+        -0.10835865928916434
+      ],
+      "object_yaw_rad": 5.53936158561859,
+      "object_start_quat_wxyz": [
+        -0.9162713753370082,
+        2.5339259452598866e-05,
+        -3.135159502391324e-05,
+        -0.40055806709268393
+      ],
+      "object_pose_worktable": [
+        -0.17189871556150954,
+        -0.10835865928916434,
+        0.0661574961493569,
+        -0.9162713753370082,
+        2.5339259452598866e-05,
+        -3.135159502391324e-05,
+        -0.40055806709268393
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3684365311,
+      "imu_seed": 245843908,
+      "t0_s": 0.6323146258453095,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00023",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "side_double_wall",
+      "object_xy_m": [
+        -0.06569949842139655,
+        -0.15812514159253996
+      ],
+      "object_yaw_rad": 4.130814267836047,
+      "object_start_quat_wxyz": [
+        -0.17508564722395453,
+        0.5200744590155771,
+        0.47863746604838775,
+        0.6854004299025515
+      ],
+      "object_pose_worktable": [
+        -0.06569949842139655,
+        -0.15812514159253996,
+        0.05478028593,
+        -0.17508564722395453,
+        0.5200744590155771,
+        0.47863746604838775,
+        0.6854004299025515
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1243110113,
+      "imu_seed": 1439889739,
+      "t0_s": 0.037927731386305674,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-mug-eval-S4-s291120273-00024",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "mug",
+        "variant": "mug"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.08505472759574838,
+        -0.16152790976896042
+      ],
+      "object_yaw_rad": 3.9014863783703495,
+      "object_start_quat_wxyz": [
+        -0.9183870149343856,
+        -5.593198614816011e-06,
+        -3.992138160691338e-05,
+        0.39568331930333933
+      ],
+      "object_pose_worktable": [
+        -0.08505472759574838,
+        -0.16152790976896042,
+        0.0661574961493569,
+        -0.9183870149343856,
+        -5.593198614816011e-06,
+        -3.992138160691338e-05,
+        0.39568331930333933
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 4290181790,
+      "imu_seed": 1424940973,
+      "t0_s": 0.09312634279839382,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00000",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.10609689004234474,
+        -0.05239877361769148
+      ],
+      "object_yaw_rad": 3.418616558117246,
+      "object_start_quat_wxyz": [
+        0.6440729969000586,
+        -0.09671591460622338,
+        0.40880767992148614,
+        0.6392904561803427
+      ],
+      "object_pose_worktable": [
+        -0.10609689004234474,
+        -0.05239877361769148,
+        0.06259918818688703,
+        0.6440729969000586,
+        -0.09671591460622338,
+        0.40880767992148614,
+        0.6392904561803427
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2172513249,
+      "imu_seed": 139660218,
+      "t0_s": 0.423300059157798,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00001",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.12628278713305144,
+        -0.09320988961928377
+      ],
+      "object_yaw_rad": 2.8585908701574745,
+      "object_start_quat_wxyz": [
+        -0.840077429609633,
+        0.3546686738755265,
+        0.40618070902060066,
+        -0.05913776840031641
+      ],
+      "object_pose_worktable": [
+        -0.12628278713305144,
+        -0.09320988961928377,
+        0.062240582034771834,
+        -0.840077429609633,
+        0.3546686738755265,
+        0.40618070902060066,
+        -0.05913776840031641
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3529153136,
+      "imu_seed": 2421210451,
+      "t0_s": 0.5483975185390645,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00002",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.11717429059442329,
+        -0.08793081188402659
+      ],
+      "object_yaw_rad": 3.5004695806535353,
+      "object_start_quat_wxyz": [
+        0.6173770430463998,
+        -0.11336132914282449,
+        0.4045082154368175,
+        0.6651074344933886
+      ],
+      "object_pose_worktable": [
+        -0.11717429059442329,
+        -0.08793081188402659,
+        0.06259918818688703,
+        0.6173770430463998,
+        -0.11336132914282449,
+        0.4045082154368175,
+        0.6651074344933886
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1509970519,
+      "imu_seed": 467142765,
+      "t0_s": 0.683632101942692,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00003",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.04211764960020316,
+        -0.18033184087263077
+      ],
+      "object_yaw_rad": 2.4722462426919942,
+      "object_start_quat_wxyz": [
+        -0.8358050011898803,
+        0.4260476949503907,
+        0.3305389511639457,
+        0.10323450671593046
+      ],
+      "object_pose_worktable": [
+        -0.04211764960020316,
+        -0.18033184087263077,
+        0.06224058203477183,
+        -0.8358050011898803,
+        0.4260476949503907,
+        0.3305389511639457,
+        0.10323450671593046
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1546159712,
+      "imu_seed": 4088901949,
+      "t0_s": 0.8550352702557261,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00004",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.17862166939594165,
+        -0.09514260839592024
+      ],
+      "object_yaw_rad": 6.136468603844822,
+      "object_start_quat_wxyz": [
+        -0.6431167925753264,
+        -0.1076464908519994,
+        -0.49023777897815257,
+        -0.5783424108410549
+      ],
+      "object_pose_worktable": [
+        -0.17862166939594165,
+        -0.09514260839592024,
+        0.062236895564302584,
+        -0.6431167925753264,
+        -0.1076464908519994,
+        -0.49023777897815257,
+        -0.5783424108410549
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 80933024,
+      "imu_seed": 2939410811,
+      "t0_s": 0.5672652703863752,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00005",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.12242003792261405,
+        -0.1366924857457545
+      ],
+      "object_yaw_rad": 1.5548490707661111,
+      "object_start_quat_wxyz": [
+        0.8972624770409466,
+        0.2704942794558783,
+        0.3214195577163153,
+        -0.13580265090725613
+      ],
+      "object_pose_worktable": [
+        -0.12242003792261405,
+        -0.1366924857457545,
+        0.06259918818688703,
+        0.8972624770409466,
+        0.2704942794558783,
+        0.3214195577163153,
+        -0.13580265090725613
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1022905829,
+      "imu_seed": 811323887,
+      "t0_s": 0.26718724195434695,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00006",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.035381486283591876,
+        -0.13555186918348341
+      ],
+      "object_yaw_rad": 6.148074281015812,
+      "object_start_quat_wxyz": [
+        -0.9921024615258822,
+        0.02439546720935902,
+        -0.04402087038749003,
+        -0.11489007783203226
+      ],
+      "object_pose_worktable": [
+        -0.035381486283591876,
+        -0.13555186918348341,
+        0.061161632448834664,
+        -0.9921024615258822,
+        0.02439546720935902,
+        -0.04402087038749003,
+        -0.11489007783203226
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3781378296,
+      "imu_seed": 1283005738,
+      "t0_s": 0.7078917835318441,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00007",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.10414631567526154,
+        -0.15602993327424466
+      ],
+      "object_yaw_rad": 0.6769110188988632,
+      "object_start_quat_wxyz": [
+        0.7544762997191715,
+        0.38145419146668424,
+        0.17598405357703512,
+        -0.5042695964076759
+      ],
+      "object_pose_worktable": [
+        -0.10414631567526154,
+        -0.15602993327424466,
+        0.06259918818688703,
+        0.7544762997191715,
+        0.38145419146668424,
+        0.17598405357703512,
+        -0.5042695964076759
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1245268359,
+      "imu_seed": 3014816082,
+      "t0_s": 0.026620497001305976,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00008",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.09562709865452425,
+        -0.18167469414936466
+      ],
+      "object_yaw_rad": 3.8392654783258413,
+      "object_start_quat_wxyz": [
+        0.4964104212596683,
+        -0.17993433917371698,
+        0.37960679773553097,
+        0.7596703274209755
+      ],
+      "object_pose_worktable": [
+        -0.09562709865452425,
+        -0.18167469414936466,
+        0.06259918818688703,
+        0.4964104212596683,
+        -0.17993433917371698,
+        0.37960679773553097,
+        0.7596703274209755
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3821332366,
+      "imu_seed": 3820444006,
+      "t0_s": 0.34146476981844265,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00009",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.13173571101566814,
+        -0.05296054736008653
+      ],
+      "object_yaw_rad": 1.2075872089760957,
+      "object_start_quat_wxyz": [
+        0.7053329740471221,
+        -0.046484109641330734,
+        0.01929257372378945,
+        0.7070872788219335
+      ],
+      "object_pose_worktable": [
+        -0.13173571101566814,
+        -0.05296054736008653,
+        0.06116163244883466,
+        0.7053329740471221,
+        -0.046484109641330734,
+        0.01929257372378945,
+        0.7070872788219335
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2293540101,
+      "imu_seed": 360004184,
+      "t0_s": 0.31399220241582804,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00010",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.11915356460820822,
+        -0.18255029150717506
+      ],
+      "object_yaw_rad": 5.7048106943693195,
+      "object_start_quat_wxyz": [
+        -0.13860145283043937,
+        0.9039671311824419,
+        -0.35702140348803907,
+        -0.19018091509536006
+      ],
+      "object_pose_worktable": [
+        -0.11915356460820822,
+        -0.18255029150717506,
+        0.0571542258058679,
+        -0.13860145283043937,
+        0.9039671311824419,
+        -0.35702140348803907,
+        -0.19018091509536006
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3256687807,
+      "imu_seed": 1787964476,
+      "t0_s": 0.005865904984066361,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00011",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.17429943798160585,
+        -0.17123363156486165
+      ],
+      "object_yaw_rad": 0.02562269157739951,
+      "object_start_quat_wxyz": [
+        0.07576357757557853,
+        -0.9692456590355198,
+        0.07199798085768842,
+        0.22279816764544172
+      ],
+      "object_pose_worktable": [
+        -0.17429943798160585,
+        -0.17123363156486165,
+        0.057154225805867896,
+        0.07576357757557853,
+        -0.9692456590355198,
+        0.07199798085768842,
+        0.22279816764544172
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 515204747,
+      "imu_seed": 582255816,
+      "t0_s": 0.4968272450846909,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00012",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.05831164392627296,
+        -0.1430113509610999
+      ],
+      "object_yaw_rad": 0.3733732083458203,
+      "object_start_quat_wxyz": [
+        0.03607700830158626,
+        -0.9670868077249393,
+        -0.09676757272542123,
+        0.23254589367525785
+      ],
+      "object_pose_worktable": [
+        -0.05831164392627296,
+        -0.1430113509610999,
+        0.057154225805867896,
+        0.03607700830158626,
+        -0.9670868077249393,
+        -0.09676757272542123,
+        0.23254589367525785
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2203535516,
+      "imu_seed": 3647207774,
+      "t0_s": 0.03523504785789422,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00013",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.03853037461620899,
+        -0.18882594574635114
+      ],
+      "object_yaw_rad": 2.3209173594780825,
+      "object_start_quat_wxyz": [
+        0.22524809459256218,
+        -0.04965940554630637,
+        -0.008180421188580915,
+        0.9730006783308967
+      ],
+      "object_pose_worktable": [
+        -0.03853037461620899,
+        -0.18882594574635114,
+        0.06116163244883466,
+        0.22524809459256218,
+        -0.04965940554630637,
+        -0.008180421188580915,
+        0.9730006783308967
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3036479987,
+      "imu_seed": 2214552161,
+      "t0_s": 0.9132004340806984,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00014",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.10565951632037744,
+        -0.09400606513884122
+      ],
+      "object_yaw_rad": 5.960722537117354,
+      "object_start_quat_wxyz": [
+        -0.9984994051330003,
+        0.020170843239931936,
+        -0.04610979215985689,
+        -0.021586155262332346
+      ],
+      "object_pose_worktable": [
+        -0.10565951632037744,
+        -0.09400606513884122,
+        0.06116163244883466,
+        -0.9984994051330003,
+        0.020170843239931936,
+        -0.04610979215985689,
+        -0.021586155262332346
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1884550009,
+      "imu_seed": 25703662,
+      "t0_s": 0.8980452388155848,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00015",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.12446155077515536,
+        -0.161187247263878
+      ],
+      "object_yaw_rad": 4.856899457119707,
+      "object_start_quat_wxyz": [
+        -0.20456545673378682,
+        0.6770703189376421,
+        -0.6972780220403214,
+        -0.11632762829403104
+      ],
+      "object_pose_worktable": [
+        -0.12446155077515536,
+        -0.161187247263878,
+        0.0571542258058679,
+        -0.20456545673378682,
+        0.6770703189376421,
+        -0.6972780220403214,
+        -0.11632762829403104
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2177464357,
+      "imu_seed": 1621357362,
+      "t0_s": 0.12300236653199514,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00016",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.15075165889441927,
+        -0.07711730929593848
+      ],
+      "object_yaw_rad": 0.8219949496618196,
+      "object_start_quat_wxyz": [
+        0.827745518262823,
+        -0.04192633346689992,
+        0.02784166683331686,
+        0.558842000162636
+      ],
+      "object_pose_worktable": [
+        -0.15075165889441927,
+        -0.07711730929593848,
+        0.06116163244883467,
+        0.827745518262823,
+        -0.04192633346689992,
+        0.02784166683331686,
+        0.558842000162636
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1852614462,
+      "imu_seed": 792367577,
+      "t0_s": 0.6742475494648396,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00017",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.09172363005667511,
+        -0.06187498451469904
+      ],
+      "object_yaw_rad": 4.538874080141013,
+      "object_start_quat_wxyz": [
+        -0.5165897459555401,
+        -0.06580730318212527,
+        0.5352027984390574,
+        -0.6651032985668377
+      ],
+      "object_pose_worktable": [
+        -0.09172363005667511,
+        -0.06187498451469904,
+        0.062240582034771834,
+        -0.5165897459555401,
+        -0.06580730318212527,
+        0.5352027984390574,
+        -0.6651032985668377
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3581821706,
+      "imu_seed": 4230021928,
+      "t0_s": 0.8231707059578236,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00018",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.12861043440924555,
+        -0.19048180780357934
+      ],
+      "object_yaw_rad": 4.626593984146588,
+      "object_start_quat_wxyz": [
+        0.16704935030602663,
+        -0.3117787767896292,
+        0.28155227160239565,
+        0.8919735574900345
+      ],
+      "object_pose_worktable": [
+        -0.12861043440924555,
+        -0.19048180780357934,
+        0.06259918818688703,
+        0.16704935030602663,
+        -0.3117787767896292,
+        0.28155227160239565,
+        0.8919735574900345
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3632762400,
+      "imu_seed": 2972430785,
+      "t0_s": 0.7227380124681785,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00019",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.104794904630255,
+        -0.14042598673438195
+      ],
+      "object_yaw_rad": 0.4304486459756639,
+      "object_start_quat_wxyz": [
+        0.4519300942312725,
+        -0.036323515261519876,
+        0.500601087862609,
+        0.7374539599174527
+      ],
+      "object_pose_worktable": [
+        -0.104794904630255,
+        -0.14042598673438195,
+        0.062236895564302584,
+        0.4519300942312725,
+        -0.036323515261519876,
+        0.500601087862609,
+        0.7374539599174527
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1402214335,
+      "imu_seed": 371365912,
+      "t0_s": 0.9682321857464252,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00020",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.11740721347455181,
+        -0.1733047449038907
+      ],
+      "object_yaw_rad": 5.275829133879468,
+      "object_start_quat_wxyz": [
+        -0.1759053775308062,
+        0.8072606696328368,
+        -0.5412495432522112,
+        -0.15632159591355763
+      ],
+      "object_pose_worktable": [
+        -0.11740721347455181,
+        -0.1733047449038907,
+        0.0571542258058679,
+        -0.1759053775308062,
+        0.8072606696328368,
+        -0.5412495432522112,
+        -0.15632159591355763
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 4113528620,
+      "imu_seed": 1426335977,
+      "t0_s": 0.3613209754253365,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00021",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.028852887086457127,
+        -0.09153686455980425
+      ],
+      "object_yaw_rad": 3.856585309774541,
+      "object_start_quat_wxyz": [
+        0.48981320865261835,
+        -0.18321491399344786,
+        0.37803436694469994,
+        0.763940660868709
+      ],
+      "object_pose_worktable": [
+        -0.028852887086457127,
+        -0.09153686455980425,
+        0.06259918818688703,
+        0.48981320865261835,
+        -0.18321491399344786,
+        0.37803436694469994,
+        0.763940660868709
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2514225025,
+      "imu_seed": 3210800886,
+      "t0_s": 0.8038796977950173,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00022",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.1545613725995478,
+        -0.16860575132557934
+      ],
+      "object_yaw_rad": 1.1249891134388972,
+      "object_start_quat_wxyz": [
+        0.7339252783691171,
+        -0.04564793491516768,
+        0.021195327032525912,
+        0.6773630562119393
+      ],
+      "object_pose_worktable": [
+        -0.1545613725995478,
+        -0.16860575132557934,
+        0.06116163244883466,
+        0.7339252783691171,
+        -0.04564793491516768,
+        0.021195327032525912,
+        0.6773630562119393
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2137168366,
+      "imu_seed": 1974746342,
+      "t0_s": 0.608999934731335,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00023",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.06550366780356578,
+        -0.11530590364722976
+      ],
+      "object_yaw_rad": 5.119907369577142,
+      "object_start_quat_wxyz": [
+        -0.8432809662018201,
+        -0.33262503319716896,
+        -0.37587422659815833,
+        -0.19224038366467977
+      ],
+      "object_pose_worktable": [
+        -0.06550366780356578,
+        -0.11530590364722976,
+        0.06223689556430257,
+        -0.8432809662018201,
+        -0.33262503319716896,
+        -0.37587422659815833,
+        -0.19224038366467977
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1421791847,
+      "imu_seed": 1243071038,
+      "t0_s": 0.18132676248589974,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-apple-eval-S4-s291120273-00024",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "apple",
+        "variant": "apple"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.035629747223630895,
+        -0.18307427119146888
+      ],
+      "object_yaw_rad": 6.13158056123469,
+      "object_start_quat_wxyz": [
+        0.11416233353661687,
+        -0.42858887397802914,
+        0.3272372437717741,
+        -0.8343826010844017
+      ],
+      "object_pose_worktable": [
+        -0.035629747223630895,
+        -0.18307427119146888,
+        0.062240582034771834,
+        0.11416233353661687,
+        -0.42858887397802914,
+        0.3272372437717741,
+        -0.8343826010844017
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3509018829,
+      "imu_seed": 3712300233,
+      "t0_s": 0.7815612029985137,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00000",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.13586469504132162,
+        -0.1358744134463601
+      ],
+      "object_yaw_rad": 0.32369548123114966,
+      "object_start_quat_wxyz": [
+        0.6978657579111432,
+        0.11394465294653178,
+        -0.6978657579111432,
+        0.11394465294653178
+      ],
+      "object_pose_worktable": [
+        -0.13586469504132162,
+        -0.1358744134463601,
+        0.054984,
+        0.6978657579111432,
+        0.11394465294653178,
+        -0.6978657579111432,
+        0.11394465294653178
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 619258635,
+      "imu_seed": 2546243815,
+      "t0_s": 0.788146456449735,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00001",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.049670669485882515,
+        -0.19710157459510402
+      ],
+      "object_yaw_rad": 1.2822921530784248,
+      "object_start_quat_wxyz": [
+        0.1437523248960096,
+        0.0,
+        0.0,
+        0.9896136968974267
+      ],
+      "object_pose_worktable": [
+        -0.049670669485882515,
+        -0.19710157459510402,
+        0.07029700333044009,
+        0.1437523248960096,
+        0.0,
+        0.0,
+        0.9896136968974267
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1198776677,
+      "imu_seed": 3627628765,
+      "t0_s": 0.24835616092435797,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00002",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.03281265019381914,
+        -0.1022713884135325
+      ],
+      "object_yaw_rad": 3.6479774524015918,
+      "object_start_quat_wxyz": [
+        -0.17712731330526416,
+        0.6845625719255024,
+        0.17712731330526416,
+        0.6845625719255024
+      ],
+      "object_pose_worktable": [
+        -0.03281265019381914,
+        -0.1022713884135325,
+        0.054984,
+        -0.17712731330526416,
+        0.6845625719255024,
+        0.17712731330526416,
+        0.6845625719255024
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3181090634,
+      "imu_seed": 1070064965,
+      "t0_s": 0.18400999840005883,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00003",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.10046271007542716,
+        -0.15412419405540445
+      ],
+      "object_yaw_rad": 3.134854827952548,
+      "object_start_quat_wxyz": [
+        -0.7047205919169682,
+        0.0,
+        0.0,
+        0.7094849451032753
+      ],
+      "object_pose_worktable": [
+        -0.10046271007542716,
+        -0.15412419405540445,
+        0.07029700333044009,
+        -0.7047205919169682,
+        0.0,
+        0.0,
+        0.7094849451032753
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3525664796,
+      "imu_seed": 3524521813,
+      "t0_s": 0.33332464421960706,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00004",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.11937186102724764,
+        -0.05580823688350513
+      ],
+      "object_yaw_rad": 1.5981660172566374,
+      "object_start_quat_wxyz": [
+        0.49311097293508055,
+        0.5067953910317439,
+        -0.49311097293508055,
+        0.5067953910317439
+      ],
+      "object_pose_worktable": [
+        -0.11937186102724764,
+        -0.05580823688350513,
+        0.054984,
+        0.49311097293508055,
+        0.5067953910317439,
+        -0.49311097293508055,
+        0.5067953910317439
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3286291789,
+      "imu_seed": 1246311136,
+      "t0_s": 0.8387983733002121,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00005",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.03365793530537155,
+        -0.13020431883792757
+      ],
+      "object_yaw_rad": 0.7071029550419269,
+      "object_start_quat_wxyz": [
+        0.4185486648709252,
+        0.0,
+        0.0,
+        0.908194370790067
+      ],
+      "object_pose_worktable": [
+        -0.03365793530537155,
+        -0.13020431883792757,
+        0.07029700333044009,
+        0.4185486648709252,
+        0.0,
+        0.0,
+        0.908194370790067
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2879222566,
+      "imu_seed": 2262023205,
+      "t0_s": 0.3950032698783743,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00006",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.08033061436913283,
+        -0.17092378042219125
+      ],
+      "object_yaw_rad": 5.363904056183153,
+      "object_start_quat_wxyz": [
+        -0.6337175707644702,
+        0.313690995255488,
+        0.6337175707644702,
+        0.313690995255488
+      ],
+      "object_pose_worktable": [
+        -0.08033061436913283,
+        -0.17092378042219125,
+        0.054984,
+        -0.6337175707644702,
+        0.313690995255488,
+        0.6337175707644702,
+        0.313690995255488
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2990181930,
+      "imu_seed": 2459504485,
+      "t0_s": 0.033978864999822944,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00007",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.1772406513922335,
+        -0.13607023865477255
+      ],
+      "object_yaw_rad": 3.771498838367027,
+      "object_start_quat_wxyz": [
+        -0.8913666333414855,
+        0.0,
+        0.0,
+        0.4532830517077223
+      ],
+      "object_pose_worktable": [
+        -0.1772406513922335,
+        -0.13607023865477255,
+        0.07029700333044009,
+        -0.8913666333414855,
+        0.0,
+        0.0,
+        0.4532830517077223
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 3398302550,
+      "imu_seed": 3017297403,
+      "t0_s": 0.8789946198641454,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00008",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.12382543368640073,
+        -0.097460091507661
+      ],
+      "object_yaw_rad": 2.6424352086233758,
+      "object_start_quat_wxyz": [
+        0.1746523741995136,
+        0.6851981816864906,
+        -0.1746523741995136,
+        0.6851981816864906
+      ],
+      "object_pose_worktable": [
+        -0.12382543368640073,
+        -0.097460091507661,
+        0.054984,
+        0.1746523741995136,
+        0.6851981816864906,
+        -0.1746523741995136,
+        0.6851981816864906
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1983178197,
+      "imu_seed": 587430321,
+      "t0_s": 0.48964496092067045,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00009",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.06932478571566705,
+        -0.08415099957373635
+      ],
+      "object_yaw_rad": 2.747173923806047,
+      "object_start_quat_wxyz": [
+        -0.5548551101786192,
+        0.0,
+        0.0,
+        0.8319469975357037
+      ],
+      "object_pose_worktable": [
+        -0.06932478571566705,
+        -0.08415099957373635,
+        0.07029700333044009,
+        -0.5548551101786192,
+        0.0,
+        0.0,
+        0.8319469975357037
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1075622782,
+      "imu_seed": 97916168,
+      "t0_s": 0.7568355897645201,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00010",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.07346506201536068,
+        -0.18332584020625808
+      ],
+      "object_yaw_rad": 1.3891907390967613,
+      "object_start_quat_wxyz": [
+        0.5432791615081453,
+        0.4526010966303622,
+        -0.5432791615081453,
+        0.4526010966303622
+      ],
+      "object_pose_worktable": [
+        -0.07346506201536068,
+        -0.18332584020625808,
+        0.054984,
+        0.5432791615081453,
+        0.4526010966303622,
+        -0.5432791615081453,
+        0.4526010966303622
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1582721494,
+      "imu_seed": 3723808773,
+      "t0_s": 0.6430371288203635,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00011",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.03262361411754229,
+        -0.13357271398431286
+      ],
+      "object_yaw_rad": 0.2284967099119485,
+      "object_start_quat_wxyz": [
+        0.6218868211158648,
+        0.0,
+        0.0,
+        0.7831071329788819
+      ],
+      "object_pose_worktable": [
+        -0.03262361411754229,
+        -0.13357271398431286,
+        0.07029700333044009,
+        0.6218868211158648,
+        0.0,
+        0.0,
+        0.7831071329788819
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 963543358,
+      "imu_seed": 2621538144,
+      "t0_s": 0.17376296197286323,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00012",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.04076893959109172,
+        -0.12783006995617785
+      ],
+      "object_yaw_rad": 4.469683000377534,
+      "object_start_quat_wxyz": [
+        -0.4357952001537421,
+        0.5568505576211267,
+        0.4357952001537421,
+        0.5568505576211267
+      ],
+      "object_pose_worktable": [
+        -0.04076893959109172,
+        -0.12783006995617785,
+        0.054984,
+        -0.4357952001537421,
+        0.5568505576211267,
+        0.4357952001537421,
+        0.5568505576211267
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1009327818,
+      "imu_seed": 2354019651,
+      "t0_s": 0.9862308033310208,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00013",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.17879867018186668,
+        -0.16053914469337743
+      ],
+      "object_yaw_rad": 5.155102536442474,
+      "object_start_quat_wxyz": [
+        -0.9756004620249756,
+        0.0,
+        0.0,
+        -0.21955349802873475
+      ],
+      "object_pose_worktable": [
+        -0.17879867018186668,
+        -0.16053914469337743,
+        0.07029700333044009,
+        -0.9756004620249756,
+        0.0,
+        0.0,
+        -0.21955349802873475
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1293784047,
+      "imu_seed": 3021736605,
+      "t0_s": 0.3746993585491375,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00014",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.04428863902926626,
+        -0.16580187059824864
+      ],
+      "object_yaw_rad": 1.3393307671122812,
+      "object_start_quat_wxyz": [
+        0.5543925153726272,
+        0.438917918179255,
+        -0.5543925153726272,
+        0.438917918179255
+      ],
+      "object_pose_worktable": [
+        -0.04428863902926626,
+        -0.16580187059824864,
+        0.054984,
+        0.5543925153726272,
+        0.438917918179255,
+        -0.5543925153726272,
+        0.438917918179255
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 88078151,
+      "imu_seed": 360312898,
+      "t0_s": 0.2234396931500232,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00015",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.14718200866652123,
+        -0.1312901563216595
+      ],
+      "object_yaw_rad": 3.5101817328324647,
+      "object_start_quat_wxyz": [
+        -0.8247119595542052,
+        0.0,
+        0.0,
+        0.5655529893548992
+      ],
+      "object_pose_worktable": [
+        -0.14718200866652123,
+        -0.1312901563216595,
+        0.07029700333044009,
+        -0.8247119595542052,
+        0.0,
+        0.0,
+        0.5655529893548992
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 555101424,
+      "imu_seed": 2414724125,
+      "t0_s": 0.3552859775093731,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00016",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.047509252244883324,
+        -0.17299047509469836
+      ],
+      "object_yaw_rad": 4.133844939286411,
+      "object_start_quat_wxyz": [
+        -0.3365986106900536,
+        0.6218531782354463,
+        0.3365986106900536,
+        0.6218531782354463
+      ],
+      "object_pose_worktable": [
+        -0.047509252244883324,
+        -0.17299047509469836,
+        0.054984,
+        -0.3365986106900536,
+        0.6218531782354463,
+        0.3365986106900536,
+        0.6218531782354463
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1199459085,
+      "imu_seed": 4135670209,
+      "t0_s": 0.3644434474551278,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00017",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.17866443748147298,
+        -0.20843173101926035
+      ],
+      "object_yaw_rad": 4.901703666863454,
+      "object_start_quat_wxyz": [
+        -0.9955233377626229,
+        0.0,
+        0.0,
+        -0.09451605138793279
+      ],
+      "object_pose_worktable": [
+        -0.17866443748147298,
+        -0.20843173101926035,
+        0.07029700333044009,
+        -0.9955233377626229,
+        0.0,
+        0.0,
+        -0.09451605138793279
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1541218757,
+      "imu_seed": 1097827890,
+      "t0_s": 0.9977547775859016,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00018",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.061811108735071674,
+        -0.17067211544413144
+      ],
+      "object_yaw_rad": 3.977796527571032,
+      "object_start_quat_wxyz": [
+        -0.28710417581450576,
+        0.6461974870191568,
+        0.28710417581450576,
+        0.6461974870191568
+      ],
+      "object_pose_worktable": [
+        -0.061811108735071674,
+        -0.17067211544413144,
+        0.054984,
+        -0.28710417581450576,
+        0.6461974870191568,
+        0.28710417581450576,
+        0.6461974870191568
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 2432861503,
+      "imu_seed": 3815322099,
+      "t0_s": 0.4987992616271192,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00019",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.1516420970151119,
+        -0.0861236996753901
+      ],
+      "object_yaw_rad": 4.963483152108433,
+      "object_start_quat_wxyz": [
+        -0.9921293109649278,
+        0.0,
+        0.0,
+        -0.1252175320163162
+      ],
+      "object_pose_worktable": [
+        -0.1516420970151119,
+        -0.0861236996753901,
+        0.07029700333044009,
+        -0.9921293109649278,
+        0.0,
+        0.0,
+        -0.1252175320163162
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1143948175,
+      "imu_seed": 2779930034,
+      "t0_s": 0.582010703875179,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00020",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.1078401378732736,
+        -0.19068674178421816
+      ],
+      "object_yaw_rad": 2.1060299845214807,
+      "object_start_quat_wxyz": [
+        0.3499849875632485,
+        0.6144188379927431,
+        -0.3499849875632485,
+        0.6144188379927431
+      ],
+      "object_pose_worktable": [
+        -0.1078401378732736,
+        -0.19068674178421816,
+        0.054984,
+        0.3499849875632485,
+        0.6144188379927431,
+        -0.3499849875632485,
+        0.6144188379927431
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 25166702,
+      "imu_seed": 2938793833,
+      "t0_s": 0.33569961709161655,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00021",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.09084403174717069,
+        -0.19556452458041612
+      ],
+      "object_yaw_rad": 4.814086825864489,
+      "object_start_quat_wxyz": [
+        -0.9987074720621845,
+        0.0,
+        0.0,
+        -0.050827012967132046
+      ],
+      "object_pose_worktable": [
+        -0.09084403174717069,
+        -0.19556452458041612,
+        0.07029700333044009,
+        -0.9987074720621845,
+        0.0,
+        0.0,
+        -0.050827012967132046
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 78465436,
+      "imu_seed": 295597511,
+      "t0_s": 0.9692747081937487,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00022",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.11822986071592459,
+        -0.16116484378299992
+      ],
+      "object_yaw_rad": 5.93193446628575,
+      "object_start_quat_wxyz": [
+        -0.6962296796831297,
+        0.12354850516427412,
+        0.6962296796831297,
+        0.12354850516427412
+      ],
+      "object_pose_worktable": [
+        -0.11822986071592459,
+        -0.16116484378299992,
+        0.054984,
+        -0.6962296796831297,
+        0.12354850516427412,
+        0.6962296796831297,
+        0.12354850516427412
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 1567879643,
+      "imu_seed": 469029192,
+      "t0_s": 0.7785531359659766,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00023",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "body",
+      "object_xy_m": [
+        -0.13389271465920896,
+        -0.17102711497362866
+      ],
+      "object_yaw_rad": 4.999944303418215,
+      "object_start_quat_wxyz": [
+        -0.9896817852698658,
+        0.0,
+        0.0,
+        -0.14328281091970124
+      ],
+      "object_pose_worktable": [
+        -0.13389271465920896,
+        -0.17102711497362866,
+        0.07029700333044009,
+        -0.9896817852698658,
+        0.0,
+        0.0,
+        -0.14328281091970124
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 703996674,
+      "imu_seed": 4072189214,
+      "t0_s": 0.3908586342343706,
+      "split": "eval"
+    },
+    {
+      "state_id": "pick_place-can-eval-S4-s291120273-00024",
+      "task": {
+        "task_type": "pick_place",
+        "object_id": "can",
+        "variant": "can"
+      },
+      "grasp_region": "side",
+      "object_xy_m": [
+        -0.029991909999160585,
+        -0.095015286369892
+      ],
+      "object_yaw_rad": 6.247906973060084,
+      "object_start_quat_wxyz": [
+        -0.7069967793609495,
+        0.012472127855531704,
+        0.7069967793609495,
+        0.012472127855531704
+      ],
+      "object_pose_worktable": [
+        -0.029991909999160585,
+        -0.095015286369892,
+        0.054984,
+        -0.7069967793609495,
+        0.012472127855531704,
+        0.7069967793609495,
+        0.012472127855531704
+      ],
+      "object_initial_velocity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "excitation_seed": 34210236,
+      "imu_seed": 2855301833,
+      "t0_s": 0.7479243553168734,
+      "split": "eval"
+    }
+  ],
+  "scenario": "S4",
+  "scenario_catalog_version": "canonical_v3"
+}

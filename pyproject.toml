@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shakebench"
-version = "0.1.0"
+version = "1.0.0"
 description = "Benchmark for evaluating robot manipulation policies on a vibrating worktable (robosuite + MuJoCo)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -14,7 +14,7 @@ dependencies = [
     # Compare all task rollouts before moving this pin.
     "robosuite @ git+https://github.com/ARISE-Initiative/robosuite.git@5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
     # MuJoCo 3.10 changed mj_fullM, which robosuite's controllers call.
-    "mujoco>=3.3.0,<3.10",
+    "mujoco==3.9.0",
     "numpy",
     "scipy",
     "Pillow",
@@ -23,11 +23,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Local LeRobot-style checkpoints: shakebench.policies.pretrained and shakebench.policies.async_policy.
+gpu = ["mujoco-warp==3.9.0", "warp-lang==1.13.0"]
+# Local LeRobot-style checkpoints.
 policies = ["torch", "safetensors", "draccus"]
 # Gym/Gymnasium interface; robosuite's wrappers package also imports h5py.
 gym = ["gymnasium", "h5py"]
-dev = ["pytest", "pyflakes", "black==24.10.0", "isort==5.13.2", "pre-commit"]
+dev = ["build", "pytest", "pyflakes", "black==24.10.0", "isort==5.13.2", "pre-commit"]
 
 [tool.setuptools.packages.find]
 include = ["shakebench*"]

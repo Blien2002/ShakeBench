@@ -1,0 +1,17 @@
+{
+  "source_repository": "https://github.com/kevinzakka/mujoco_scanned_objects",
+  "source_revision": "6ff8d275cebfd5b47e49685e3cfbe64b20e49a3c",
+  "source_directory": "models/Perricone_MD_Neuropeptide_Facial_Conformer",
+  "model_license": "MIT",
+  "mesh_texture_license": "CC-BY-4.0",
+  "source_files": {
+    "model.obj": {
+      "sha256": "0b2b7803376a174b4a539d58908e186b6c8f27e6a67411361007aaa56282daf8",
+      "size_bytes": 421985
+    },
+    "texture.png": {
+      "sha256": "893568408084b2aa1c69c40207fe0b591a9db74575eb18cab4a994f30c9b0a28",
+      "size_bytes": 1170788
+    }
+  }
+}

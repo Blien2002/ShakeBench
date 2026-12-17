@@ -1,0 +1,1037 @@
+{
+  "schema_id": "shakebench.generated_states",
+  "schema_version": 2,
+  "split": "eval",
+  "scoreable": false,
+  "variant_by_state": {
+    "wine_rack-wine_3-il-eval-S4-s81208124-00002": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00003": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00007": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00009": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00011": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00013": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00015": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00017": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00019": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00020": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00021": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00023": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00025": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00026": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00027": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00029": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208224-00003": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208224-00017": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208324-00005": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00004-glass-v2": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00010-glass-v2": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00022-glass-v2": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208124-00028-glass-v2": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208224-00005-glass-v2": "wine_rack/wine_3",
+    "wine_rack-wine_3-il-eval-S4-s81208224-00029-glass-v2": "wine_rack/wine_3"
+  },
+  "states": [
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00002",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        -0.058927643694418136,
+        -0.005056274133060307
+      ],
+      "object_z_table_m": 0.12799999874026247,
+      "object_quat_wxyz": [
+        0.6726625812994921,
+        1.4707762092404194e-08,
+        -1.3799488387172669e-08,
+        -0.7399493575370573
+      ],
+      "rack_xy_m": [
+        0.15523606775901508,
+        -0.013553766364571788
+      ],
+      "rack_yaw_rad": -0.06301248751713723,
+      "excitation_seed": 1189175294,
+      "imu_seed": 3835428436,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "upright",
+      "split": "eval",
+      "rack_z_table_m": -5.4702724884883556e-05,
+      "rack_quat_wxyz": [
+        0.9995037193566256,
+        -1.240910122824326e-13,
+        2.5200021122388946e-12,
+        -0.03150103160646699
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00003",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.061397948090476634,
+        0.020199284702504667
+      ],
+      "object_z_table_m": 0.12799999871658543,
+      "object_quat_wxyz": [
+        0.45245172035629394,
+        5.663342361845179e-09,
+        1.90204274774568e-08,
+        0.8917888992057643
+      ],
+      "rack_xy_m": [
+        0.15631942704071794,
+        -0.048433623180625864
+      ],
+      "rack_yaw_rad": -0.025607728559719767,
+      "excitation_seed": 761511906,
+      "imu_seed": 998371719,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "upright",
+      "split": "eval",
+      "rack_z_table_m": -5.470272488808429e-05,
+      "rack_quat_wxyz": [
+        0.9999180316495772,
+        -3.034370071316476e-14,
+        2.5254055825203825e-12,
+        -0.012803514440736784
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00004-glass-v2",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.019460929012407684,
+        0.07061763837670192
+      ],
+      "object_z_table_m": 0.04238712722982161,
+      "object_quat_wxyz": [
+        0.7265137441188448,
+        -0.3133491632073471,
+        0.6061399448108039,
+        -0.08114461675569284
+      ],
+      "rack_xy_m": [
+        0.15967327371254297,
+        0.04902721843781023
+      ],
+      "rack_yaw_rad": -0.00986254331319101,
+      "excitation_seed": 2811167753,
+      "imu_seed": 1368889202,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_rack_glass_fitted_v2",
+      "purpose": "il",
+      "initial_pose": "leaning",
+      "split": "eval",
+      "rack_z_table_m": -8.150590373341264e-05,
+      "rack_quat_wxyz": [
+        0.9999878360440804,
+        -6.558434167398948e-05,
+        -7.854347327322134e-05,
+        -0.004931256786518494
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00007",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.08343061661709344,
+        -0.06390732412558048
+      ],
+      "object_z_table_m": 0.03228282416285877,
+      "object_quat_wxyz": [
+        0.51815787055733,
+        -0.606627107737886,
+        0.3700596794137947,
+        -0.4759955955775426
+      ],
+      "rack_xy_m": [
+        0.15550533887514684,
+        -0.0029160894331915163
+      ],
+      "rack_yaw_rad": 0.04648126696316669,
+      "excitation_seed": 3120887740,
+      "imu_seed": 3147094222,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "lying",
+      "split": "eval",
+      "rack_z_table_m": -5.47027485334146e-05,
+      "rack_quat_wxyz": [
+        0.9997299486331863,
+        1.791153814905433e-13,
+        2.4289063826588394e-12,
+        0.023238541388971
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00009",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.04214317704676524,
+        -0.025141722343424027
+      ],
+      "object_z_table_m": 0.1279999987430382,
+      "object_quat_wxyz": [
+        0.6560026844453624,
+        1.2093254257606672e-08,
+        1.6847985729495683e-08,
+        0.7547585560962377
+      ],
+      "rack_xy_m": [
+        0.15429842676354777,
+        -0.007232105815137336
+      ],
+      "rack_yaw_rad": -0.02203184783737418,
+      "excitation_seed": 1115512462,
+      "imu_seed": 2717672321,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "upright",
+      "split": "eval",
+      "rack_z_table_m": -5.470272488783869e-05,
+      "rack_quat_wxyz": [
+        0.9999393253236889,
+        -2.5096358905283378e-14,
+        2.5384674066616145e-12,
+        -0.0110157011219132
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00010-glass-v2",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        0.061322526482592406,
+        0.02867993806543498
+      ],
+      "object_z_table_m": 0.07569088163480467,
+      "object_quat_wxyz": [
+        0.7684391726787753,
+        0.4120094672826483,
+        0.39749386664419323,
+        0.2859161813232615
+      ],
+      "rack_xy_m": [
+        0.15693136221506027,
+        -0.03193088708779965
+      ],
+      "rack_yaw_rad": -0.03455909691555572,
+      "excitation_seed": 3636952773,
+      "imu_seed": 1541230689,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_rack_glass_fitted_v2",
+      "purpose": "il",
+      "initial_pose": "leaning",
+      "split": "eval",
+      "rack_z_table_m": -7.892356474651598e-05,
+      "rack_quat_wxyz": [
+        0.9998507121238777,
+        -1.821048893125322e-05,
+        -7.097558142774243e-06,
+        -0.017278688705347853
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00011",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        -0.17051749765476173,
+        -0.11634562616757683
+      ],
+      "object_z_table_m": 0.03137652706929522,
+      "object_quat_wxyz": [
+        0.697750746134718,
+        0.021920940392377304,
+        -0.7127568345662093,
+        0.06812535078747783
+      ],
+      "rack_xy_m": [
+        0.15811514851199848,
+        -0.020197680739397053
+      ],
+      "rack_yaw_rad": -0.04927825440163393,
+      "excitation_seed": 2296526297,
+      "imu_seed": 1279806416,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "lying",
+      "split": "eval",
+      "rack_z_table_m": -5.4702748503814884e-05,
+      "rack_quat_wxyz": [
+        0.9996964720615027,
+        -1.344560540216502e-12,
+        2.3700729976987407e-12,
+        -0.024636634262540705
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00013",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.07941730883634142,
+        0.1281868726629536
+      ],
+      "object_z_table_m": 0.03137657579721424,
+      "object_quat_wxyz": [
+        -0.17481742278712356,
+        0.7008628725826246,
+        0.13146239610417604,
+        0.6789313226946081
+      ],
+      "rack_xy_m": [
+        0.15761226797883868,
+        -0.03209027614960472
+      ],
+      "rack_yaw_rad": 0.08430055780319397,
+      "excitation_seed": 1583246194,
+      "imu_seed": 544850170,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "lying",
+      "split": "eval",
+      "rack_z_table_m": -5.470274820861606e-05,
+      "rack_quat_wxyz": [
+        0.9991118085060977,
+        -2.8182202628012164e-12,
+        1.87777519752934e-12,
+        0.04213779898945233
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00015",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.06274988840023935,
+        0.011961910192971574
+      ],
+      "object_z_table_m": 0.1279999987524814,
+      "object_quat_wxyz": [
+        0.999539716801867,
+        1.9914322849620777e-08,
+        1.1346792982474219e-09,
+        -0.030337345560287277
+      ],
+      "rack_xy_m": [
+        0.15592020696723544,
+        0.013298316459697328
+      ],
+      "rack_yaw_rad": 0.014594071471964131,
+      "excitation_seed": 1677807093,
+      "imu_seed": 2681193011,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "upright",
+      "split": "eval",
+      "rack_z_table_m": -5.47027248867914e-05,
+      "rack_quat_wxyz": [
+        0.9999733767528675,
+        1.2168811460818425e-14,
+        2.5221655060563367e-12,
+        0.00729697097893855
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00017",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        -0.027633448732175114,
+        -0.1427446641306388
+      ],
+      "object_z_table_m": 0.03227942383070352,
+      "object_quat_wxyz": [
+        -0.10056119409803396,
+        -0.03603923022024945,
+        0.7096834956955299,
+        -0.6963748674845187
+      ],
+      "rack_xy_m": [
+        0.15798696723561667,
+        0.010075133455503196
+      ],
+      "rack_yaw_rad": 0.021339386018245695,
+      "excitation_seed": 1740069414,
+      "imu_seed": 2740661515,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "lying",
+      "split": "eval",
+      "rack_z_table_m": -5.470274855003706e-05,
+      "rack_quat_wxyz": [
+        0.999943079365547,
+        3.5274446125183146e-16,
+        2.5209801433873773e-12,
+        0.01066949056645613
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00019",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.12588225282019003,
+        0.10998416983857048
+      ],
+      "object_z_table_m": 0.03271853194508718,
+      "object_quat_wxyz": [
+        0.4809368847077041,
+        -0.36200615151044746,
+        0.6101632502842339,
+        0.5151233514400438
+      ],
+      "rack_xy_m": [
+        0.15835776486264044,
+        -0.003292956903088528
+      ],
+      "rack_yaw_rad": -0.010516430771070485,
+      "excitation_seed": 2824805264,
+      "imu_seed": 204171800,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "lying",
+      "split": "eval",
+      "rack_z_table_m": -5.470274853580251e-05,
+      "rack_quat_wxyz": [
+        0.9999861756173323,
+        -9.557557364062232e-14,
+        2.419044990722018e-12,
+        -0.005258191154985699
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00020",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        -0.04534141699770489,
+        -0.03949610540268626
+      ],
+      "object_z_table_m": 0.12799999875888568,
+      "object_quat_wxyz": [
+        0.6957866863492452,
+        1.5143024510726916e-08,
+        -1.2794423515289528e-08,
+        -0.7182484856225839
+      ],
+      "rack_xy_m": [
+        0.15186654569043107,
+        0.004046831473550829
+      ],
+      "rack_yaw_rad": -0.05466740293011737,
+      "excitation_seed": 3522065499,
+      "imu_seed": 2833249677,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "upright",
+      "split": "eval",
+      "rack_z_table_m": -5.470272488614551e-05,
+      "rack_quat_wxyz": [
+        0.9996264576400755,
+        -8.482476843836862e-14,
+        2.532812164960065e-12,
+        -0.02733029794851251
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00021",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.064306181064459,
+        -0.013619549717750588
+      ],
+      "object_z_table_m": 0.1279999987599005,
+      "object_quat_wxyz": [
+        -0.1761006314992205,
+        -5.590008247642779e-09,
+        1.930718368528592e-08,
+        0.9843721692457457
+      ],
+      "rack_xy_m": [
+        0.1552996000072129,
+        0.025316663835277482
+      ],
+      "rack_yaw_rad": -0.04697862299995033,
+      "excitation_seed": 1543366306,
+      "imu_seed": 112039473,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "upright",
+      "split": "eval",
+      "rack_z_table_m": -5.4702724886510056e-05,
+      "rack_quat_wxyz": [
+        0.9997241388067944,
+        -1.1197260514649777e-13,
+        2.51938255915445e-12,
+        -0.023487151530417177
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00022-glass-v2",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        0.03324067857114873,
+        8.296199876509347e-06
+      ],
+      "object_z_table_m": 0.05310673964267668,
+      "object_quat_wxyz": [
+        -0.4546148635026121,
+        0.4500570011842808,
+        -0.46636303514019767,
+        0.6109660719077107
+      ],
+      "rack_xy_m": [
+        0.15687273956999387,
+        0.04793235139835383
+      ],
+      "rack_yaw_rad": 0.0018546197459254883,
+      "excitation_seed": 721319645,
+      "imu_seed": 1170935758,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_rack_glass_fitted_v2",
+      "purpose": "il",
+      "initial_pose": "leaning",
+      "split": "eval",
+      "rack_z_table_m": -9.10824423725358e-05,
+      "rack_quat_wxyz": [
+        0.9999995609278192,
+        8.257802799739654e-05,
+        -0.0001067958433368777,
+        0.0009273185463317819
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00023",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        -0.14212650009890654,
+        0.21181953683986443
+      ],
+      "object_z_table_m": 0.033569071702035026,
+      "object_quat_wxyz": [
+        0.29248123232253853,
+        0.4273123475076394,
+        0.5621718532580895,
+        0.6448423790438738
+      ],
+      "rack_xy_m": [
+        0.15985362426631627,
+        0.013282126484163034
+      ],
+      "rack_yaw_rad": -0.050958762258707824,
+      "excitation_seed": 3928708709,
+      "imu_seed": 598681246,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "lying",
+      "split": "eval",
+      "rack_z_table_m": -5.4702748539022405e-05,
+      "rack_quat_wxyz": [
+        0.9996754181290507,
+        -3.1670870201491456e-13,
+        2.389589221130787e-12,
+        -0.025476624354631446
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00025",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.10058391386354745,
+        0.019652815504679278
+      ],
+      "object_z_table_m": 0.033319526824761816,
+      "object_quat_wxyz": [
+        0.5011899136331736,
+        -0.3701124602343841,
+        0.6032304920473938,
+        -0.49793414295053545
+      ],
+      "rack_xy_m": [
+        0.15995857603434052,
+        -0.025517890371217575
+      ],
+      "rack_yaw_rad": 0.003939411897541498,
+      "excitation_seed": 4114242189,
+      "imu_seed": 2114918778,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "lying",
+      "split": "eval",
+      "rack_z_table_m": -5.4702748541749485e-05,
+      "rack_quat_wxyz": [
+        0.999998060129865,
+        2.93050037656245e-15,
+        2.4188897905208154e-12,
+        0.0019697046751126694
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00026",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        -0.051167330146220796,
+        0.018120103411698254
+      ],
+      "object_z_table_m": 0.1279999987252349,
+      "object_quat_wxyz": [
+        0.7280612836759841,
+        1.567213781623704e-08,
+        -1.157469826366236e-08,
+        -0.6855120474594728
+      ],
+      "rack_xy_m": [
+        0.15030058378955352,
+        0.01368106092621522
+      ],
+      "rack_yaw_rad": 0.028589838219179837,
+      "excitation_seed": 179893022,
+      "imu_seed": 2022522719,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "upright",
+      "split": "eval",
+      "rack_z_table_m": -5.4702724888459824e-05,
+      "rack_quat_wxyz": [
+        0.9998978293836782,
+        5.1506711968034944e-14,
+        2.532949030955422e-12,
+        0.014294432266041886
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00027",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.05463380755546793,
+        0.03663666578783493
+      ],
+      "object_z_table_m": 0.12799999874671916,
+      "object_quat_wxyz": [
+        0.6134536860947751,
+        1.0804738333734246e-08,
+        1.7479128211492237e-08,
+        0.7897306977804098
+      ],
+      "rack_xy_m": [
+        0.1565475639979172,
+        0.01959334154772234
+      ],
+      "rack_yaw_rad": 0.014334410976614092,
+      "excitation_seed": 2030965427,
+      "imu_seed": 673753626,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "upright",
+      "split": "eval",
+      "rack_z_table_m": -5.470272488741941e-05,
+      "rack_quat_wxyz": [
+        0.9999743156926918,
+        -2.303772592552548e-14,
+        2.529522496532816e-12,
+        0.007167144126632541
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00028-glass-v2",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "right",
+      "object_xy_m": [
+        -0.022501661356017954,
+        -0.020757876204463826
+      ],
+      "object_z_table_m": 0.04078632804480859,
+      "object_quat_wxyz": [
+        -0.07975068635033876,
+        0.6488857321107357,
+        0.22380249361945004,
+        0.7228413232096518
+      ],
+      "rack_xy_m": [
+        0.150763750014584,
+        -0.026680213085412977
+      ],
+      "rack_yaw_rad": 0.06035411322101125,
+      "excitation_seed": 3903109057,
+      "imu_seed": 1387127043,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_rack_glass_fitted_v2",
+      "purpose": "il",
+      "initial_pose": "leaning",
+      "split": "eval",
+      "rack_z_table_m": -8.236598029171738e-05,
+      "rack_quat_wxyz": [
+        0.9995447020346664,
+        -6.023814063693384e-05,
+        -8.35219047422005e-05,
+        0.030172471391768783
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208124-00029",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        -0.18980150912070484,
+        0.011276646317453612
+      ],
+      "object_z_table_m": 0.03273874983013824,
+      "object_quat_wxyz": [
+        0.6588065027680728,
+        0.6577912401596748,
+        -0.26900241380984724,
+        0.2468245888159728
+      ],
+      "rack_xy_m": [
+        0.1575495549705979,
+        -0.02941941828280188
+      ],
+      "rack_yaw_rad": -0.01615717380549841,
+      "excitation_seed": 1027831427,
+      "imu_seed": 2711684028,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "lying",
+      "split": "eval",
+      "rack_z_table_m": -5.470274853556366e-05,
+      "rack_quat_wxyz": [
+        0.999967368394299,
+        -5.730992247669261e-14,
+        2.380198251279192e-12,
+        -0.00807849903013723
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208224-00003",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        -0.03721083313426202,
+        0.02549935288130583
+      ],
+      "object_z_table_m": 0.1279999986973275,
+      "object_quat_wxyz": [
+        0.9989332103490537,
+        2.031905901845097e-08,
+        3.0507561238882328e-09,
+        -0.04617836356707341
+      ],
+      "rack_xy_m": [
+        0.15315429420793072,
+        -0.04920999952551522
+      ],
+      "rack_yaw_rad": -0.02413517307277586,
+      "excitation_seed": 1563114548,
+      "imu_seed": 1833970274,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "upright",
+      "split": "eval",
+      "rack_z_table_m": -5.470272487931324e-05,
+      "rack_quat_wxyz": [
+        0.9999271875612187,
+        -4.606061006824321e-14,
+        2.522191019239559e-12,
+        -0.01206729364483086
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208224-00005-glass-v2",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        0.02838957453335197,
+        -0.045579803673870156
+      ],
+      "object_z_table_m": 0.050573960935547814,
+      "object_quat_wxyz": [
+        0.5032736227295275,
+        -0.5011229209833828,
+        0.42359981295650745,
+        -0.5622763352596221
+      ],
+      "rack_xy_m": [
+        0.1554074906084673,
+        0.010661332800720739
+      ],
+      "rack_yaw_rad": 0.04157638855493531,
+      "excitation_seed": 2001420275,
+      "imu_seed": 1023494572,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_rack_glass_fitted_v2",
+      "purpose": "il",
+      "initial_pose": "leaning",
+      "split": "eval",
+      "rack_z_table_m": -8.993504291940091e-05,
+      "rack_quat_wxyz": [
+        0.9997839231414689,
+        9.758617414521504e-05,
+        -0.00010162789272301508,
+        0.02078670672723246
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208224-00017",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        -0.0152829043472915,
+        0.03521291280659306
+      ],
+      "object_z_table_m": 0.04227135871348891,
+      "object_quat_wxyz": [
+        0.39973250187406484,
+        0.49838409669377365,
+        0.46420266611517086,
+        0.6134680952419618
+      ],
+      "rack_xy_m": [
+        0.1562747484579527,
+        -0.0017267318926738081
+      ],
+      "rack_yaw_rad": -0.06558176685874478,
+      "excitation_seed": 1000751240,
+      "imu_seed": 218331826,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "leaning",
+      "split": "eval",
+      "rack_z_table_m": -8.251437214942232e-05,
+      "rack_quat_wxyz": [
+        0.999462421361895,
+        -6.932082827951323e-05,
+        -8.01422047261133e-05,
+        -0.03278501269282002
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208224-00029-glass-v2",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        0.003459459986136863,
+        -0.12901073358097348
+      ],
+      "object_z_table_m": 0.04419599472444039,
+      "object_quat_wxyz": [
+        0.2542687097579268,
+        0.5207927613227508,
+        0.43287400177665086,
+        0.6904653659509156
+      ],
+      "rack_xy_m": [
+        0.15020794984504665,
+        -0.04526493274638565
+      ],
+      "rack_yaw_rad": 0.08425735859535535,
+      "excitation_seed": 2138524264,
+      "imu_seed": 1267839865,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_rack_glass_fitted_v2",
+      "purpose": "il",
+      "initial_pose": "leaning",
+      "split": "eval",
+      "rack_z_table_m": -8.552240273321646e-05,
+      "rack_quat_wxyz": [
+        0.9991127110760193,
+        8.088075110270797e-05,
+        -8.715773355296747e-05,
+        0.042116225236364574
+      ]
+    },
+    {
+      "state_id": "wine_rack-wine_3-il-eval-S4-s81208324-00005",
+      "task": {
+        "task_type": "wine_rack",
+        "version": 11
+      },
+      "bottle_variant": "wine_3",
+      "location": "left",
+      "object_xy_m": [
+        0.000934726003538963,
+        -0.03183295927088078
+      ],
+      "object_z_table_m": 0.04345150136254868,
+      "object_quat_wxyz": [
+        0.014973634586513176,
+        0.6698085826216275,
+        -0.10156721703021378,
+        0.7354021711542686
+      ],
+      "rack_xy_m": [
+        0.15660409950439536,
+        0.003566189520421159
+      ],
+      "rack_yaw_rad": -0.07643297251679836,
+      "excitation_seed": 2415638614,
+      "imu_seed": 4067812105,
+      "t0_s": 0.0,
+      "origin": "wine_rack_resting_v1",
+      "common_version": "wine_c945_common_minus10_explicit_v1_20261014",
+      "purpose": "il",
+      "initial_pose": "leaning",
+      "split": "eval",
+      "rack_z_table_m": -8.600231962561167e-05,
+      "rack_quat_wxyz": [
+        0.9992698319201402,
+        7.435556221707535e-05,
+        -9.548543304229547e-05,
+        -0.03820717691844445
+      ]
+    }
+  ],
+  "scenario": "S4",
+  "scenario_catalog_version": "canonical_v3"
+}

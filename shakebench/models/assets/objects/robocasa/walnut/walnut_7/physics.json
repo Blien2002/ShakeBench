@@ -1,0 +1,25 @@
+{
+  "schema_id": "shakebench.object_physics",
+  "schema_version": 1,
+  "variant": "walnut_7",
+  "physics_timestep_s": 0.0002,
+  "axes_m": [
+    0.023484848615069682,
+    0.025378787729104804,
+    0.021969697634272586
+  ],
+  "mass_kg": 0.05738,
+  "body_model": "Rigid RoboCasa walnut_7 at its upstream size with 32 convex collision meshes.",
+  "contact": {
+    "sliding_friction": 0.3,
+    "rolling_friction_m": 2e-05,
+    "torsional_friction_m": 2e-05,
+    "basis": "Nominal CupTrap egg contact parameters used for the matched shape comparison."
+  },
+  "status": "nominal_shape_comparison_parameters",
+  "inertia_basis": "Native collision mesh inertia from MuJoCo, scaled to the trial mass.",
+  "asset": "objects/robocasa/walnut/walnut_7/model.xml",
+  "collision_envelope_asset": "objects/robocasa/walnut/walnut_7/collision_envelope.npy",
+  "collision_meshes": 32,
+  "mass_basis": "Nominal mass matched to the CupTrap egg for the shape comparison."
+}

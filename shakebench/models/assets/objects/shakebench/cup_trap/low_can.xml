@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <asset>
+    <mesh file="../../robocasa/canned_food/canned_food_19/visual/model_normalized_0.obj" name="cup_trap_low_can_model_normalized_0_vis" scale="0.05669999999999997 0.05669999999999997 0.05669999999999997" refquat="1.0 0.0 0.0 0.0" />
+    <texture type="2d" name="cup_trap_low_can_image0" file="../../robocasa/canned_food/canned_food_19/visual/image0.png" />
+    <material name="cup_trap_low_can_ConserveThon" texture="cup_trap_low_can_image0" specular="0.5" shininess="0.038399988999999995" />
+    <mesh file="../../robocasa/canned_food/canned_food_19/collision/collision_mesh_collision_0.obj" name="cup_trap_low_can_canned_collision_mesh_0" scale="0.05669999999999997 0.05669999999999997 0.05669999999999997" refquat="1.0 0.0 0.0 0.0" />
+    <mesh file="../../robocasa/canned_food/canned_food_19/collision/collision_mesh_collision_1.obj" name="cup_trap_low_can_canned_collision_mesh_1" scale="0.05669999999999997 0.05669999999999997 0.05669999999999997" refquat="1.0 0.0 0.0 0.0" />
+    <mesh file="../../robocasa/canned_food/canned_food_19/collision/collision_mesh_collision_2.obj" name="cup_trap_low_can_canned_collision_mesh_2" scale="0.05669999999999997 0.05669999999999997 0.05669999999999997" refquat="1.0 0.0 0.0 0.0" />
+    <mesh file="../../robocasa/canned_food/canned_food_19/collision/collision_mesh_collision_3.obj" name="cup_trap_low_can_canned_collision_mesh_3" scale="0.05669999999999997 0.05669999999999997 0.05669999999999997" refquat="1.0 0.0 0.0 0.0" />
+    <mesh file="../../robocasa/canned_food/canned_food_19/collision/collision_mesh_collision_4.obj" name="cup_trap_low_can_canned_collision_mesh_4" scale="0.05669999999999997 0.05669999999999997 0.05669999999999997" refquat="1.0 0.0 0.0 0.0" />
+    <mesh file="../../robocasa/canned_food/canned_food_19/collision/collision_mesh_collision_5.obj" name="cup_trap_low_can_canned_collision_mesh_5" scale="0.05669999999999997 0.05669999999999997 0.05669999999999997" refquat="1.0 0.0 0.0 0.0" />
+    <mesh file="../../robocasa/canned_food/canned_food_19/collision/collision_mesh_collision_6.obj" name="cup_trap_low_can_canned_collision_mesh_6" scale="0.05669999999999997 0.05669999999999997 0.05669999999999997" refquat="1.0 0.0 0.0 0.0" />
+  </asset>
+  <worldbody>
+    <body name="cup_trap_ball">
+      <freejoint name="cup_trap_ball_joint" />
+      <inertial pos="-3.9394212145445195e-05 2.34110138800427e-05 -8.763088055732688e-05" quat="-0.17726230085784833 0.6845392079239827 0.17707175581823736 0.6845653678070771" mass="0.04170087371615702" diaginertia="1.6613171762198247e-05 9.300801882782474e-06 9.284550843663127e-06" />
+      <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="cup_trap_low_can_model_normalized_0_vis" conaffinity="0" contype="0" group="1" material="cup_trap_low_can_ConserveThon" name="cup_trap_low_can_visual_0" mass="0" />
+      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0" mesh="cup_trap_low_can_canned_collision_mesh_0" type="mesh" name="cup_trap_low_can_collision_2" mass="0" contype="2" conaffinity="3" />
+      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0" mesh="cup_trap_low_can_canned_collision_mesh_1" type="mesh" name="cup_trap_low_can_collision_3" mass="0" contype="2" conaffinity="3" />
+      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0" mesh="cup_trap_low_can_canned_collision_mesh_2" type="mesh" name="cup_trap_low_can_collision_4" mass="0" contype="2" conaffinity="3" />
+      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0" mesh="cup_trap_low_can_canned_collision_mesh_3" type="mesh" name="cup_trap_low_can_collision_5" mass="0" contype="2" conaffinity="3" />
+      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0" mesh="cup_trap_low_can_canned_collision_mesh_4" type="mesh" name="cup_trap_low_can_collision_6" mass="0" contype="2" conaffinity="3" />
+      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0" mesh="cup_trap_low_can_canned_collision_mesh_5" type="mesh" name="cup_trap_low_can_collision_7" mass="0" contype="2" conaffinity="3" />
+      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0" mesh="cup_trap_low_can_canned_collision_mesh_6" type="mesh" name="cup_trap_low_can_collision_8" mass="0" contype="2" conaffinity="3" />
+    </body>
+  </worldbody>
+</mujoco>

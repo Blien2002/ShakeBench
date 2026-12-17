@@ -1,355 +1,123 @@
-"""ShakeBench's seam on top of an unmodified robosuite ``ManipulationEnv``.
-
-robosuite steps MuJoCo with the global ``macros.SIMULATION_TIMESTEP`` and offers
-no callback inside its physics loop.  ShakeBench needs three things that robosuite
-does not provide:
-
-* an environment-owned MuJoCo timestep (the official physics profile runs at 5 kHz);
-* callbacks around every physics step: the dynamic deck drives the shaken
-  worktable before each step, and the table IMU samples after integration;
-* hidden visualization sites that cast no shadow, so camera images do not depend
-  on which debug sites a model defines.
-
-Every ShakeBench task environment subclasses :class:`ShakeBenchEnv`.  The step
-loop below reproduces robosuite's ``MujocoEnv.step`` and only adds the hooks, so
-an environment that registers no hook steps exactly like robosuite.
-
-Adapted from robosuite (https://github.com/ARISE-Initiative/robosuite), MIT
-License, Copyright (c) 2022 Stanford Vision and Learning Lab and UT Robot
-Perception and Learning Lab.
-"""
-
-from __future__ import annotations
+"""Shared Panda scene, vibration and sensor lifecycle for ShakeBench tasks."""
 
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
+from collections.abc import Mapping
 
 import numpy as np
-import robosuite.macros as macros
 from robosuite.controllers import load_composite_controller_config
-from robosuite.environments.base import REGISTERED_ENVS
-from robosuite.environments.manipulation.manipulation_env import ManipulationEnv
-from robosuite.utils import SimulationError
-from robosuite.utils.binding_utils import MjSim
+from robosuite.models.tasks import ManipulationTask
 
-from shakebench.physics.calibration import build_vibration_program
-from shakebench.physics.deck import DeckDriver
-from shakebench.physics.profile import resolve_physics_profile
-from shakebench.scene.config import DECK_VISUAL_BODY_NAME
-from shakebench.scene.geometry import geometry_scene_path, load_geometry_profile, worktable_mount
-from shakebench.sensors.providers import TableIMUProvider
-
-PhysicsHook = Callable[[float, bool], None]
-
-
-def validate_model_timestep(model_timestep):
-    """Return ``None`` or the requested timestep as a finite positive float, in seconds."""
-
-    if model_timestep is None:
-        return None
-    if isinstance(model_timestep, (bool, np.bool_)):
-        raise ValueError("model_timestep must be a finite positive number")
-    try:
-        value = float(model_timestep)
-    except (TypeError, ValueError) as exc:
-        raise ValueError("model_timestep must be a finite positive number") from exc
-    if not np.isfinite(value) or value <= 0.0:
-        raise ValueError("model_timestep must be a finite positive number")
-    return value
+from shakebench.environments.runtime import WorktableRuntime
+from shakebench.models import xml_path_completion
+from shakebench.models.arenas import ShakeBenchArena
+from shakebench.utils.sensing.privilege import assert_policy_observation_is_clean
+from shakebench.utils.sensing.providers import POLICY_FIELD_CONTRACT, TableIMUProvider
+from shakebench.utils.simulation.deck import DeckDriver
+from shakebench.utils.simulation.geometry import (
+    DEFAULT_GEOMETRY_PROFILE,
+    geometry_scene_path,
+    load_geometry_profile,
+    worktable_mount,
+)
+from shakebench.utils.simulation.physics import resolve_physics_profile
+from shakebench.utils.simulation.scene import DECK_VISUAL_BODY_NAME, configure_scene_rendering
+from shakebench.utils.vibration.calibration import build_vibration_program
 
 
-def _set_xml_model_timestep(xml_string, model_timestep):
-    """Set a model-local timestep in an MJCF string without touching robosuite macros."""
+class ShakeBenchEnv(WorktableRuntime):
+    """Template lifecycle for tasks assembled on the shared moving worktable.
 
-    root = ET.fromstring(xml_string)
-    option = root.find("option")
-    if option is None:
-        option = ET.Element("option")
-        root.insert(0, option)
-    option.set("timestep", format(float(model_timestep), ".17g"))
-    return ET.tostring(root, encoding="utf8").decode("utf8")
+    Subclasses validate their task state and initialize task-specific fields
+    before calling this constructor: eager construction calls reset(). They
+    implement scene assembly, placement/settling, metric reset and sampling,
+    _get_task_metrics(), and get_policy_task_context(). Optional hooks extend model
+    contacts, compiled references, robot starts and policy observations.
 
+    A supplied deck_driver owns trajectory configuration instead of vibration;
+    a supplied table_imu_provider owns IMU mode, seed and mount configuration.
 
-def _require_callable(hook, kind):
-    if hook is None:
-        raise ValueError(f"{kind} hook must be callable")
-    if not callable(hook):
-        raise TypeError(f"{kind} hook must be callable")
-    return hook
-
-
-class ShakeBenchEnv(ManipulationEnv):
-    """``ManipulationEnv`` with an owned timestep, physics-step hooks and shadowless hidden sites.
-
-    Args:
-        *args: Forwarded to ``ManipulationEnv``.
-        model_timestep (None or float): MuJoCo timestep in seconds for this environment only.  ``None`` keeps
-            robosuite's ``macros.SIMULATION_TIMESTEP`` and its truncating step count.  An explicit timestep must
-            divide the control period exactly.
-        **kwargs: Forwarded to ``ManipulationEnv``.
+    Placement owns deterministic-reset and settling semantics. Sensor reset
+    follows placement; metric reset follows sensor reset. Protocol warmup
+    remains owned by the rollout runtime. Metric and IMU callbacks stay
+    separate so existing collection and device replay callers can use them.
     """
 
-    def __init__(self, *args, model_timestep=None, **kwargs):
-        # ManipulationEnv.__init__ may compile and reset the model, so the seam exists before it runs.
-        self._requested_model_timestep = validate_model_timestep(model_timestep)
-        self._control_steps = None
-        self._pre_physics_step_hooks: list[PhysicsHook] = []
-        self._post_physics_step_hooks: list[PhysicsHook] = []
-        self._post_integration_refresh_hooks: list[PhysicsHook] = []
-        self._sim_initialization_hooks: list[Callable] = []
-        self._post_integration_refresh_requested = False
-        self._post_integration_refresh_stride = 1
-        self._physics_step_index = 0
-        self._hidden_site_alpha: dict[int, float] = {}
-        super().__init__(*args, **kwargs)
+    _unregistered_env = True
+    # Some migrated tasks intentionally retain the pre-update robot reset cache.
+    _refresh_robot_state_on_reset = True
 
-    # ------------------------------------------------------------------ timing
-
-    def initialize_time(self, control_freq):
-        """Set model and control timesteps from the compiled model, the requested timestep or robosuite's macro."""
-
-        self.cur_time = 0
-        if self.sim is not None:
-            self.model_timestep = float(self.sim.model.opt.timestep)
-        elif self._requested_model_timestep is not None:
-            self.model_timestep = self._requested_model_timestep
-        else:
-            self.model_timestep = macros.SIMULATION_TIMESTEP
-        if self.model_timestep <= 0:
-            raise ValueError("Invalid simulation timestep defined!")
-        self.control_freq = control_freq
-        if control_freq <= 0:
-            raise SimulationError("Control frequency {} is invalid".format(control_freq))
-        self.control_timestep = 1.0 / control_freq
-
-        steps = self.control_timestep / self.model_timestep
-        rounded_steps = int(round(steps))
-        if self._requested_model_timestep is None:
-            # robosuite's own path, including its truncation for unusual control/model frequency pairs.
-            self._control_steps = int(steps)
-        else:
-            if rounded_steps < 1 or not np.isclose(steps, rounded_steps, rtol=1e-10, atol=1e-10):
-                raise SimulationError(
-                    "control timestep {} must be an integer multiple of model timestep {}".format(
-                        self.control_timestep, self.model_timestep
-                    )
-                )
-            self._control_steps = rounded_steps
-
-    # ------------------------------------------------------------------- hooks
-
-    def add_sim_initialization_hook(self, hook):
-        """Call ``hook(sim)`` after every simulator compilation, once the model timestep is resolved."""
-
-        self._sim_initialization_hooks.append(_require_callable(hook, "sim-initialization"))
-
-    def request_post_integration_refresh(self, stride=1):
-        """Opt in to a full derived-state refresh after every ``stride``-th physics step.
-
-        With the default ``stride=1`` a ``sim.forward()`` follows every integration, before observables and
-        post-physics hooks, so qpos, kinematics, constraints and the sample timestamp describe one state.  A larger
-        stride records a decimated measurement stream without changing the integration.  Post-physics hooks run
-        only on refreshed steps.
-        """
-
-        if isinstance(stride, (bool, np.bool_)):
-            raise ValueError("post-integration refresh stride must be a positive integer")
-        try:
-            numeric_stride = float(stride)
-            stride = int(numeric_stride)
-        except (TypeError, ValueError) as exc:
-            raise ValueError("post-integration refresh stride must be a positive integer") from exc
-        if not np.isfinite(numeric_stride) or stride < 1 or numeric_stride != float(stride):
-            raise ValueError("post-integration refresh stride must be a positive integer")
-        self._post_integration_refresh_stride = stride
-        self._post_integration_refresh_requested = True
-
-    def add_post_integration_refresh_hook(self, hook):
-        """Call ``hook(sample_time_s, policy_step)`` after integration and before the opt-in refresh."""
-
-        self._post_integration_refresh_hooks.append(_require_callable(hook, "post-integration refresh"))
-
-    def add_pre_physics_step_hook(self, hook):
-        """Call ``hook(physics_time_s, policy_step)`` immediately before each MuJoCo step."""
-
-        self._pre_physics_step_hooks.append(_require_callable(hook, "pre-physics"))
-
-    def add_post_physics_step_hook(self, hook):
-        """Call ``hook(sample_time_s, policy_step)`` after each refreshed physics step and observable update."""
-
-        self._post_physics_step_hooks.append(_require_callable(hook, "post-physics"))
-
-    def set_pre_physics_step_hook(self, hook):
-        """Replace all pre-physics hooks with ``hook`` (or none)."""
-
-        self._pre_physics_step_hooks = []
-        if hook is not None:
-            self.add_pre_physics_step_hook(hook)
-
-    def set_post_physics_step_hook(self, hook):
-        """Replace all post-physics hooks with ``hook`` (or none)."""
-
-        self._post_physics_step_hooks = []
-        if hook is not None:
-            self.add_post_physics_step_hook(hook)
-
-    def _pre_physics_step(self, physics_time_s, policy_step=False):
-        """Subclass hook invoked before MuJoCo computes the next step."""
-
-    def _post_physics_step(self, physics_time_s, policy_step=False):
-        """Subclass hook invoked after MuJoCo and observable updates on refreshed steps."""
-
-    # -------------------------------------------------------------- simulation
-
-    def _initialize_sim(self, xml_string=None):
-        """Compile the processed MJCF, applying the environment-owned timestep after every XML processor."""
-
-        xml = xml_string if xml_string else self.model.get_xml()
-        for processor in self._xml_processors:
-            xml = processor(xml)
-        if self._requested_model_timestep is not None:
-            xml = _set_xml_model_timestep(xml, self._requested_model_timestep)
-
-        self.sim = MjSim.from_xml_string(xml)
-        self.sim.forward()
-        self.initialize_time(self.control_freq)
-        self._physics_step_index = 0
-        self._hidden_site_alpha = {}
-        for hook in self._sim_initialization_hooks:
-            hook(self.sim)
-
-    def _reset_internal(self):
-        super()._reset_internal()
-        self._physics_step_index = 0
-
-    def step(self, action):
-        """Advance one control period; same contract as ``robosuite.environments.base.MujocoEnv.step``."""
-
-        if self.done:
-            raise ValueError("executing action in terminated episode")
-
-        self.timestep += 1
-        # Only the first physics step of a control period carries a new policy action.
-        policy_step = True
-        for _ in range(self._control_steps):
-            physics_time_s = float(self.sim.data.time)
-            self._pre_physics_step(physics_time_s, policy_step)
-            for hook in self._pre_physics_step_hooks:
-                hook(physics_time_s, policy_step)
-            if self.lite_physics:
-                self.sim.step1()
-            else:
-                self.sim.forward()
-            self._pre_action(action, policy_step)
-            if self.lite_physics:
-                self.sim.step2()
-            else:
-                self.sim.step()
-            refresh_due = self._post_integration_refresh_requested and (
-                (self._physics_step_index + 1) % self._post_integration_refresh_stride == 0
-            )
-            if refresh_due:
-                refresh_time_s = float(self.sim.data.time)
-                for hook in self._post_integration_refresh_hooks:
-                    hook(refresh_time_s, policy_step)
-                self.sim.forward()
-            self._update_observables()
-            if refresh_due:
-                sample_time_s = float(self.sim.data.time)
-                self._post_physics_step(sample_time_s, policy_step)
-                for hook in self._post_physics_step_hooks:
-                    hook(sample_time_s, policy_step)
-            self._physics_step_index += 1
-            policy_step = False
-
-        # Accumulate once per control step to avoid floating point drift.
-        self.cur_time += self.control_timestep
-
-        reward, done, info = self._post_action(action)
-
-        if self.viewer is not None and self.renderer != "mujoco":
-            self.viewer.update()
-        elif self.has_renderer and self.renderer == "mjviewer" and self.viewer is None:
-            # Relaunch a viewer that was closed by the user.
-            self.initialize_renderer()
-            self.viewer.update()
-
-        observations = self.viewer._get_observations() if self.viewer_get_obs else self._get_observations()
-        return observations, reward, done, info
-
-    # ----------------------------------------------------------- visualization
-
-    def visualize(self, vis_settings):
-        """Toggle robosuite visualization sites, hiding them with zero alpha.
-
-        robosuite hides a site by negating its alpha, and MuJoCo still renders the shadow of such a site.  The
-        hidden alphas are handed back to robosuite before each toggle, so its visibility logic is unchanged.
-        """
-
-        rgba = self.sim.model.site_rgba
-        for site_id, alpha in self._hidden_site_alpha.items():
-            rgba[site_id, 3] = -alpha
-        self._hidden_site_alpha = {}
-        super().visualize(vis_settings)
-        for site_id in self._visualization_site_ids():
-            alpha = float(rgba[site_id, 3])
-            if alpha < 0:
-                self._hidden_site_alpha[site_id] = -alpha
-                rgba[site_id, 3] = 0.0
-
-    def _visualization_site_ids(self):
-        """Sites whose visibility robosuite manages: task objects, robots and grippers."""
-
-        models = list(getattr(self.model, "mujoco_objects", None) or ())
-        for robot in self.robots:
-            models.append(robot.robot_model)
-            models.extend(gripper for gripper in getattr(robot, "gripper", {}).values() if gripper is not None)
-        names = {name for model in models for name in model.sites}
-        return sorted(self.sim.model.site_name2id(name) for name in names)
-
-
-class ShakeBenchTask(ShakeBenchEnv):
-    """A registered task on the shaken worktable: one Panda, 20 Hz OSC control, the dynamic deck and the table IMU.
-
-    A subclass constructor validates its state and sets its task fields, calling :meth:`_init_worktable` before
-    anything that needs the physics or geometry profile and :meth:`_init_robosuite` as its last step.  Subclasses
-    define ``_record_post_physics_metrics`` and keep ``self._success`` as the latched success flag.
-    """
-
-    def _init_worktable(self, state, physics_profile, geometry_profile, vibration, imu_mode, imu_seed):
-        """Resolve the physics and geometry profiles, then build the table IMU and the vibration-driven deck."""
-
+    def __init__(
+        self,
+        robots="Panda",
+        *,
+        task_state=None,
+        physics_profile="official",
+        geometry_profile=DEFAULT_GEOMETRY_PROFILE,
+        vibration=None,
+        imu_mode="canonical_noisy_v1",
+        imu_seed=None,
+        deck_driver=None,
+        table_imu_provider=None,
+        use_object_obs=True,
+        controller_configs=None,
+        **kwargs,
+    ):
+        self.task_state = task_state
+        self.use_object_obs = use_object_obs
         self.physics_profile = resolve_physics_profile(physics_profile)
         self.geometry_profile = load_geometry_profile(geometry_profile)
         self.worktable_mount = worktable_mount(geometry_profile)
         self.scene_path = geometry_scene_path(geometry_profile)
-        self.table_imu_provider = TableIMUProvider(
-            seed=state["imu_seed"] if imu_seed is None else imu_seed, imu_mode=imu_mode
+        state = {} if task_state is None else task_state
+        seed = kwargs.setdefault("seed", state.get("excitation_seed", 17))
+        # Task-owned components retain their trajectory, mount and sensor configuration.
+        if deck_driver is not None and vibration is not None:
+            raise ValueError("deck_driver cannot be combined with vibration")
+        self.table_imu_provider = (
+            table_imu_provider
+            if table_imu_provider is not None
+            else TableIMUProvider(
+                seed=state.get("imu_seed", seed) if imu_seed is None else imu_seed,
+                imu_mode=imu_mode,
+            )
         )
-        if vibration is None:
-            vibration = {"mode": "multisine_v1", "gamma": 0.0, "seed": state["excitation_seed"], "t0_s": state["t0_s"]}
-        self.deck_driver = DeckDriver(
-            trajectory=build_vibration_program(vibration),
-            config=self.physics_profile.deck_driver_config(),
-            body_handles={"isolated_worktable": "worktable", "deck_visual": DECK_VISUAL_BODY_NAME},
-            required_roles=("isolated_worktable", "deck_visual"),
+        self.deck_driver = (
+            deck_driver
+            if deck_driver is not None
+            else DeckDriver(
+                trajectory=build_vibration_program(
+                    vibration
+                    if vibration is not None
+                    else {
+                        "mode": "multisine_v1",
+                        "gamma": 0.0,
+                        "seed": state.get("excitation_seed", 17 if seed is None else seed),
+                        "t0_s": state.get("t0_s", 0.0),
+                    }
+                ),
+                config=self.physics_profile.deck_driver_config(),
+                body_handles={"isolated_worktable": "worktable", "deck_visual": DECK_VISUAL_BODY_NAME},
+                required_roles=("isolated_worktable", "deck_visual"),
+            )
         )
-
-    def _init_robosuite(self, robots, controller_configs, state, kwargs):
-        """Construct the robosuite environment at 20 Hz, attach the deck and IMU hooks, and reset unless deferred."""
-
+        self._success = False
         eager = kwargs.pop("load_model_on_init", True)
         if kwargs.pop("control_freq", 20) != 20:
             raise ValueError(f"{type(self).__name__} requires control_freq=20")
-        defaults = {
+        timestep = kwargs.pop("model_timestep", self.physics_profile.model_timestep_s)
+        if timestep is not None and not np.isclose(
+            float(timestep), self.physics_profile.model_timestep_s, rtol=0.0, atol=1e-14
+        ):
+            raise ValueError("model_timestep must equal the selected physics profile timestep")
+        if kwargs.pop("base_types", "default") not in ("default", self.geometry_profile["mount_type"]):
+            raise ValueError("base_types conflicts with the selected geometry profile")
+        for key, value in {
             "has_renderer": False,
             "has_offscreen_renderer": False,
             "use_camera_obs": False,
             "initialization_noise": None,
             "hard_reset": False,
-            "seed": state["excitation_seed"],
-        }
-        for key, value in defaults.items():
+        }.items():
             kwargs.setdefault(key, value)
         super().__init__(
             robots=robots,
@@ -362,30 +130,283 @@ class ShakeBenchTask(ShakeBenchEnv):
         )
         self.set_xml_processor(self.physics_profile.process_xml)
         self.deck_driver.install(self)
-        self.add_post_physics_step_hook(self._record_post_physics_metrics)
-        self.add_post_physics_step_hook(self._update_imu_provider)
+        self._install_task_hooks()
         self.load_model_on_init = eager
         if eager:
-            self.reset()
+            try:
+                self.reset()
+            except BaseException:
+                self.close()
+                raise
 
     def _check_robot_configuration(self, robots):
-        if (list(robots) if isinstance(robots, (list, tuple)) else [robots]) != ["Panda"]:
+        requested = list(robots) if isinstance(robots, (list, tuple)) else [robots]
+        if requested != ["Panda"]:
             raise ValueError(f"{type(self).__name__} supports exactly one Panda")
+
+    def _install_task_hooks(self):
+        """Install once, after the deck callbacks and before model compilation."""
+        self.add_post_physics_step_hook(self._record_post_physics_metrics)
+        self.add_post_physics_step_hook(self._update_phase05_provider)
+
+    def _robot_initial_qpos(self):
+        return self.geometry_profile["initial_joint_qpos_rad"]
+
+    def _arena_kwargs(self):
+        """Return task-specific arena options before shared scene assembly."""
+        return {}
+
+    def _load_model(self):
+        super()._load_model()
+        robot = self.robots[0]
+        robot.init_qpos = np.asarray(self._robot_initial_qpos())
+        robot.robot_model.set_base_xpos(self.geometry_profile["robot_base_pos_m"])
+        self.robot_base_body_name = robot.robot_model.root_body
+        self.gripper_body_name = robot.robot_model.eef_name["right"]
+        if type(robot.gripper["right"]).__name__ != "PandaGripper":
+            raise ValueError(f"{type(self).__name__} requires PandaGripper")
+        arena_kwargs = {
+            "table_offset": self.geometry_profile["table_top_pos_m"],
+            "isolator_config": self.physics_profile.isolator_config(),
+            "worktable_mount": self.worktable_mount,
+            "scene_config": self.scene_path,
+        }
+        arena_kwargs.update(self._arena_kwargs())
+        self.arena = ShakeBenchArena(**arena_kwargs)
+        self.worktable_body_name = self.arena.worktable_body_name
+        support = (
+            ET.parse(xml_path_completion(self.geometry_profile["robot_support_mjcf"]))
+            .getroot()
+            .find("./worldbody/body[@name='robot_support']")
+        )
+        if support is None:
+            raise ValueError("robot support MJCF must contain a worldbody/robot_support body")
+        self.arena.worldbody.append(support)
+        objects = self._build_task_scene()
+        self.model = ManipulationTask(self.arena, [robot.robot_model], objects)
+        configure_scene_rendering(self.model.root, self.arena.scene_config)
+        self._configure_task_model()
+
+    def _build_task_scene(self):
+        """Use shakebench_objects factories; return task objects to merge into the scene."""
+        raise NotImplementedError
+
+    def _configure_task_model(self):
+        """Configure task contacts after the robot, arena and objects are merged."""
+
+    def _setup_references(self):
+        super()._setup_references()
+        self._setup_task_references()
+
+    def _setup_task_references(self):
+        """Bind task indices on every reset, including model rebuilds."""
+
+    def _reset_internal(self):
+        self._last_physics_sample = None
+        self._runtime_spec_model = None
+        super()._reset_internal()
+        self._reset_task_state()
+        self.sim.forward()
+        if self._refresh_robot_state_on_reset:
+            self.update_state()
+        self.deck_driver.reset_trace()
+        self.table_imu_provider.reset(self.sim, timestamp_s=float(self.sim.data.time))
+        self._success = False
+        self._sample_warning_baseline = self.sim.data._data.warning.number.copy()
+        self._reset_task_metrics()
+
+    def _reset_task_state(self):
+        """Initialize task dynamics and settle before the sensor/metric clocks start."""
+        raise NotImplementedError
+
+    def _reset_task_metrics(self):
+        """Reset task history and, when required, score the initial physical state."""
+        raise NotImplementedError
+
+    def _record_post_physics_metrics(self, sample_time_s, policy_step=False):
+        """Capture native solver results and run the shared task scoring path."""
+        plan = self.runtime_spec.sampling
+        tick = round(sample_time_s / self.sim.model.opt.timestep)
+        if tick % plan.period_steps and not policy_step:
+            return
+        self.consume_physics_sample(self.capture_physics_sample(sample_time_s), policy_step=policy_step)
+
+    def _score_sample(self, sample, policy_step=False):
+        """Update task history using backend-independent solver samples."""
+        raise NotImplementedError
+
+    @property
+    def runtime_spec(self):
+        if getattr(self, "_runtime_spec_model", None) is not self.sim.model._model:
+            self._runtime_spec = self._make_runtime_spec()
+            self._runtime_spec_model = self.sim.model._model
+        return self._runtime_spec
+
+    def _make_runtime_spec(self):
+        raise NotImplementedError("task must declare its sampling and physical configuration")
+
+    def _runtime_spec_for(
+        self,
+        primary_body,
+        object_geoms,
+        *,
+        bodies=(),
+        sites=(),
+        geoms=(),
+        period_steps=1,
+        contact_rules=(),
+        geom_solref=(),
+        components=(),
+        support_geoms=None,
+        contact_capacity=128,
+        constraint_capacity=512,
+    ):
+        from shakebench.utils.simulation.sampling import SamplingPlan, TaskRuntimeSpec
+
+        model = self.sim.model._model
+        common = [
+            self.robot_base_body_name,
+            self.gripper_body_name,
+            self.worktable_body_name,
+            self.deck_driver.config.deck_body_name,
+            self.deck_driver.config.driver_body_name,
+        ]
+        body_ids = set(bodies) | {model.body(n).id for n in common} | {primary_body}
+        body_ids.update(map(int, model.geom_bodyid[list(object_geoms)]))
+        site_ids = set(sites) | {self.robots[0].eef_site_id["right"]}
+        geom_ids = set(geoms) | set(object_geoms)
+        body_ids.update(map(int, model.geom_bodyid[list(geom_ids)]))
+        return TaskRuntimeSpec(
+            SamplingPlan(tuple(body_ids), tuple(site_ids), tuple(geom_ids), (), period_steps),
+            primary_body,
+            tuple(sorted(object_geoms)),
+            tuple(contact_rules),
+            tuple(geom_solref),
+            tuple(components),
+            (model.geom("table_collision").id,) if support_geoms is None else tuple(support_geoms),
+            contact_capacity,
+            constraint_capacity,
+        )
+
+    def capture_physics_sample(self, time_s=None):
+        from shakebench.utils.simulation.sampling import capture_sample
+
+        return capture_sample(
+            self.sim.model._model,
+            self.sim.data._data,
+            self.runtime_spec.sampling,
+            time_s=time_s,
+            components=self._component_state(),
+            warning_baseline=getattr(self, "_sample_warning_baseline", None),
+        )
+
+    def _component_state(self):
+        return ()
+
+    def _restore_component_state(self, states):
+        if len(states):
+            raise ValueError("task has no mechanical components")
+
+    def sync_device_visuals(self):
+        """Update appearance after device state and component history are delivered."""
+
+    def consume_physics_sample(self, sample, *, policy_step=False):
+        """The single CPU/GPU scoring entry point; samples are consumed in time order."""
+        previous = getattr(self, "_last_physics_sample", None)
+        if previous is not None and sample.time < previous.time - 1e-12:
+            raise ValueError("task samples must be chronological; reset before replay")
+        self._last_physics_sample = sample
+        self._score_sample(sample, policy_step=policy_step)
+
+    def device_batch_xml(self):
+        return self.sim.model.get_xml()
+
+    def device_observation(self):
+        return self._get_observations(force_update=True)
+
+    def step(self, action):
+        self._before_task_action(action)
+        return super().step(action)
+
+    def _before_task_action(self, action):
+        """Capture task-specific action state before the common simulation step."""
+
+    def _update_phase05_provider(self, sample_time_s, policy_step=False):
+        self.table_imu_provider.on_physics_sample(self.sim, sample_time_s, policy_step=policy_step)
+
+    def _update_imu_provider(self, sample_time_s, policy_step=False):
+        """Public sampling alias retained for CPU and device rollout callers."""
+        self._update_phase05_provider(sample_time_s, policy_step=policy_step)
+
+    def _get_observations(self, force_update=False):
+        observations = super()._get_observations(force_update=force_update)
+        observations.update(self.table_imu_provider.observation(self.sim))
+        observations.update(self._get_task_observations())
+        assert_policy_observation_is_clean(observations)
+        self._validate_observation_contract(observations)
+        return observations
+
+    def _validate_observation_contract(self, observations):
+        """Reject missing or malformed declared policy fields at their source."""
+        for key, spec in self.observation_contract().items():
+            if key not in observations:
+                raise ValueError(f"missing declared policy observation: {key}")
+            value = np.asarray(observations[key])
+            if value.shape != tuple(spec["shape"]) or value.dtype != np.dtype(spec["dtype"]):
+                raise ValueError(
+                    f"policy observation {key} has {value.shape}/{value.dtype}; "
+                    f"expected {tuple(spec['shape'])}/{spec['dtype']}"
+                )
+
+    def _get_task_observations(self):
+        """Return task policy fields, respecting use_object_obs where applicable."""
+        return {}
 
     @property
     def policy_observation_keys(self):
         return tuple(self.observation_contract())
 
+    def observation_contract(self):
+        contract = {key: dict(POLICY_FIELD_CONTRACT[key]) for key in self.table_imu_provider.policy_keys}
+        for key, shape, units, frame in (
+            ("robot0_joint_pos", (7,), "rad", "robot_base"),
+            ("robot0_joint_vel", (7,), "rad/s", "robot_base"),
+            ("robot0_gripper_qpos", (2,), "m", "gripper"),
+            ("robot0_gripper_qvel", (2,), "m/s", "gripper"),
+        ):
+            contract[key] = {"shape": shape, "dtype": "float64", "units": units, "frame": frame}
+        contract.update(self._task_observation_contract())
+        return {
+            key: {
+                "time": "delayed acquisition window" if key.startswith("table_imu") else "current control step",
+                **value,
+            }
+            for key, value in contract.items()
+        }
+
+    def _task_observation_contract(self):
+        """Describe the fields supplied by _get_task_observations()."""
+        return {}
+
+    def get_policy_task_context(self):
+        """Return public task metadata; task state schemas remain task-owned."""
+        raise NotImplementedError
+
+    def get_metrics(self, *args, **kwargs):
+        """Expose task metrics through the common success contract."""
+        metrics = self._get_task_metrics(*args, **kwargs)
+        if not isinstance(metrics, Mapping) or not isinstance(metrics.get("success"), Mapping):
+            raise ValueError("task metrics must include a success mapping")
+        if not isinstance(metrics["success"].get("passed"), (bool, np.bool_)):
+            raise ValueError("task metrics success.passed must be boolean")
+        return metrics
+
+    def _get_task_metrics(self):
+        """Provide task-owned diagnostics and latched success without changing state."""
+        raise NotImplementedError
+
     def _check_success(self):
         return bool(self._success)
 
     def reward(self, action=None):
-        return float(self._success)
-
-    def _update_imu_provider(self, sample_time_s, policy_step=False):
-        self.table_imu_provider.on_physics_sample(self.sim, sample_time_s, policy_step=policy_step)
-
-
-# The base classes are not tasks: keep them out of robosuite's ``make`` registry.
-for _base in (ShakeBenchEnv, ShakeBenchTask):
-    REGISTERED_ENVS.pop(_base.__name__, None)
+        return float(self._check_success())

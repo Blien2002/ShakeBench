@@ -12,54 +12,55 @@ from itertools import combinations
 
 import mujoco
 import numpy as np
-from robosuite.models.tasks import ManipulationTask
 from robosuite.utils.mjcf_utils import array_to_string
 
-from shakebench.environments.base import ShakeBenchTask
-from shakebench.models import xml_path_completion
-from shakebench.models.arenas import ShakeBenchArena
-from shakebench.models.objects.ring_board import (
+from shakebench.environments.base import ShakeBenchEnv
+from shakebench.environments.registry import (
+    TaskDefinition,
+    register_state_loader,
+    register_task,
+    validate_common_state_fields,
+)
+from shakebench.models.objects.shakebench_objects import (
     BOARD_HEIGHT_M,
     BOARD_RADIUS_M,
-)
-from shakebench.models.objects.ring_peg import (
     PEG_HEAD_RADIUS_M,
     PEG_HEIGHT_M,
     PEG_RADIUS_M,
     PEG_TOP_RADIUS_M,
-    add_ring_peg,
+    RING_HALF_HEIGHT_M,
+    RING_SEGMENTS,
+    RINGS,
+    add_ring_pedestal,
+    make_ring,
 )
-from shakebench.models.objects.rings import make_ring
-from shakebench.scene.config import configure_scene_rendering
-from shakebench.scene.geometry import DEFAULT_GEOMETRY_PROFILE
-from shakebench.sensors.providers import POLICY_FIELD_CONTRACT
-from shakebench.tasks.metrics import pose_twist_in_frame
-from shakebench.tasks.privilege import assert_policy_observation_is_clean
-from shakebench.tasks.registry import TaskDefinition, register_state_loader, register_task
+from shakebench.utils.evaluation.metrics import pose_twist_in_frame
+from shakebench.utils.simulation.box_contacts import install_box_contact_guard
+from shakebench.utils.simulation.geometry import DEFAULT_GEOMETRY_PROFILE
+from shakebench.utils.simulation.sampling import ContactCalibration, contact_force
 
-RINGS = {
-    "large": {"outer_radius": 0.055, "inner_radius": 0.030, "rgba": [0.08, 0.28, 0.90, 1]},
-    "small": {"outer_radius": 0.045, "inner_radius": 0.024, "rgba": [1.0, 0.85, 0.035, 1]},
-}
-# A 27 mm ring gives the Panda fingers more clearance above the tabletop.
-RING_HALF_HEIGHT_M = 0.0135
 RING_WM_TASK_VERSION = 6
 RING_WM_MIDDLE_OFFSET_MIN_M = 0.003
 RING_WM_MIDDLE_OFFSET_MAX_M = 0.006
-RING_SEGMENTS = 16
 RING_WALL_NORMALS = np.array(
     [
         [np.cos(np.pi - i * 2 * np.pi / RING_SEGMENTS), np.sin(np.pi - i * 2 * np.pi / RING_SEGMENTS)]
         for i in range(RING_SEGMENTS)
     ]
 )
-HOLD_DURATION_S = 0.5
+HOLD_DURATION_S = 0.2
+SUPPORT_GAP_TOLERANCE_S = 0.002
 HOLE_PENETRATION_TOLERANCE_M = 0.0005
 STATE_SCHEMA = "shakebench.ring_on_peg.states"
 DEFAULT_PEG_XY_M = (-0.060, -0.150)
 PEG_SPAWN_HALF_RANGE_M = 0.010
 RING_SPAWN_LOW_M = (-0.200, 0.040)
 RING_SPAWN_HIGH_M = (0.060, 0.190)
+
+
+def state_variants():
+    """Return the sampling variants and balanced conditions for this task."""
+    return {"default": {"initial_phase": "raw"}}
 
 
 def default_state():
@@ -80,6 +81,7 @@ def default_state():
 
 def validate_state(state):
     """Validate the historical state schema or explicit two-phase WM v6 starts."""
+    validate_common_state_fields(state)
     if not isinstance(state, Mapping):
         raise ValueError("ring state must be a mapping")
     task = state.get("task")
@@ -97,8 +99,6 @@ def validate_state(state):
         raise ValueError(f"ring state fields must match the explicit version {version} schema")
     if version == RING_WM_TASK_VERSION and state["initial_phase"] not in {"raw", "middle"}:
         raise ValueError("Ring WM v6 initial_phase must be raw or middle")
-    if not isinstance(state["state_id"], str) or not state["state_id"].strip():
-        raise ValueError("state_id must be a nonempty string")
     result = deepcopy(dict(state))
     peg_xy = np.asarray(state["peg_xy_m"], dtype=float)
     if peg_xy.shape != (2,) or not np.isfinite(peg_xy).all() or np.any(np.abs(peg_xy) + BOARD_RADIUS_M > [0.325, 0.30]):
@@ -133,23 +133,20 @@ def validate_state(state):
             raise ValueError("initial rings must not overlap")
         placed.append((xy, radius))
         result[key] = xy.tolist()
-    for key in (*[f"{name}_ring_yaw_rad" for name in RINGS], "t0_s"):
+    for key in [f"{name}_ring_yaw_rad" for name in RINGS]:
         if isinstance(state[key], bool) or not isinstance(state[key], (int, float)) or not np.isfinite(state[key]):
             raise ValueError(f"{key} must be finite")
         result[key] = float(state[key])
-    if result["t0_s"] < 0:
-        raise ValueError("t0_s must be nonnegative")
-    for key in ("excitation_seed", "imu_seed"):
-        if type(state[key]) is not int or not 0 <= state[key] < 2**32:
-            raise ValueError(f"{key} must be an integer in [0, 2**32)")
+    result["t0_s"] = float(state["t0_s"])
     return result
 
 
-def sample_wm_state(rng, *, initial_phase, state_id):
+def sample_state(rng, *, state_id=None, split="train", initial_phase="raw"):
     """Generate one reproducible v6 raw or eccentric-on-peg WM state."""
     if initial_phase not in {"raw", "middle"}:
         raise ValueError("initial_phase must be raw or middle")
-    state = sample_state(rng, state_id=state_id)
+    state = _sample_placement(rng, default_state())
+    state.update(state_id=state["state_id"] if state_id is None else state_id, split=split)
     state["task"] = {"task_type": "ring_on_peg", "version": RING_WM_TASK_VERSION}
     state["initial_phase"] = initial_phase
     state["large_ring_yaw_rad"] = float(rng.uniform(-np.pi, np.pi))
@@ -165,13 +162,9 @@ def sample_wm_state(rng, *, initial_phase, state_id):
     return validate_state(state)
 
 
-def sample_state(rng, *, base_state=None, state_id=None):
-    """Sample a peg within ±1 cm of its nominal position and separated rings.
-
-    The split keeps the placement target clear while explicit sampled states make
-    collection retries and evaluation reproducible.
-    """
-    state = deepcopy(default_state() if base_state is None else base_state)
+def _sample_placement(rng, state):
+    """Draw separated rings and a peg within 1 cm of its nominal position."""
+    state = deepcopy(state)
     peg_xy = np.asarray(DEFAULT_PEG_XY_M) + rng.uniform(-PEG_SPAWN_HALF_RANGE_M, PEG_SPAWN_HALF_RANGE_M, 2)
     state["peg_xy_m"] = peg_xy.tolist()
     placed = []
@@ -188,8 +181,6 @@ def sample_state(rng, *, base_state=None, state_id=None):
             break
         else:
             raise ValueError("could not sample two non-overlapping ring positions")
-    if state_id is not None:
-        state["state_id"] = state_id
     return validate_state(state)
 
 
@@ -212,14 +203,38 @@ def load_states(payload):
     return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
-class RingOnPeg(ShakeBenchTask):
+class RingOnPeg(ShakeBenchEnv):
     """Stack the blue ring, then the yellow ring, on the moving-table wooden peg."""
+
+    _refresh_robot_state_on_reset = False
+
+    def _make_runtime_spec(self):
+        support = (0.004, 4.0)
+        finger = (0.004, 1.0)
+        model = self.sim.model._model
+        pads = self.robots[0].gripper["right"].important_geoms
+        fingers = {model.geom(n).id for n in pads["left_fingerpad"] + pads["right_fingerpad"]}
+        objects = set().union(*self.ring_geom_ids.values())
+        supports = {self.table_geom_id} | set(self.board_geom_ids) | set(self.peg_geom_ids)
+        return self._runtime_spec_for(
+            self.ring_body_ids["large"],
+            objects | (supports - {self.table_geom_id}),
+            contact_capacity=512,
+            constraint_capacity=2048,
+            bodies=(self.peg_body_id,),
+            geoms=(self.table_geom_id,),
+            contact_rules=(
+                ContactCalibration(tuple(objects), tuple(objects | supports), support),
+                ContactCalibration(tuple(objects), tuple(fingers), finger),
+            ),
+            geom_solref=((tuple(objects | supports), support),),
+        )
 
     def __init__(
         self,
         robots="Panda",
         *,
-        ring_state=None,
+        task_state=None,
         free_peg=True,
         physics_profile="official",
         geometry_profile=DEFAULT_GEOMETRY_PROFILE,
@@ -231,50 +246,34 @@ class RingOnPeg(ShakeBenchTask):
         **kwargs,
     ):
         self.free_peg = bool(free_peg)
-        self._randomize_placement = ring_state is None
+        self._randomize_placement = task_state is None
         self._placement_rng = np.random.default_rng(kwargs.get("seed"))
-        self.ring_state = validate_state(default_state() if ring_state is None else ring_state)
-        self.task_state = self.ring_state
-        self._init_worktable(self.task_state, physics_profile, geometry_profile, vibration, imu_mode, imu_seed)
+        self.task_state = validate_state(default_state() if task_state is None else task_state)
         self._success = False
         self._stage = 0
         self._candidate_since = None
         self._conditions = {}
-        self.use_object_obs = use_object_obs
-        self._init_robosuite(robots, controller_configs, self.task_state, kwargs)
+        self._last_supported_at = {}
+        install_box_contact_guard()
+        super().__init__(
+            robots=robots,
+            task_state=self.task_state,
+            physics_profile=physics_profile,
+            geometry_profile=geometry_profile,
+            vibration=vibration,
+            imu_mode=imu_mode,
+            imu_seed=imu_seed,
+            use_object_obs=use_object_obs,
+            controller_configs=controller_configs,
+            **kwargs,
+        )
 
-    def _load_model(self):
-        super()._load_model()
-        robot = self.robots[0]
-        robot.init_qpos = np.asarray(self.geometry_profile["initial_joint_qpos_rad"])
-        robot.robot_model.set_base_xpos(self.geometry_profile["robot_base_pos_m"])
-        self.robot_base_body_name = robot.robot_model.root_body
-        self.gripper_body_name = robot.robot_model.eef_name["right"]
-        if type(robot.gripper["right"]).__name__ != "PandaGripper":
-            raise ValueError("RingOnPeg requires PandaGripper")
-        self.arena = ShakeBenchArena(
-            table_offset=self.geometry_profile["table_top_pos_m"],
-            isolator_config=self.physics_profile.isolator_config(),
-            worktable_mount=self.worktable_mount,
-            scene_config=self.scene_path,
+    def _build_task_scene(self):
+        self.peg_origin = np.array([*self.task_state["peg_xy_m"], self.arena.table_half_size[2] + BOARD_HEIGHT_M])
+        # Free-body poses are reset through qpos so GPU worlds can share one model.
+        peg_position = (
+            self.arena.table_top_abs + [*DEFAULT_PEG_XY_M, BOARD_HEIGHT_M] if self.free_peg else self.peg_origin
         )
-        self.worktable_body_name = self.arena.worktable_body_name
-        support = (
-            ET.parse(xml_path_completion(self.geometry_profile["robot_support_mjcf"]))
-            .getroot()
-            .find("./worldbody/body[@name='robot_support']")
-        )
-        self.arena.worldbody.append(support)
-        self.peg_origin = np.array([*self.ring_state["peg_xy_m"], self.arena.table_half_size[2] + BOARD_HEIGHT_M])
-        if self.free_peg:
-            # Free-body poses are reset through qpos so GPU worlds can share one model.
-            peg_position = self.arena.table_top_abs + [*DEFAULT_PEG_XY_M, BOARD_HEIGHT_M]
-            peg = ET.SubElement(self.arena.worldbody, "body", name="ring_peg", pos=array_to_string(peg_position))
-            ET.SubElement(peg, "freejoint", name="ring_peg_free_joint")
-        else:
-            peg = ET.SubElement(
-                self.arena.worktable_body, "body", name="ring_peg", pos=array_to_string(self.peg_origin)
-            )
         contact = self.physics_profile.pair_attributes(
             float(self.physics_profile.contact["sliding_mu"]["table_object"])
         )
@@ -287,18 +286,24 @@ class RingOnPeg(ShakeBenchTask):
             ]
         )
         contact["priority"] = "1"
-        self.board_contact_names, self.peg_contact_names = add_ring_peg(
-            self.arena.asset, peg, contact, free=self.free_peg
+        self.board_contact_names, self.peg_contact_names = add_ring_pedestal(
+            self.arena.asset,
+            self.arena.worldbody if self.free_peg else self.arena.worktable_body,
+            contact,
+            free=self.free_peg,
+            position=peg_position,
         )
         self.rings = {
             name: make_ring(f"{name}_ring", **spec, half_height=RING_HALF_HEIGHT_M, segments=RING_SEGMENTS)
             for name, spec in RINGS.items()
         }
-        self.model = ManipulationTask(self.arena, [robot.robot_model], list(self.rings.values()))
+        return list(self.rings.values())
+
+    def _configure_task_model(self):
+        robot = self.robots[0]
         if self.free_peg:
             # The free joint crosses MuJoCo's sparse-auto threshold; MJWarp needs dense inertia.
             self.model.root.find("option").set("jacobian", "dense")
-        configure_scene_rendering(self.model.root, self.arena.scene_config)
         pads = robot.gripper["right"].important_geoms
         finger_names = pads["left_fingerpad"] + pads["right_fingerpad"]
         for ring in self.rings.values():
@@ -324,8 +329,7 @@ class RingOnPeg(ShakeBenchTask):
                     ),
                 )
 
-    def _setup_references(self):
-        super()._setup_references()
+    def _setup_task_references(self):
         model = self.sim.model
         self.ring_body_ids = {name: model.body_name2id(ring.root_body) for name, ring in self.rings.items()}
         self.peg_body_id = model.body_name2id("ring_peg")
@@ -339,30 +343,28 @@ class RingOnPeg(ShakeBenchTask):
             model.geom_name2id(name) for name in model.geom_names if name.startswith(("robot0_", "gripper0_"))
         }
 
-    def _reset_internal(self):
-        super()._reset_internal()
+    def _reset_task_state(self):
         self.reset_settle_duration_s = 0.0
         if not self.deterministic_reset:
             if self._randomize_placement:
-                self.ring_state = sample_state(self._placement_rng, base_state=self.ring_state)
-                self.task_state = self.ring_state
+                self.task_state = _sample_placement(self._placement_rng, self.task_state)
             if self.free_peg:
                 self.sim.data.set_joint_qpos(
                     "ring_peg_free_joint",
-                    [*(self.arena.table_top_abs + [*self.ring_state["peg_xy_m"], BOARD_HEIGHT_M]), 1, 0, 0, 0],
+                    [*(self.arena.table_top_abs + [*self.task_state["peg_xy_m"], BOARD_HEIGHT_M]), 1, 0, 0, 0],
                 )
             else:
-                self.peg_origin[:2] = self.ring_state["peg_xy_m"]
+                self.peg_origin[:2] = self.task_state["peg_xy_m"]
                 self.sim.model.body_pos[self.peg_body_id] = self.peg_origin
             for name, ring in self.rings.items():
-                yaw = self.ring_state[f"{name}_ring_yaw_rad"]
+                yaw = self.task_state[f"{name}_ring_yaw_rad"]
                 self.sim.data.set_joint_qpos(
                     ring.joints[0],
                     [
                         *(
                             self.arena.table_top_abs
                             + [
-                                *self.ring_state[f"{name}_ring_xy_m"],
+                                *self.task_state[f"{name}_ring_xy_m"],
                                 BOARD_HEIGHT_M + RING_HALF_HEIGHT_M + 0.001,
                             ]
                         ),
@@ -373,10 +375,10 @@ class RingOnPeg(ShakeBenchTask):
                     ],
                 )
             self._settle()
-        self.sim.forward()
-        self.deck_driver.reset_trace()
-        self.table_imu_provider.reset(self.sim, timestamp_s=float(self.sim.data.time))
+
+    def _reset_task_metrics(self):
         self._success, self._stage, self._candidate_since, self._conditions = False, 0, None, {}
+        self._last_supported_at = {}
 
     def _settle(self):
         """Settle the support and ring with robot joints fixed, before the clock starts."""
@@ -413,8 +415,17 @@ class RingOnPeg(ShakeBenchTask):
             raise RuntimeError("ring reset did not settle within 5 simulation seconds")
         data.qvel[:], data.qacc_warmstart[:], data.time = 0, 0, 0
 
-    def _record_post_physics_metrics(self, sample_time_s, policy_step=False):
-        self._conditions = {name: self._success_conditions(name) for name in RINGS}
+    def _score_sample(self, sample, policy_step=False):
+        sample_time_s = sample.time
+        self._conditions = {name: self._success_conditions(name, sample=sample) for name in RINGS}
+        for name, conditions in self._conditions.items():
+            if not all(conditions[key] for key in ("threaded", "upright", "seated", "released", "stable")):
+                self._last_supported_at.pop(name, None)
+            elif conditions["on_peg"] and conditions["supported"]:
+                self._last_supported_at[name] = sample_time_s
+            elif sample_time_s - self._last_supported_at.get(name, -np.inf) <= SUPPORT_GAP_TOLERANCE_S + 1e-12:
+                # The contact solver can briefly report zero load while a released ring remains seated.
+                conditions["on_peg"] = conditions["supported"] = True
         if self._success:
             return
         ordered = list(self._conditions.values())
@@ -433,12 +444,13 @@ class RingOnPeg(ShakeBenchTask):
         else:
             self._candidate_since = None
 
-    def _success_conditions(self, name):
-        model, data = self.sim.model._model, self.sim.data._data
+    def _success_conditions(self, name, sample=None):
+        sample = self.capture_physics_sample() if sample is None else sample
+        model, data = sample.model, sample
         ring = self.rings[name]
         body_id = self.ring_body_ids[name]
         geom_ids = self.ring_geom_ids[name]
-        pose = pose_twist_in_frame(self.sim, ring.root_body, "ring_peg")
+        pose = pose_twist_in_frame(sample.view, ring.root_body, "ring_peg")
         rotation = data.xmat[body_id].reshape(3, 3).T @ data.xmat[self.peg_body_id].reshape(3, 3)
         axis = rotation[:, 2]
         peg_in_ring = -rotation @ pose.position_m
@@ -477,7 +489,7 @@ class RingOnPeg(ShakeBenchTask):
             if other in self.robot_geom_ids and contact.dist <= 0.001:
                 released = False
             if other in all_support_ids:
-                mujoco.mj_contactForce(model, data, index, force)
+                contact_force(model, data, index, force)
                 any_support_force += max(0.0, force[0])
                 if other in support_ids:
                     support_force += max(0.0, force[0])
@@ -498,25 +510,19 @@ class RingOnPeg(ShakeBenchTask):
             ),
         }
 
-    def _get_observations(self, force_update=False):
-        obs = super()._get_observations(force_update=force_update)
-        obs.update(self.table_imu_provider.observation(self.sim))
+    def _get_task_observations(self):
+        obs = {}
         for prefix, body in [(f"{name}_ring", ring.root_body) for name, ring in self.rings.items()] + [
             ("peg", "ring_peg")
         ]:
             pose = pose_twist_in_frame(self.sim, body, self.robot_base_body_name)
             obs[f"{prefix}_pos_robot_base"] = pose.position_m
             obs[f"{prefix}_quat_wxyz_robot_base"] = pose.quaternion_wxyz
-        assert_policy_observation_is_clean(obs)
         return obs
 
-    def observation_contract(self):
-        contract = {key: dict(POLICY_FIELD_CONTRACT[key]) for key in self.table_imu_provider.policy_keys}
+    def _task_observation_contract(self):
+        contract = {}
         for key, shape, units, frame in (
-            ("robot0_joint_pos", (7,), "rad", "robot_base"),
-            ("robot0_joint_vel", (7,), "rad/s", "robot_base"),
-            ("robot0_gripper_qpos", (2,), "m", "gripper"),
-            ("robot0_gripper_qvel", (2,), "m/s", "gripper"),
             *((f"{prefix}_pos_robot_base", (3,), "m", "robot_base") for prefix in ("large_ring", "small_ring", "peg")),
             *(
                 (f"{prefix}_quat_wxyz_robot_base", (4,), "unit quaternion wxyz", "robot_base")
@@ -524,26 +530,20 @@ class RingOnPeg(ShakeBenchTask):
             ),
         ):
             contract[key] = {"shape": shape, "dtype": "float64", "units": units, "frame": frame}
-        return {
-            key: {
-                **value,
-                "time": "delayed acquisition window" if key.startswith("table_imu") else "current control step",
-            }
-            for key, value in contract.items()
-        }
+        return contract
 
     def get_policy_task_context(self):
         return {
             "task_type": "ring_on_peg",
-            "version": self.ring_state["task"]["version"],
+            "version": self.task_state["task"]["version"],
             "scoreable": False,
-            "initial_phase": self.ring_state.get("initial_phase", "raw"),
+            "initial_phase": self.task_state.get("initial_phase", "raw"),
             "large_ring_peg_offset_xy_m": (
                 (
-                    np.asarray(self.ring_state["large_ring_xy_m"], dtype=float)
-                    - np.asarray(self.ring_state["peg_xy_m"], dtype=float)
+                    np.asarray(self.task_state["large_ring_xy_m"], dtype=float)
+                    - np.asarray(self.task_state["peg_xy_m"], dtype=float)
                 ).tolist()
-                if self.ring_state.get("initial_phase") == "middle"
+                if self.task_state.get("initial_phase") == "middle"
                 else None
             ),
             "rings": deepcopy(RINGS),
@@ -558,11 +558,12 @@ class RingOnPeg(ShakeBenchTask):
             "peg_height_m": PEG_HEIGHT_M,
             "peg_free_on_table": self.free_peg,
             "hold_duration_s": HOLD_DURATION_S,
+            "support_gap_tolerance_s": SUPPORT_GAP_TOLERANCE_S,
             "hole_penetration_tolerance_m": HOLE_PENETRATION_TOLERANCE_M,
             "geometry_profile": self.geometry_profile["profile_id"],
         }
 
-    def get_metrics(self):
+    def _get_task_metrics(self):
         return {
             "success": {
                 "passed": bool(self._success),
@@ -577,7 +578,7 @@ register_task(
     TaskDefinition(
         env_factory=RingOnPeg,
         normalize_state=validate_state,
-        env_kwargs=lambda state: {"ring_state": state},
+        env_kwargs=lambda state: {"task_state": state},
         describe=lambda state: {
             "task_id": "ring_on_peg",
             "instruction": "Stack the blue large ring, then the yellow small ring on the wooden peg.",

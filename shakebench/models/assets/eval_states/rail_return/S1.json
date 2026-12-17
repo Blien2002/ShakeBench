@@ -1,0 +1,475 @@
+{
+  "generator": {
+    "arm_starts": "handoff",
+    "count_per_variant": 40,
+    "panel_chains": false,
+    "scenarios": [
+      "S1"
+    ],
+    "seed": 2026120150,
+    "tasks": [
+      "rail_return"
+    ],
+    "worlds_per_model": 1
+  },
+  "scenario": "S1",
+  "scenario_catalog_version": "canonical_v3",
+  "schema_id": "shakebench.generated_states",
+  "schema_version": 2,
+  "scoreable": false,
+  "split": "eval",
+  "states": [
+    {
+      "excitation_seed": 143243297,
+      "imu_seed": 3923083752,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00000",
+      "station_position_m": -0.06666528842909833,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.3798102710459713,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.07864733223553311,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 381606624,
+      "imu_seed": 1304869979,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00001",
+      "station_position_m": 0.06770063549484746,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.14005743794397363,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.08869908881098969,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 2229975056,
+      "imu_seed": 826843427,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00002",
+      "station_position_m": -0.010059300362132553,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.3909389895338995,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.11519729547146378,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 652113309,
+      "imu_seed": 748949880,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00003",
+      "station_position_m": 0.05704439335854192,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.3420617782555393,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.09443005823755499,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 2083194102,
+      "imu_seed": 393284926,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00004",
+      "station_position_m": -0.05536456221021118,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.012690627568269552,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.07766538072928525,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 1016337054,
+      "imu_seed": 1574227660,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00005",
+      "station_position_m": 0.05254888305701693,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.2812263525542047,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.0973918198321575,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 2908553215,
+      "imu_seed": 1380050475,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00006",
+      "station_position_m": -0.025648660706760133,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.18526200921024255,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.10629066717261543,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 2203275784,
+      "imu_seed": 84650154,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00007",
+      "station_position_m": 0.07131298065876358,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.39831722937245995,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.055606240023597556,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 3550490383,
+      "imu_seed": 280626787,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00008",
+      "station_position_m": -0.07491083909917536,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.31905184174664136,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.07470982848356299,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 659184380,
+      "imu_seed": 1505962031,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00009",
+      "station_position_m": 0.05164231703489473,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.23102384839643852,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.09105029123271509,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 408678192,
+      "imu_seed": 144940171,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00010",
+      "station_position_m": -0.050720004653096666,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.305172879474891,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.11002108135521843,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 2464022961,
+      "imu_seed": 2391933186,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00011",
+      "station_position_m": 0.02426005311872602,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.13431068517268308,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.1099721716867015,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 2133069146,
+      "imu_seed": 995476144,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00012",
+      "station_position_m": -0.04051432694253423,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.39701052502839623,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.11734103544840593,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 2688339627,
+      "imu_seed": 2179239874,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00013",
+      "station_position_m": 0.05831690059866124,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.02383636537979994,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.0943604781137759,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 4126016700,
+      "imu_seed": 1508056264,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00014",
+      "station_position_m": -0.03030553274583693,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.13429485928345014,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.09947149077014587,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 24325202,
+      "imu_seed": 1129588203,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00015",
+      "station_position_m": 0.054575873884448324,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.4239509548744484,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.07638199652600666,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 1934938065,
+      "imu_seed": 1415823846,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00016",
+      "station_position_m": -0.051455406455171805,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.1847826708066097,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.09772067835945483,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 3181112602,
+      "imu_seed": 1382283048,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00017",
+      "station_position_m": 0.06967067435863478,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.4306307563492524,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.058456704514188995,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 2480948996,
+      "imu_seed": 187301537,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00018",
+      "station_position_m": -0.03398658060187665,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.3617573243073062,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.11015143697656338,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 1174482202,
+      "imu_seed": 3712909510,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00019",
+      "station_position_m": 0.03684349057813345,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.3652281726063096,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.1003544301069572,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 2813969866,
+      "imu_seed": 1695980908,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00020",
+      "station_position_m": -0.07111290436677314,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.42559166675962956,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.07438675971791325,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 3577308999,
+      "imu_seed": 2673092635,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00021",
+      "station_position_m": 0.06481400706970414,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.3610423331085112,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.08172545849916174,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 1594020636,
+      "imu_seed": 1860307567,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00022",
+      "station_position_m": -0.03466251807853609,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": 0.3514557070189771,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.08956857439427546,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 59752336,
+      "imu_seed": 8309002,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00023",
+      "station_position_m": 0.06659758200900609,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.12097676127798684,
+      "train_heading_rad": 0.0,
+      "train_mass_kg": 0.2,
+      "train_position_m": -0.09610532973527239,
+      "wheel_rail_friction": 0.12
+    },
+    {
+      "excitation_seed": 1489090264,
+      "imu_seed": 895680636,
+      "split": "eval",
+      "state_id": "rail_return-default-eval-S1-s2026120150-00024",
+      "station_position_m": -0.061051360420884535,
+      "t0_s": 0.0,
+      "task": {
+        "task_type": "rail_return",
+        "version": 13
+      },
+      "track_yaw_rad": -0.31684644817252794,
+      "train_heading_rad": 3.141592653589793,
+      "train_mass_kg": 0.2,
+      "train_position_m": 0.09981791731060265,
+      "wheel_rail_friction": 0.12
+    }
+  ],
+  "variant_by_state": {
+    "rail_return-default-eval-S1-s2026120150-00000": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00001": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00002": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00003": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00004": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00005": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00006": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00007": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00008": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00009": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00010": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00011": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00012": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00013": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00014": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00015": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00016": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00017": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00018": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00019": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00020": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00021": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00022": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00023": "rail_return/default",
+    "rail_return-default-eval-S1-s2026120150-00024": "rail_return/default"
+  }
+}

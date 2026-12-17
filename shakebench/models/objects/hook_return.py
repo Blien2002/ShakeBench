@@ -1,21 +1,23 @@
-"""Open U hook assembled from convex capsules; the mouth contains no collision hull."""
+"""Handheld tools for retrieving and pushing the shared wooden pedestal."""
 
-import xml.etree.ElementTree as ET
+from functools import lru_cache
 
 import numpy as np
-from robosuite.utils.mjcf_utils import array_to_string
 
-from shakebench.models.objects.hook_return_visuals import add_hook_visuals
+from shakebench.models.objects.mjcf import load_task_mjcf
 
+# Model parameters
 HOOK_RADIUS_M = 0.032
 WIRE_RADIUS_M = 0.007
 GRASP_LOCAL_M = np.array([-0.235, -HOOK_RADIUS_M, 0.0])
 TOOL_MASS_KG = 0.110
 GRIP_HALF_SIZE_M = np.array([0.029, 0.014, 0.012])
+
 # Keep the rear capsule cap inside the sealed grip; no protruding rear shaft.
 HANDLE_LENGTH_M = -GRASP_LOCAL_M[0] + GRIP_HALF_SIZE_M[0] - WIRE_RADIUS_M
 
 
+# Public API
 def tool_segments():
     """Return steel capsule axes and a conservative grip bound; the mouth faces -x."""
     angles = np.linspace(-np.pi / 2, np.pi / 2, 13)
@@ -58,37 +60,43 @@ def resting_tool_pose(yaw_rad=0.0):
 
 
 def add_hook_tool(asset, worldbody):
-    """A single passive free body, with a rubber grip and steel shaft/arc."""
-    body = ET.SubElement(worldbody, "body", name="hook_return_tool")
-    ET.SubElement(body, "freejoint", name="hook_return_tool_joint")
-    names = []
-    for index, (a, b, radius) in enumerate(tool_segments()):
-        name = f"hook_return_tool_{index}"
-        names.append(name)
-        geom = ET.SubElement(
-            body,
-            "geom",
-            name=name,
-            type="capsule",
-            fromto=array_to_string(np.r_[a, b]),
-            size=str(radius),
-            mass=str(0.055 if index == 0 else 0.025 if index == 1 else 0.030 / 12),
-            rgba="0.11 0.16 0.20 1" if index == 1 else "0.65 0.72 0.78 1",
-            friction="0.7 0.005 0.0001",
-            group="0",
-        )
-        if index == 1:
-            geom.attrib.pop("fromto")
-            geom.set("type", "box")
-            geom.set("pos", array_to_string(GRASP_LOCAL_M))
-            geom.set("size", array_to_string(GRIP_HALF_SIZE_M))
-    add_hook_visuals(
-        asset,
-        body,
-        length=HANDLE_LENGTH_M,
-        bend_radius=HOOK_RADIUS_M,
-        wire_radius=WIRE_RADIUS_M,
-        grasp=GRASP_LOCAL_M,
-        grip_half_size=GRIP_HALF_SIZE_M,
-    )
-    return names
+    """Load the passive hook and its fixed rubber/steel render geometry."""
+    return _add_tool("hook_return/model.xml", asset, worldbody)
+
+
+def add_u_pusher(asset, worldbody):
+    """Attach the centered pusher with its U opening facing local +x."""
+    return _add_tool("peg_push/model.xml", asset, worldbody)
+
+
+@lru_cache(maxsize=1)
+def _u_pusher_footprint():
+    """Read the level tool's capsule axes, radii and grip box from the collision asset."""
+    body = load_task_mjcf("peg_push/model.xml").worldbody.find("body")
+    capsules = body.findall("geom[@type='capsule'][@group='0']")
+    axes = np.array([np.fromstring(g.attrib["fromto"], sep=" ").reshape(2, 3)[:, :2] for g in capsules])
+    delta = axes[:, 1] - axes[:, 0]
+    radii = np.array([float(g.attrib["size"]) for g in capsules])
+    grip = body.find("geom[@name='u_pusher_grip']")
+    center, half_size = (np.fromstring(grip.attrib[attr], sep=" ")[:2] for attr in ("pos", "size"))
+    return axes[:, 0], delta, np.sum(delta**2, axis=1), radii, center, half_size
+
+
+def u_pusher_clearance_xy(local_xy):
+    """Planar distance in metres from a point in tool coordinates to its occupied footprint."""
+    starts, delta, lengths_sq, radii, grip, half_size = _u_pusher_footprint()
+    offset = np.asarray(local_xy) - starts
+    along = np.clip(np.sum(offset * delta, axis=1) / lengths_sq, 0.0, 1.0)
+    steel_gap = np.min(np.linalg.norm(offset - along[:, None] * delta, axis=1) - radii)
+    grip_gap = np.linalg.norm(np.maximum(np.abs(local_xy - grip) - half_size, 0.0))
+    return max(0.0, min(steel_gap, grip_gap))
+
+
+def _add_tool(filename, asset, worldbody):
+    source = load_task_mjcf(filename)
+    body = source.worldbody.find("body")
+    for item in source.asset:
+        if asset.find(f"{item.tag}[@name='{item.get('name')}']") is None:
+            asset.append(item)
+    worldbody.append(body)
+    return [geom.get("name") for geom in body.findall("geom") if geom.get("group") == "0"]

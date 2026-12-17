@@ -1,0 +1,1862 @@
+{
+  "schema_id": "shakebench.generated_states",
+  "schema_version": 2,
+  "split": "eval",
+  "scoreable": false,
+  "states": [
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00000",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.12606596087905242,
+        -0.11554451938564822
+      ],
+      "cup_xy_m": [
+        -0.1988354172017764,
+        0.1478618940364403
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 29483229,
+      "imu_seed": 4190948517,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00001",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.14727272736577116,
+        -0.06363894373597499
+      ],
+      "cup_xy_m": [
+        -0.1711068039269976,
+        0.10087498266702093
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 435709044,
+      "imu_seed": 3222700656,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00002",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.15474834559215353,
+        -0.10770243100052176
+      ],
+      "cup_xy_m": [
+        -0.08876686223505231,
+        0.1546092145577181
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 4013414969,
+      "imu_seed": 237096498,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00003",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.15231314482726308,
+        -0.0994427090910443
+      ],
+      "cup_xy_m": [
+        -0.16146125764729105,
+        0.13146545427613035
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 519782837,
+      "imu_seed": 1153563028,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00004",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.09235097338889922,
+        -0.06245105451560734
+      ],
+      "cup_xy_m": [
+        -0.14888831035814215,
+        0.10790771721011813
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 203038252,
+      "imu_seed": 953710976,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00005",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.09729284619959637,
+        -0.10830798699568961
+      ],
+      "cup_xy_m": [
+        -0.1745415489728385,
+        0.1657696705707798
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 231333415,
+      "imu_seed": 476642684,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00006",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.11882057388011269,
+        -0.11803446070007255
+      ],
+      "cup_xy_m": [
+        -0.12942868118681455,
+        0.18758741946909166
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 595188426,
+      "imu_seed": 161556176,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00007",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.10322201360388686,
+        -0.08412655194810129
+      ],
+      "cup_xy_m": [
+        -0.1209094113222126,
+        0.1555292141545629
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1249969896,
+      "imu_seed": 2580526224,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00008",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.07554925799080134,
+        -0.053537531820703185
+      ],
+      "cup_xy_m": [
+        -0.15207060128192756,
+        0.16094816813098173
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 999539935,
+      "imu_seed": 6038147,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00009",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.09999470346410452,
+        -0.12127115818427989
+      ],
+      "cup_xy_m": [
+        -0.17620866311406128,
+        0.14325692143202567
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 577057267,
+      "imu_seed": 105630079,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00010",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.14711105936575072,
+        -0.13957600412273755
+      ],
+      "cup_xy_m": [
+        -0.10153352227479116,
+        0.14235340850715913
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 194629321,
+      "imu_seed": 2438229662,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00011",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.10067258743710873,
+        -0.1259523328867528
+      ],
+      "cup_xy_m": [
+        -0.17352693977916037,
+        0.12883851882788155
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2990327668,
+      "imu_seed": 4058885679,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00012",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.0781838873611387,
+        -0.08286695767437728
+      ],
+      "cup_xy_m": [
+        -0.08405541218347543,
+        0.1786566676862058
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 111886268,
+      "imu_seed": 61801216,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00013",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.07443174578418224,
+        -0.0504268650947724
+      ],
+      "cup_xy_m": [
+        -0.13538023338639593,
+        0.10565595847900809
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2478372612,
+      "imu_seed": 1762400991,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00014",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.15624395849966718,
+        -0.05148751722280026
+      ],
+      "cup_xy_m": [
+        -0.09154264367627911,
+        0.12765400599823462
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 43613208,
+      "imu_seed": 2085230368,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00015",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1428477516308536,
+        -0.08826734566291278
+      ],
+      "cup_xy_m": [
+        -0.10369251708535561,
+        0.11164187890657477
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 554471024,
+      "imu_seed": 3215025290,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00016",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.13234650024305192,
+        -0.12913705935051206
+      ],
+      "cup_xy_m": [
+        -0.1457218865873762,
+        0.183548437759937
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1586657873,
+      "imu_seed": 2390745055,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00017",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.14740740474094172,
+        -0.07937941136785828
+      ],
+      "cup_xy_m": [
+        -0.1320791231381282,
+        0.1574665834345486
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2035409522,
+      "imu_seed": 934041270,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00018",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.06328611388415194,
+        -0.1258067936241054
+      ],
+      "cup_xy_m": [
+        -0.10712050564184405,
+        0.18332770140808555
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 908406253,
+      "imu_seed": 1980920189,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00019",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.10525413274078106,
+        -0.12058806466129145
+      ],
+      "cup_xy_m": [
+        -0.1194351650952766,
+        0.16402915898698867
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2270684783,
+      "imu_seed": 1818481566,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00020",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.13398974859505855,
+        -0.06734325584863855
+      ],
+      "cup_xy_m": [
+        -0.08896224073401447,
+        0.13671823923938406
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 506169635,
+      "imu_seed": 2864452035,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00021",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.09531483042547975,
+        -0.11360466199616302
+      ],
+      "cup_xy_m": [
+        -0.13454600586770626,
+        0.1350339029531012
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3998453849,
+      "imu_seed": 1925991891,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00022",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.06882959616608401,
+        -0.1049209390341811
+      ],
+      "cup_xy_m": [
+        -0.19750985393068318,
+        0.17674324930832952
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1659804575,
+      "imu_seed": 2744347188,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00023",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.0836752498596326,
+        -0.08253497286532946
+      ],
+      "cup_xy_m": [
+        -0.1092704567853026,
+        0.15933779400219003
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3772202590,
+      "imu_seed": 3680708962,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-ping_pong-S4-eval-2026112832-00024",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.09883340992510245,
+        -0.055917627461729666
+      ],
+      "cup_xy_m": [
+        -0.1721549878217188,
+        0.18748600490081574
+      ],
+      "ball_mass_kg": 0.0027,
+      "ball_sliding_friction": 0.25,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 4215955213,
+      "imu_seed": 4147084392,
+      "t0_s": 0.0,
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00000",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.07017010830336792,
+        -0.05124792686081657
+      ],
+      "cup_xy_m": [
+        -0.19345385613767263,
+        0.15517859564346928
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3550938978,
+      "imu_seed": 1627756420,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00001",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.06640997226518783,
+        -0.07195634459844287
+      ],
+      "cup_xy_m": [
+        -0.1861055143930066,
+        0.1539820581563381
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2679455257,
+      "imu_seed": 3461854108,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00002",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.08046075491178029,
+        -0.10793404498994585
+      ],
+      "cup_xy_m": [
+        -0.17292496538306576,
+        0.10116567575401378
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2860038087,
+      "imu_seed": 1037803326,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00003",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.10709239197536416,
+        -0.08197612353482256
+      ],
+      "cup_xy_m": [
+        -0.1360468351255265,
+        0.18854933909937627
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3443209515,
+      "imu_seed": 633641885,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00004",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1585960604636615,
+        -0.11697268986126169
+      ],
+      "cup_xy_m": [
+        -0.17195174381541936,
+        0.15528386169326458
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3423463802,
+      "imu_seed": 3480870070,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00005",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.11634408301809197,
+        -0.08240913214878952
+      ],
+      "cup_xy_m": [
+        -0.09179265625250049,
+        0.10267407374057999
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1295749566,
+      "imu_seed": 4231439496,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00006",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.14990400558803701,
+        -0.11660805759766067
+      ],
+      "cup_xy_m": [
+        -0.13069808415318862,
+        0.15096094940979443
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1825178401,
+      "imu_seed": 2204235743,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00007",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.07441691384378295,
+        -0.0684361931265618
+      ],
+      "cup_xy_m": [
+        -0.1724391726563045,
+        0.16918901634431188
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1772156536,
+      "imu_seed": 3944238271,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00008",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.06564215166255152,
+        -0.06814761662606003
+      ],
+      "cup_xy_m": [
+        -0.1614205769538581,
+        0.14085153241036133
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2149550251,
+      "imu_seed": 4040124044,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00010",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.11472541219675311,
+        -0.08200885569581795
+      ],
+      "cup_xy_m": [
+        -0.14489672163745318,
+        0.1594047919093515
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1561890657,
+      "imu_seed": 1886597584,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00011",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.10025523878397546,
+        -0.06112528771102543
+      ],
+      "cup_xy_m": [
+        -0.12525724610194172,
+        0.13737542840013192
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3439526335,
+      "imu_seed": 839271705,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00012",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.06734527039565197,
+        -0.09933966293159206
+      ],
+      "cup_xy_m": [
+        -0.10170508718823175,
+        0.1682404216883385
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2757351229,
+      "imu_seed": 317434207,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00013",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.11444422138025434,
+        -0.07949164698590576
+      ],
+      "cup_xy_m": [
+        -0.15680506432543065,
+        0.1094377690602401
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3123413677,
+      "imu_seed": 2886387978,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00014",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.07445076784970436,
+        -0.05268251537054658
+      ],
+      "cup_xy_m": [
+        -0.16087455083246593,
+        0.11392602670590726
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3765561030,
+      "imu_seed": 1217463493,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00015",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1168925090653021,
+        -0.06490432297019695
+      ],
+      "cup_xy_m": [
+        -0.167189174383789,
+        0.14968385556103542
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3908854244,
+      "imu_seed": 3528540616,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00016",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1066268651295654,
+        -0.07409314347095045
+      ],
+      "cup_xy_m": [
+        -0.1032639515709704,
+        0.1332272998775054
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3532064081,
+      "imu_seed": 1427077262,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00017",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.14590918380726542,
+        -0.04519079261685492
+      ],
+      "cup_xy_m": [
+        -0.09429876024319192,
+        0.11903185726856957
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 378499455,
+      "imu_seed": 3188820471,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00018",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.08896594189700298,
+        -0.05997604352410496
+      ],
+      "cup_xy_m": [
+        -0.12485432268393726,
+        0.12820813027931163
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 324709841,
+      "imu_seed": 2698660671,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00019",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.0638160932097202,
+        -0.10903831507854514
+      ],
+      "cup_xy_m": [
+        -0.1724898805214278,
+        0.10578925832477555
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 4065206677,
+      "imu_seed": 490360381,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00020",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1508255067947853,
+        -0.0432489917465788
+      ],
+      "cup_xy_m": [
+        -0.10707669520358193,
+        0.1459237695269152
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 103569678,
+      "imu_seed": 1390395896,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00021",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.06592687810213371,
+        -0.1287116853623566
+      ],
+      "cup_xy_m": [
+        -0.09326475617870437,
+        0.1570730650705136
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 862744963,
+      "imu_seed": 149687899,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00022",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.06987968409442899,
+        -0.10198658908918755
+      ],
+      "cup_xy_m": [
+        -0.1388516741683683,
+        0.18451544489272487
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2262231108,
+      "imu_seed": 288159855,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00023",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.07776572685702822,
+        -0.05716600674591947
+      ],
+      "cup_xy_m": [
+        -0.15830762184321265,
+        0.1393424402613835
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2851699380,
+      "imu_seed": 3505411621,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00024",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.09713005353225429,
+        -0.042655492806862316
+      ],
+      "cup_xy_m": [
+        -0.0821204164065268,
+        0.14113838163621084
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1708231014,
+      "imu_seed": 892606641,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-tennis_ball-S4-eval-2026112832-00025",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.15711873268868767,
+        -0.055427595655368464
+      ],
+      "cup_xy_m": [
+        -0.17991279952428318,
+        0.17349168752894012
+      ],
+      "ball_mass_kg": 0.0574,
+      "ball_sliding_friction": 0.23,
+      "ball_rolling_friction_m": 0.00076725,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2101057048,
+      "imu_seed": 80199186,
+      "t0_s": 0.0,
+      "variant": "tennis_ball",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00000",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.10806181919530106,
+        -0.12810310110219192
+      ],
+      "cup_xy_m": [
+        -0.15828414787523748,
+        0.12440275398681216
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1008887702,
+      "imu_seed": 4046768141,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00001",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1330862289599025,
+        -0.08700795248931173
+      ],
+      "cup_xy_m": [
+        -0.08665328508023953,
+        0.17621105132052645
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1194733469,
+      "imu_seed": 750909662,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00002",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.09841787229208174,
+        -0.12479958062437797
+      ],
+      "cup_xy_m": [
+        -0.08879706424926861,
+        0.18578644362585656
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 791300149,
+      "imu_seed": 3612482545,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00003",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.09211918044840006,
+        -0.1328336599274986
+      ],
+      "cup_xy_m": [
+        -0.09616502666076601,
+        0.14254639244516212
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3401220689,
+      "imu_seed": 3542622103,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00004",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.07513713438325087,
+        -0.0604592701570701
+      ],
+      "cup_xy_m": [
+        -0.17787303964265974,
+        0.15414038600307645
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3281350866,
+      "imu_seed": 3094825321,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00005",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.15068618160046268,
+        -0.07192442588133026
+      ],
+      "cup_xy_m": [
+        -0.09535371589210064,
+        0.1723749112428604
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 209074050,
+      "imu_seed": 1366692716,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00006",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.12220533680679857,
+        -0.053973497168299814
+      ],
+      "cup_xy_m": [
+        -0.18598545915231146,
+        0.1084299910505112
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 971946309,
+      "imu_seed": 1583567169,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00007",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.08229251902080251,
+        -0.08550014195715083
+      ],
+      "cup_xy_m": [
+        -0.11518596355856568,
+        0.11156032159520647
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2141964227,
+      "imu_seed": 1028310119,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00008",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.06193542025066244,
+        -0.13000962418663892
+      ],
+      "cup_xy_m": [
+        -0.17186860441852866,
+        0.13040137341160407
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2234078657,
+      "imu_seed": 2929121866,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00009",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.13549190823171797,
+        -0.12081775267516229
+      ],
+      "cup_xy_m": [
+        -0.18608987878824096,
+        0.17210567934529428
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1544340655,
+      "imu_seed": 918227093,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00010",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1439398574607992,
+        -0.08636230321514257
+      ],
+      "cup_xy_m": [
+        -0.1619936294782032,
+        0.1736991887046751
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 294846374,
+      "imu_seed": 2562966711,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00011",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.13643465798043436,
+        -0.13046086255540465
+      ],
+      "cup_xy_m": [
+        -0.08658680823997218,
+        0.1830353348665135
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 279993376,
+      "imu_seed": 2812622236,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00013",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.11370635232308321,
+        -0.09862509136869971
+      ],
+      "cup_xy_m": [
+        -0.1781286927967194,
+        0.11926082359604959
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2182702323,
+      "imu_seed": 2359546872,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00014",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.10508132512984994,
+        -0.12016401440858515
+      ],
+      "cup_xy_m": [
+        -0.10061513487458229,
+        0.13049963021783356
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3647066015,
+      "imu_seed": 2834454495,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00015",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.096597717721381,
+        -0.05576825610448938
+      ],
+      "cup_xy_m": [
+        -0.08518913569691432,
+        0.13951888956766884
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1337307432,
+      "imu_seed": 2408447478,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00016",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1186782028553855,
+        -0.09256998430010291
+      ],
+      "cup_xy_m": [
+        -0.11436273420828379,
+        0.1206136776406631
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3534077593,
+      "imu_seed": 1101934096,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00018",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.0839578330286947,
+        -0.11037620849197322
+      ],
+      "cup_xy_m": [
+        -0.19668615082345495,
+        0.15157179225430845
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 3835716816,
+      "imu_seed": 2712975937,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00019",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1591190980769096,
+        -0.06854539547282139
+      ],
+      "cup_xy_m": [
+        -0.17954833004242654,
+        0.17511475489272704
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 4240365990,
+      "imu_seed": 4120468612,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00020",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.15343644675220788,
+        -0.07259367673510776
+      ],
+      "cup_xy_m": [
+        -0.12944060236130195,
+        0.1718010173815911
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1055219901,
+      "imu_seed": 3683250482,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00021",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.14628134285637298,
+        -0.09061960556794038
+      ],
+      "cup_xy_m": [
+        -0.08427084479034774,
+        0.1310073721162034
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2742885718,
+      "imu_seed": 569827299,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00023",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.14093660541844918,
+        -0.08399246410576017
+      ],
+      "cup_xy_m": [
+        -0.1280750936983319,
+        0.1069303522586846
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1707001426,
+      "imu_seed": 586873005,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00024",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.14784910962718104,
+        -0.04926675006886688
+      ],
+      "cup_xy_m": [
+        -0.13002846054599806,
+        0.18446714806944775
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1123627566,
+      "imu_seed": 1159685623,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00025",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1001175737510024,
+        -0.07413339349375982
+      ],
+      "cup_xy_m": [
+        -0.17504947516728178,
+        0.10631919271265597
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 1908281193,
+      "imu_seed": 3530505282,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00026",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.11252927246993011,
+        -0.0843256906261973
+      ],
+      "cup_xy_m": [
+        -0.09379299863170901,
+        0.10459276146201119
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 960083807,
+      "imu_seed": 2740798633,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    },
+    {
+      "state_id": "cup-trap-walnut_7-S4-eval-2026112832-00027",
+      "task": {
+        "task_type": "cup_trap",
+        "version": 1
+      },
+      "ball_xy_m": [
+        -0.1216679353771903,
+        -0.04157338068888858
+      ],
+      "cup_xy_m": [
+        -0.11909820672078021,
+        0.13410324484209338
+      ],
+      "ball_mass_kg": 0.05738,
+      "ball_sliding_friction": 0.3,
+      "ball_rolling_friction_m": 2e-05,
+      "cup_inner_radius_m": 0.04,
+      "excitation_seed": 2880215078,
+      "imu_seed": 2832480839,
+      "t0_s": 0.0,
+      "variant": "walnut_7",
+      "split": "eval"
+    }
+  ],
+  "variant_by_state": {
+    "cup-trap-ping_pong-S4-eval-2026112832-00000": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00001": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00002": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00003": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00004": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00005": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00006": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00007": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00008": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00009": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00010": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00011": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00012": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00013": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00014": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00015": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00016": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00017": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00018": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00019": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00020": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00021": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00022": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00023": "cup_trap/ping_pong",
+    "cup-trap-ping_pong-S4-eval-2026112832-00024": "cup_trap/ping_pong",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00000": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00001": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00002": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00003": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00004": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00005": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00006": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00007": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00008": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00010": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00011": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00012": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00013": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00014": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00015": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00016": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00017": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00018": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00019": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00020": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00021": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00022": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00023": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00024": "cup_trap/tennis_ball",
+    "cup-trap-tennis_ball-S4-eval-2026112832-00025": "cup_trap/tennis_ball",
+    "cup-trap-walnut_7-S4-eval-2026112832-00000": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00001": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00002": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00003": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00004": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00005": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00006": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00007": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00008": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00009": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00010": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00011": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00013": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00014": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00015": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00016": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00018": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00019": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00020": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00021": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00023": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00024": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00025": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00026": "cup_trap/walnut_7",
+    "cup-trap-walnut_7-S4-eval-2026112832-00027": "cup_trap/walnut_7"
+  },
+  "scenario": "S4",
+  "scenario_catalog_version": "canonical_v3"
+}

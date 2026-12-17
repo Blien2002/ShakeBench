@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <worldbody>
+    <geom friction="0.3 0.005 0.0001" type="box" size="0.09 0.08 0.006" pos="0 0 0.006" group="0" name="target_container_bottom" />
+    <geom friction="0.3 0.005 0.0001" type="box" size="0.004 0.08 0.0175" pos="-0.086 0 0.029500000000000002" group="0" name="target_container_wall_xneg" />
+    <geom friction="0.3 0.005 0.0001" type="box" size="0.004 0.08 0.0175" pos="0.086 0 0.029500000000000002" group="0" name="target_container_wall_xpos" />
+    <geom friction="0.3 0.005 0.0001" type="box" size="0.082 0.004 0.0175" pos="0 -0.076 0.029500000000000002" group="0" name="target_container_wall_yneg" />
+    <geom friction="0.3 0.005 0.0001" type="box" size="0.082 0.004 0.0175" pos="0 0.076 0.029500000000000002" group="0" name="target_container_wall_ypos" />
+  </worldbody>
+</mujoco>

@@ -15,7 +15,7 @@
   "modifications": [
     "Extract the ball geometry and texture/material, without the dog or scene.",
     "Namespace texture/material names and make the material matte.",
-    "Use literature radius 0.033 m, mass 0.0574 kg and inertia factor 0.55; see shared EdgeRescue physics.json for primary references.",
+    "Use literature radius 0.033 m, mass 0.0574 kg and inertia factor 0.55; see shared physics.json for primary references.",
     "CupTrap uses calibrated normal contact on its rigid table and retains task contact profiles for the cup and gripper; upstream bouncy defaults are not imported.",
     "Texture pixels are unchanged.",
     "Replace the heavy-load rolling proxy with Cross2015 light-load smooth-wood free rolling, using D=(1+k)*R*mu_R; phenolic contact remains an unmeasured transfer."
@@ -25,10 +25,10 @@
     "tennis_ball.png": "35071772f888547bb3b082e4c6db617772ff7614ed26a284a43e71b9ef51d6b6",
     "LICENSE": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
   },
-  "physics_specification": "../../edge_rescue/tennis_ball/physics.json",
+  "physics_specification": "physics.json",
   "physics_provenance": {
-    "source": "objects/edge_rescue/tennis_ball/physics.json",
+    "source": "objects/dm_control/tennis_ball/physics.json",
     "shared_at_runtime": true,
-    "note": "CupTrap reads the EdgeRescue asset directly; no independent physics snapshot."
+    "note": "CupTrap and EdgeRescue read the same physics.json in this source directory."
   }
 }

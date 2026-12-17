@@ -9,11 +9,22 @@ from typing import Any
 
 import numpy as np
 from robosuite.models.arenas.arena import Arena
-from robosuite.utils.mjcf_utils import new_geom, string_to_array
 
 from shakebench import models
 from shakebench.models import xml_path_completion
-from shakebench.physics.isolator import (
+from shakebench.models.objects.shakebench_objects import (
+    CANONICAL_TARGET_CONTAINER,
+    TARGET_CONTAINER_BOTTOM_THICKNESS_M,
+    TARGET_CONTAINER_CENTER_XY_M,
+    TARGET_CONTAINER_INNER_XY_M,
+    TARGET_CONTAINER_OUTER_XY_M,
+    TARGET_CONTAINER_WALL_HEIGHT_M,
+    TARGET_CONTAINER_WALL_THICKNESS_M,
+    make_target_bin,
+    make_target_container_geoms,
+    make_target_tray_geoms,
+)
+from shakebench.utils.simulation.isolator import (
     AXES,
     CANONICAL_WORKTABLE_DIMENSIONS_M,
     DEFAULT_ISOLATOR_CONFIG,
@@ -21,7 +32,7 @@ from shakebench.physics.isolator import (
     IsolatorParameters,
     derive_isolator_parameters,
 )
-from shakebench.scene.config import (
+from shakebench.utils.simulation.scene import (
     SceneVisualConfig,
     _fmt,
     _set_scene_visual_alpha,
@@ -38,31 +49,6 @@ ISOLATED_WORKTABLE_ROLE = "isolated_worktable"
 ISOLATOR_JOINT_NAMES = {axis: f"isolator_{axis}" for axis in AXES}
 #: Arena textures owned by the upstream robosuite package, not by ShakeBench.
 SHARED_TEXTURE_FILES = frozenset({"steel-brushed.png"})
-
-#: One bin is shared by every task variant.  These are the retired bin's
-#: dimensions, restored once the variant set dropped to mug/apple/can: the
-#: widest in-plane footprint is the mug at 92.0 x 62.9 mm, so the 164 x 144 mm
-#: inner rectangle keeps at least 72 mm on the tighter axis.  The 35 mm wall
-#: still blocks the rolling escape of a mug or an apple lying on its side
-#: (rolling radius ~32 mm) while staying shallow enough that a
-#: vibration-induced escape stays possible.  Objects taller than the wall
-#: (mug 72 mm, can 80 mm) rest on the bin floor and protrude: "inside" means
-#: the inner footprint plus floor support.
-TARGET_CONTAINER_CENTER_XY_M = (-0.10, 0.17)
-TARGET_CONTAINER_INNER_XY_M = (0.164, 0.144)
-TARGET_CONTAINER_WALL_THICKNESS_M = 0.008
-TARGET_CONTAINER_OUTER_XY_M = (0.18, 0.16)
-TARGET_CONTAINER_WALL_HEIGHT_M = 0.035
-TARGET_CONTAINER_BOTTOM_THICKNESS_M = 0.012
-
-CANONICAL_TARGET_CONTAINER = {
-    "center_xy_m": TARGET_CONTAINER_CENTER_XY_M,
-    "outer_xy_m": TARGET_CONTAINER_OUTER_XY_M,
-    "wall_thickness_m": TARGET_CONTAINER_WALL_THICKNESS_M,
-    "inner_xy_m": TARGET_CONTAINER_INNER_XY_M,
-    "wall_height_m": TARGET_CONTAINER_WALL_HEIGHT_M,
-    "bottom_thickness_m": TARGET_CONTAINER_BOTTOM_THICKNESS_M,
-}
 
 
 class ShakeBenchArenaError(ValueError):
@@ -120,7 +106,7 @@ class ShakeBenchArena(Arena):
         self,
         table_full_size=CANONICAL_WORKTABLE_DIMENSIONS_M,
         table_friction=(1.0, 0.005, 0.0001),
-        table_offset=(0.0, 0.0, 0.8),
+        table_offset=(0.11, 0.0, 0.299),
         isolator_config=None,
         visual=True,
         include_target_container=False,
@@ -298,7 +284,7 @@ class ShakeBenchArena(Arena):
         by the task assembly.  No body name is inferred by this helper.
         """
 
-        from shakebench.physics.deck import make_deck_xml_processor
+        from shakebench.utils.simulation.deck import make_deck_xml_processor
 
         handles = self.deck_body_handles
         if body_handles is not None:
@@ -360,81 +346,20 @@ class ShakeBenchArena(Arena):
             raise ShakeBenchArenaError("target container has already been added")
         center = _vector("center_xy_m", center_xy_m, 2)
         friction = _vector("friction", friction, 3, nonnegative=True)
-        outer_x, outer_y = TARGET_CONTAINER_OUTER_XY_M
-        inner_x, inner_y = TARGET_CONTAINER_INNER_XY_M
-        wall = TARGET_CONTAINER_WALL_THICKNESS_M
-        wall_height = TARGET_CONTAINER_WALL_HEIGHT_M
-        bottom_thickness = TARGET_CONTAINER_BOTTOM_THICKNESS_M
-        table_top_z = float(self.table_half_size[2])
-        bottom_z = table_top_z + bottom_thickness / 2.0
-        wall_z = table_top_z + bottom_thickness + wall_height / 2.0
-        x_half = outer_x / 2.0
-        y_half = outer_y / 2.0
-        wall_half = wall / 2.0
-        x_wall_offset = x_half - wall_half
-        y_wall_offset = y_half - wall_half
-        elements = {
-            "bottom": new_geom(
-                name="target_container_bottom",
-                type="box",
-                size=(x_half, y_half, bottom_thickness / 2.0),
-                pos=(center[0], center[1], bottom_z),
-                group=0,
-                friction=friction,
-            ),
-            "wall_xneg": new_geom(
-                name="target_container_wall_xneg",
-                type="box",
-                size=(wall_half, y_half, wall_height / 2.0),
-                pos=(center[0] - x_wall_offset, center[1], wall_z),
-                group=0,
-                friction=friction,
-            ),
-            "wall_xpos": new_geom(
-                name="target_container_wall_xpos",
-                type="box",
-                size=(wall_half, y_half, wall_height / 2.0),
-                pos=(center[0] + x_wall_offset, center[1], wall_z),
-                group=0,
-                friction=friction,
-            ),
-            "wall_yneg": new_geom(
-                name="target_container_wall_yneg",
-                type="box",
-                size=(inner_x / 2.0, wall_half, wall_height / 2.0),
-                pos=(center[0], center[1] - y_wall_offset, wall_z),
-                group=0,
-                friction=friction,
-            ),
-            "wall_ypos": new_geom(
-                name="target_container_wall_ypos",
-                type="box",
-                size=(inner_x / 2.0, wall_half, wall_height / 2.0),
-                pos=(center[0], center[1] + y_wall_offset, wall_z),
-                group=0,
-                friction=friction,
-            ),
-        }
+        elements = make_target_container_geoms(
+            center,
+            table_top_z=float(self.table_half_size[2]),
+            friction=friction,
+        )
         for element in elements.values():
             self.table_body.append(element)
         self.target_container_geom_names = {key: element.get("name") for key, element in elements.items()}
         if add_visual and visual_style == "bin":
             self._add_bin_visuals(elements)
         elif add_visual:
-            for key, element in elements.items():
-                visual_name = f"{element.get('name')}_visual"
-                visual = new_geom(
-                    name=visual_name,
-                    type="box",
-                    size=string_to_array(element.get("size")),
-                    pos=string_to_array(element.get("pos")),
-                    group=1,
-                    conaffinity=0,
-                    contype=0,
-                    rgba=(0.12, 0.14, 0.16, 0.78),
-                )
+            for key, visual in make_target_tray_geoms(elements).items():
                 self.table_body.append(visual)
-                self.target_container_geom_names[f"{key}_visual"] = visual_name
+                self.target_container_geom_names[f"{key}_visual"] = visual.get("name")
         self._target_container_added = True
         self._refresh_visual_geom_names()
         self.set_visual_layer(self.visual_layer_enabled)
@@ -446,14 +371,7 @@ class ShakeBenchArena(Arena):
         Import only its visuals and material; its free body is not needed.
         Matching each panel avoids overlapping corners and preserves physics.
         """
-        from robosuite.models.objects import Bin
-
-        container = Bin(
-            name="target_bin",
-            bin_size=(*TARGET_CONTAINER_OUTER_XY_M, TARGET_CONTAINER_WALL_HEIGHT_M),
-            wall_thickness=TARGET_CONTAINER_WALL_THICKNESS_M,
-            transparent_walls=False,
-        )
+        container = make_target_bin()
         self.merge_assets(container)
         parts = {
             "base": "bottom",
@@ -616,7 +534,7 @@ class ShakeBenchArena(Arena):
             },
         }
         if int(mujoco.mj_name2id(raw_model, mujoco.mjtObj.mjOBJ_BODY, "deck")) >= 0:
-            from shakebench.scene.config import audit_compiled_scene, scene_clearance_report
+            from shakebench.utils.simulation.scene import audit_compiled_scene, scene_clearance_report
 
             result["scene"] = audit_compiled_scene(sim_or_model, self.scene_config).to_dict()
             if hasattr(sim_or_model, "data") or hasattr(sim_or_model, "_data"):

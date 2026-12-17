@@ -1,15 +1,16 @@
 """Two-box wooden T, expanded decal, and projected geometry, in metres."""
 
-import xml.etree.ElementTree as ET
+# Imports
 from itertools import product
 
 import numpy as np
-from robosuite.models.objects import CompositeObject
-from scipy.spatial import ConvexHull
+from robosuite.utils.numba import jit_decorator
 
-from shakebench.models import xml_path_completion
+from shakebench.models.objects.mjcf import FixedMJCFObject
 
+# Model parameters
 HALF_HEIGHT_M = 0.01
+
 # Non-overlapping crossbar and stem: 150 x 150 x 20 mm, 30 mm stroke.
 RECTANGLES = (((0.0, 0.06), (0.075, 0.015)), ((0.0, -0.015), (0.015, 0.06)))
 DECAL_MARGIN_M = 0.008
@@ -17,6 +18,9 @@ CONTOUR_SAMPLE_SPACING_M = 0.002
 DECAL_RECTANGLES = tuple((center, tuple(np.asarray(size) + DECAL_MARGIN_M)) for center, size in RECTANGLES)
 TARGET_AREA_M2 = sum(4 * np.prod(size) for _, size in RECTANGLES)
 CORNERS = np.array(list(product((-1, 1), repeat=3)))
+BOX_CENTERS, BOX_SIZES = (np.array(values) for values in zip(*RECTANGLES))
+DECAL_CENTERS, DECAL_SIZES = (np.array(values) for values in zip(*DECAL_RECTANGLES))
+
 # Counterclockwise outline in the T body's xy frame.
 OUTLINE = np.array(
     [
@@ -31,116 +35,139 @@ OUTLINE = np.array(
     ]
 )
 
-
-def make_tee():
-    """A single free body; collision boxes carry mass, visuals carry wood texture."""
-    tee = CompositeObject(
-        "push_t_block",
-        total_size=[0.075, 0.075, HALF_HEIGHT_M],
-        geom_types=["box", "box"],
-        geom_names=["bar", "stem"],
-        geom_sizes=[[*size, HALF_HEIGHT_M] for _, size in RECTANGLES],
-        geom_locations=[[*center, 0] for center, _ in RECTANGLES],
-        locations_relative_to_center=True,
-        density=600.0,
-        rgba=[0.92, 0.82, 0.65, 1],
-    )
-    ET.SubElement(
-        tee.asset,
-        "texture",
-        name="push_t_light_wood",
-        type="2d",
-        file=xml_path_completion("textures/ambientcg_wood095_color_1k.png"),
-    )
-    # Physical-scale mapping keeps the grain size consistent across both boxes.
-    ET.SubElement(
-        tee.asset,
-        "material",
-        name="push_t_wood",
-        texture="push_t_light_wood",
-        texrepeat="6.25 12.5",
-        texuniform="true",
-        rgba="0.94 0.98 1 1",
-        emission="0",
-        specular="0.08",
-        shininess="0.12",
-    )
-    for geom in tee.get_obj().iter("geom"):
-        if geom.get("group") == "1":
-            geom.set("material", "push_t_wood")
-            geom.set("mass", "0")
-            geom.attrib.pop("rgba", None)
-    return tee
-
-
-def projected_geometry(position, rotation):
-    """Project all 16 box vertices into the target frame; retain the lowest z.
-
-    Convex hulls include the side faces when tilted.
-    """
-    polygons, lowest = [], float("inf")
-    for center, size in RECTANGLES:
-        vertices = (CORNERS * [*size, HALF_HEIGHT_M] + [*center, 0]) @ rotation.T + position
-        lowest = min(lowest, float(vertices[:, 2].min()))
-        points = vertices[:, :2]
-        polygons.append(points[ConvexHull(points).vertices])
-    return polygons, lowest
-
-
-def inside_decal(polygons):
-    """Check the projected block perimeter against the two expanded decal boxes."""
-    for polygon in polygons:
-        for start, end in zip(polygon, np.roll(polygon, -1, axis=0)):
-            count = max(1, int(np.ceil(np.linalg.norm(end - start) / CONTOUR_SAMPLE_SPACING_M)))
-            points = start + np.linspace(0, 1, count + 1)[:, None] * (end - start)
-            inside = np.zeros(len(points), dtype=bool)
-            for center, size in DECAL_RECTANGLES:
-                inside |= np.all(np.abs(points - center) <= np.asarray(size) + 1e-12, axis=1)
-            if not inside.all():
-                return False
-    return True
-
-
-def intersection(subject, clip):
-    """Sutherland-Hodgman intersection of two counterclockwise convex polygons."""
-    output = list(subject)
-    for a, b in zip(clip, np.roll(clip, -1, axis=0)):
-        if not output:
-            break
-        source, output = output, []
-        edge = b - a
-
-        def side(p):
-            delta = p - a
-            return edge[0] * delta[1] - edge[1] * delta[0]
-
-        previous = source[-1]
-        previous_side = side(previous)
-        for current in source:
-            current_side = side(current)
-            if (current_side >= 0) != (previous_side >= 0):
-                output.append(previous + (current - previous) * previous_side / (previous_side - current_side))
-            if current_side >= 0:
-                output.append(current)
-            previous, previous_side = current, current_side
-    return np.asarray(output).reshape(-1, 2)
-
-
-def area(polygon):
-    if len(polygon) < 3:
-        return 0.0
-    x, y = polygon.T
-    return float(abs(x @ np.roll(y, -1) - y @ np.roll(x, -1)) / 2)
-
-
 TARGET_POLYGONS = tuple(np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]]) * size + center for center, size in RECTANGLES)
 
 
+# Public API
+def make_tee():
+    """Load the free wooden T with its original collision and placement metadata."""
+    return FixedMJCFObject("push_t/model.xml", name="push_t_block")
+
+
+@jit_decorator
+def _side(ax, ay, bx, by, x, y):
+    return (bx - ax) * (y - ay) - (by - ay) * (x - ax)
+
+
+@jit_decorator
+def _project_box(position, rotation, center, size):
+    points = np.empty((8, 3))
+    order = np.arange(8)
+    lowest = np.inf
+    for i, corner in enumerate(CORNERS):
+        x, y, z = corner[0] * size[0] + center[0], corner[1] * size[1] + center[1], corner[2] * HALF_HEIGHT_M
+        for axis in range(3):
+            points[i, axis] = position[axis] + rotation[axis, 0] * x + rotation[axis, 1] * y + rotation[axis, 2] * z
+        lowest = min(lowest, points[i, 2])
+        j = i
+        while j:
+            a, b = order[j - 1], order[j]
+            if points[a, 0] < points[b, 0] or (points[a, 0] == points[b, 0] and points[a, 1] <= points[b, 1]):
+                break
+            order[j - 1], order[j] = b, a
+            j -= 1
+
+    # Two monotone chains produce a counterclockwise hull of the projected corners.
+    hull = np.empty((16, 2))
+    count = 0
+    for i in order:
+        x, y = points[i, :2]
+        while (
+            count >= 2
+            and _side(hull[count - 2, 0], hull[count - 2, 1], hull[count - 1, 0], hull[count - 1, 1], x, y) <= 0.0
+        ):
+            count -= 1
+        hull[count] = (x, y)
+        count += 1
+    lower = count
+    for i in order[-2::-1]:
+        x, y = points[i, :2]
+        while (
+            count > lower
+            and _side(hull[count - 2, 0], hull[count - 2, 1], hull[count - 1, 0], hull[count - 1, 1], x, y) <= 0.0
+        ):
+            count -= 1
+        hull[count] = (x, y)
+        count += 1
+    return hull[: count - 1].copy(), lowest
+
+
+@jit_decorator
+def projected_geometry(position, rotation):
+    """Project all 16 box vertices into the target frame; retain the lowest z."""
+    a, za = _project_box(position, rotation, BOX_CENTERS[0], BOX_SIZES[0])
+    b, zb = _project_box(position, rotation, BOX_CENTERS[1], BOX_SIZES[1])
+    return (a, b), min(za, zb)
+
+
+@jit_decorator
+def inside_decal(polygons):
+    """Check the projected block perimeter against the two expanded decal boxes."""
+    for polygon in polygons:
+        for i, start in enumerate(polygon):
+            dx, dy = polygon[(i + 1) % len(polygon)] - start
+            count = max(1, int(np.ceil(np.sqrt(dx * dx + dy * dy) / CONTOUR_SAMPLE_SPACING_M)))
+            for j in range(count + 1):
+                x, y = start[0] + (j / count) * dx, start[1] + (j / count) * dy
+                inside = False
+                for k in range(2):
+                    if (
+                        abs(x - DECAL_CENTERS[k, 0]) <= DECAL_SIZES[k, 0] + 1e-12
+                        and abs(y - DECAL_CENTERS[k, 1]) <= DECAL_SIZES[k, 1] + 1e-12
+                    ):
+                        inside = True
+                        break
+                if not inside:
+                    return False
+    return True
+
+
+@jit_decorator
+def intersection(subject, clip):
+    """Sutherland–Hodgman intersection of two counterclockwise convex polygons."""
+    capacity = len(subject) + len(clip)
+    source, output = np.empty((capacity, 2)), np.empty((capacity, 2))
+    source[: len(subject)] = subject
+    count = len(subject)
+    for i, a in enumerate(clip):
+        if count == 0:
+            break
+        b = clip[(i + 1) % len(clip)]
+        ax, ay = a
+        bx, by = b
+        px, py = source[count - 1]
+        prior_side = _side(ax, ay, bx, by, px, py)
+        written = 0
+        for x, y in source[:count]:
+            side = _side(ax, ay, bx, by, x, y)
+            if (side >= 0) != (prior_side >= 0) and side != 0 and prior_side != 0:
+                scale = prior_side / (prior_side - side)
+                output[written] = (px + (x - px) * scale, py + (y - py) * scale)
+                written += 1
+            if side >= 0:
+                output[written] = (x, y)
+                written += 1
+            px, py, prior_side = x, y, side
+        source, output = output, source
+        count = written
+    return source[:count].copy()
+
+
+@jit_decorator
+def area(polygon):
+    signed = 0.0
+    for i, (x, y) in enumerate(polygon):
+        nx, ny = polygon[(i + 1) % len(polygon)]
+        signed += x * ny - y * nx
+    return abs(signed) / 2
+
+
+@jit_decorator
 def coverage(polygons):
     """Intersection of projected solid T and target, divided by target area."""
-    shared = intersection(polygons[0], polygons[1])
-    covered = sum(
-        sum(area(intersection(p, target)) for p in polygons) - area(intersection(shared, target))
-        for target in TARGET_POLYGONS
-    )
-    return float(np.clip(covered / TARGET_AREA_M2, 0, 1))
+    a, b = polygons
+    shared = intersection(a, b)
+    covered = 0.0
+    for target in TARGET_POLYGONS:
+        covered += area(intersection(a, target)) + area(intersection(b, target)) - area(intersection(shared, target))
+    return min(1.0, max(0.0, covered / TARGET_AREA_M2))

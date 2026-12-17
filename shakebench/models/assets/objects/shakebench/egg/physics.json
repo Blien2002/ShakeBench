@@ -1,0 +1,64 @@
+{
+  "schema_id": "shakebench.object_physics",
+  "schema_version": 1,
+  "variant": "egg",
+  "physics_timestep_s": 0.0002,
+  "table_surface": "phenolic tabletop; no measurements of this exact material pair",
+  "status": "literature_reference_parameters_with_declared_contact_approximations",
+  "axes_m": [
+    0.02155,
+    0.02155,
+    0.02891
+  ],
+  "mass_kg": 0.05738,
+  "body_model": "shell-on hard-boiled hen egg approximated by a uniform rigid ellipsoid; cracking unresolved",
+  "inertia_basis": "Uniform ellipsoid m/5*(sum(axes^2)-axis^2), centered COM; derived approximation, not a measured tensor",
+  "contact": {
+    "sliding_friction": 0.3,
+    "rolling_friction_m": 0.00002,
+    "torsional_friction_m": 0.00002,
+    "sliding_basis": "Retained unmeasured nominal task value; no matching hard-boiled/phenolic data found",
+    "rolling_basis": "Retained unmeasured nominal task value",
+    "torsional_basis": "Retained unmeasured nominal task value",
+    "normal_basis": "Inherited task contact approximation; intact low-energy cooked-egg restitution uncalibrated"
+  },
+  "reference_bulk_properties": {
+    "mass_mean_kg": 0.05738,
+    "mass_reported_uncertainty_kg": 0.00435,
+    "length_mean_m": 0.05782,
+    "diameter_mean_m": 0.0431,
+    "condition": "Generic boiled category; Table3 cooking treatment not verified as exclusively15min hard-boiled",
+    "limitations": "Nominal representative dimensions/mass; dimensional uncertainty units and full treatment-specific rows unresolved"
+  },
+  "references": [
+    {
+      "url": "https://krishikosh.egranth.ac.in/server/api/core/bitstreams/f9528da1-061b-4de7-a057-fd6e14bb57b3/content",
+      "locator": "Vinayakumar2018 thesis, section4.2/Table3, discussion and summary",
+      "supports": "boiled reference mass57.38g and dimensions57.82x43.1mm; not confirmed exclusive hard-boiled subset"
+    },
+    {
+      "url": "https://doi.org/10.1088/1742-6596/1144/1/012104",
+      "supports": "real cooked-egg rotational experiment; no complete measured inertia tensor or rolling coefficient"
+    },
+    {
+      "url": "https://doi.org/10.57636/68.2023.1.8",
+      "supports": "shell tribology and post-boiling roughness changes; fragments/steel/PTFE and driven shell-shell tests do not calibrate whole cooked egg/phenolic"
+    }
+  ],
+  "uncalibrated_parameters": [
+    "phenolic_sliding_friction",
+    "rolling_resistance",
+    "torsional_resistance",
+    "normal_contact",
+    "center_of_mass",
+    "principal_inertia",
+    "asymmetric_shape",
+    "fracture"
+  ],
+  "fully_calibrated": false,
+  "limitations": [
+    "Reference-surface coefficients are priors, not measurements of the ShakeBench tabletop.",
+    "Ball coefficients are also reused for paper-cup contact as an uncalibrated task approximation; literature evidence does not establish cup or gripper contact.",
+    "No learned model, scripted target motion or task-success tuning is used."
+  ]
+}

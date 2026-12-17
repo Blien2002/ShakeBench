@@ -2,7 +2,7 @@
 
 from robosuite.wrappers.gym_wrapper import GymWrapper as RobosuiteGymWrapper
 
-from shakebench.tasks.privilege import PRIVILEGED_NAMESPACE
+from shakebench.utils.sensing.privilege import PRIVILEGED_NAMESPACE
 
 
 class GymWrapper(RobosuiteGymWrapper):

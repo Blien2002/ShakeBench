@@ -1,5 +1,4 @@
 {
-  "generator": "shakebench/scripts/generate_rail_return_textures.py",
   "source": "procedural; no external image",
   "board_size_m": [
     0.4,

@@ -25,5 +25,7 @@ jobs:
       - run: python -m pip install ".[gym]" build
       - run: python tools/check_package.py cli
       - run: python tools/check_package.py imports
+      - run: python -m shakebench.scripts.inspect_suite
+      - run: python -m shakebench.scripts.diagnose --task stack_bridge --steps 1
       - run: python -m build --wheel --outdir dist
-      - run: python tools/check_package.py wheel --wheel dist/shakebench-0.1.0-py3-none-any.whl
+      - run: python tools/check_package.py wheel --wheel dist/shakebench-1.0.0-py3-none-any.whl

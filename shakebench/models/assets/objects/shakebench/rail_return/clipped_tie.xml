@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="rail_return_clipped_tie">
+  <asset>
+    <texture name="rail_return_wood_bare_tex" type="2d" file="../../../textures/rail_return_wood_bare_board.png" />
+    <material name="rail_return_tie_wood_box_mat" rgba="1 1 1 1" specular="0.04" shininess="0.1" reflectance="0" texture="rail_return_wood_bare_tex" texrepeat="5 10" texuniform="true" />
+  </asset>
+  <worldbody>
+    <geom name="rail_return_clipped_tie" type="box" size="0.0368 0.0036 0.0012" material="rail_return_tie_wood_box_mat" group="1" contype="0" conaffinity="0" mass="0" />
+  </worldbody>
+</mujoco>

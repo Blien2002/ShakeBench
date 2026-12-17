@@ -1,541 +1,732 @@
-"""RLBench-inspired middle/left/right wine placement on the moving worktable.
+"""Two-slot bottle placement using the shared ShakeBench scene and lifecycle.
 
-Import this module to register the CPU task and its explicit development states.
-The rack is native MuJoCo geometry; both bottles reuse packaged RoboCasa assets.
+The XML assembly replaces the historical standalone C945 binary runtime.
+Task states and the released, supported, aligned 0.25-second success rule remain
+explicit; the common Panda controller, reset, stepping and IMU belong to the base.
 """
 
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from copy import deepcopy
-from numbers import Real
 
 import mujoco
 import numpy as np
-from robosuite.models.objects import MujocoXMLObject
-from robosuite.models.tasks import ManipulationTask
-from robosuite.utils.mjcf_utils import array_to_string
 
-from shakebench.environments.base import ShakeBenchTask
-from shakebench.models import xml_path_completion
-from shakebench.models.arenas import ShakeBenchArena
-from shakebench.models.objects.water_inertia import bottom_weighted_inertial
-from shakebench.models.objects.water_support import add_flat_water_sole
-from shakebench.models.objects.wine_rack import BOTTLE_AXIS_HEIGHT_M, SLOT_Y_M, VISUAL_REVISION, add_wine_rack
-from shakebench.scene.config import configure_scene_rendering
-from shakebench.scene.geometry import DEFAULT_GEOMETRY_PROFILE
-from shakebench.sensors.providers import POLICY_FIELD_CONTRACT
-from shakebench.tasks.metrics import collision_support_points_in_frame, pose_twist_in_frame
-from shakebench.tasks.privilege import assert_policy_observation_is_clean
-from shakebench.tasks.registry import TaskDefinition, register_state_loader, register_task
+from shakebench.environments.base import ShakeBenchEnv
+from shakebench.environments.registry import (
+    TaskDefinition,
+    register_state_loader,
+    register_task,
+    validate_common_state_fields,
+)
+from shakebench.models.objects.shakebench_objects import add_wine_rack_scene, make_wine_rack_bottle, wine_rack_config
+from shakebench.utils.evaluation.metrics import collision_support_points_in_frame
+from shakebench.utils.simulation.geometry import DEFAULT_GEOMETRY_PROFILE, CollisionSupport, analytic_departure_reason
+from shakebench.utils.simulation.sampling import ContactCalibration, contact_force
 
+CONFIG = wine_rack_config()
 TASK_TYPE = "wine_rack"
-TASK_VERSION = 10
-STATE_SCHEMA = "shakebench.wine_rack.states"
-SCHEMA_VERSION = 10
-SOURCE_URL = "https://github.com/MohitShridhar/RLBench/blob/peract/rlbench/tasks/place_wine_at_rack_location.py"
-# Match RLBench's variation indices. Left is +y when facing the rack from the Panda base.
-LOCATIONS = ("middle", "left", "right")
-BOTTLE_ASSETS = {"wine_3": "wine/wine_3", "bottled_water_16": "bottled_water/bottled_water_16"}
-BOTTLE_VARIANTS = tuple(BOTTLE_ASSETS)
-RACK_XY_M = (0.045, 0.0)
-# Tabletop-relative centre bounds; the full rack stays clear of starts and table edges.
-RACK_XY_MIN_M = (0.035, -0.08)
-RACK_XY_MAX_M = (0.135, 0.08)
-RACK_YAW_LIMIT_RAD = np.deg2rad(10.0)
-RACK_HALF_DEPTH_M = 0.15
-RACK_MIN_BOTTLE_Z_M = 0.020
-RACK_HEIGHT_M = 0.125
-# Approximate hardwood-frame mass and inertia about its center of mass.
-RACK_MASS_KG = 0.9
-RACK_COM_Z_M = 0.04
-RACK_INERTIA_KG_M2 = (0.008, 0.005, 0.012)
-SLOT_HALF_WIDTH_M = 0.046
+TASK_VERSION = 11
+STATE_SCHEMA = "shakebench.wine_c945.states"
+COMMON_VERSION = CONFIG["version"]
+LOCATIONS = ("left", "right")
+BOTTLE_VARIANTS = ("wine_3",)
+SCHEMA_VERSION = 1
+DEFAULT_BOTTLE_VARIANT = "wine_3"
+DEFAULT_LOCATION = "left"
+QUATERNION_NORM_ATOL = 1e-8
+DEFAULT_HORIZON = 900
+RACK_SLIDING_MU = 0.30
+CRADLE_SLIDING_MU = CONFIG["physics"]["rack"]["cradle_sliding_mu"]
+RESET_SETTLE_DURATION_S = 0.5
+HOLD_DURATION_S = 0.25
+SCORING_REVISION = "rail_supported_overhang"
 CONTAINMENT_TOLERANCE_M = 0.001
-SUCCESS_HOLD_S = 0.5
-BOTTLE_MASSES_KG = {"wine_3": 1.1, "bottled_water_16": 0.7}
-START_X_RANGE_M = (-0.25, -0.17)
-# Continuous robot-side rectangle; bottle walls stay at least 39 mm inside the table.
-START_Y_RANGE_M = (-0.22, 0.22)
-# Central starts occupied the old wrist home. Retract 17 cm at the same grip height.
-CENTRAL_START_Y_LIMIT_M = 0.15
-CENTRAL_START_ARM_QPOS_RAD = (0.0, -0.949306805, 0.0, -2.577436657, 0.0, 1.755381101, np.pi / 4)
+RELEASE_CONTACT_DISTANCE_M = 0.001
+SLOT_LOW_M = (-0.15, -0.046, 0.020)
+SLOT_HIGH_M = (0.15, 0.046, 0.125)
+ALIGNMENT_MAX_DEG = 15
+SUPPORT_FORCE_MIN_N = 0.05
+DEPARTURE_TOLERANCE_M = 0.0001
+INITIAL_POSES = ("upright", "lying", "leaning")
+SAMPLING_PROFILE = "wine_rack_resting_v1"
+RACK_XY_LOW_M = (0.15, -0.05)
+RACK_XY_HIGH_M = (0.16, 0.05)
+UPRIGHT_XY_LOW_M = (-0.065, -0.04)
+UPRIGHT_XY_HIGH_M = (-0.03, 0.04)
+LYING_XY_LOW_M = (-0.25, -0.24)
+LYING_XY_HIGH_M = (0.25, 0.24)
+LEANING_RACK_OFFSET_LOW_M = (-0.18, -0.09)
+LEANING_RACK_OFFSET_HIGH_M = (-0.11, 0.09)
+INITIAL_EDGE_MARGIN_M = 0.005
+INITIAL_LINEAR_SPEED_M_S = 0.002
+INITIAL_ANGULAR_SPEED_RAD_S = 0.02
+INITIAL_POSITION_DRIFT_M = 0.0005
+INITIAL_ROTATION_DRIFT_RAD = np.deg2rad(0.5)
+INITIAL_QUIET_S = 0.3
+INITIAL_MAX_SETTLE_S = 3.0
 
 
-def default_state(location="middle", bottle_variant="wine_3"):
-    """An upright bottle start; rack geometry and all randomness are explicit."""
-    if not isinstance(location, str) or location not in LOCATIONS:
-        raise ValueError("location must be middle, left or right")
-    if bottle_variant not in BOTTLE_VARIANTS:
-        raise ValueError(f"bottle_variant must be one of {BOTTLE_VARIANTS}")
+def state_variants(*, purpose="wm"):
+    """Balance rest poses and target slots for the glass bottle."""
+    if purpose not in ("wm", "il"):
+        raise ValueError("WineRack purpose must be wm or il")
+    poses = ("upright",) if purpose == "wm" else INITIAL_POSES
     return {
-        "state_id": f"wine-rack-{location}-000",
+        bottle: {
+            "strata": [
+                dict(bottle_variant=bottle, purpose=purpose, initial_pose=pose, location=slot)
+                for pose in poses
+                for slot in LOCATIONS
+            ]
+        }
+        for bottle in BOTTLE_VARIANTS
+    }
+
+
+def default_state(variant=DEFAULT_BOTTLE_VARIANT, *, location=DEFAULT_LOCATION):
+    """Return a complete deterministic v11 start for a bottle and target slot."""
+    if variant not in BOTTLE_VARIANTS:
+        raise ValueError(f"unsupported wine_rack bottle variant {variant!r}")
+    if location not in LOCATIONS:
+        raise ValueError(f"unsupported wine_rack slot {location!r}")
+    return {
+        "state_id": f"WINE_MINUS10_{variant}_UPRIGHT_INTERFACE",
         "task": {"task_type": TASK_TYPE, "version": TASK_VERSION},
+        "bottle_variant": variant,
         "location": location,
-        "bottle_variant": bottle_variant,
-        "object_xy_m": [-0.21, -0.19],
-        "rack_xy_m": list(RACK_XY_M),
-        "rack_yaw_rad": 0.0,
-        "object_yaw_rad": 0.0,
-        "excitation_seed": 0,
-        "imu_seed": 0,
+        "object_xy_m": [-0.05460360202273847, 0.0004712421108384948],
+        "object_z_table_m": 0.12900000356146513,
+        "object_quat_wxyz": [0.4291229835690669, 0.0, 0.0, -0.9032460711084119],
+        "rack_xy_m": [0.15948808407511067, -0.005914522020974963],
+        "rack_yaw_rad": -0.02244002766857027,
+        "excitation_seed": 771401,
+        "imu_seed": 771402,
         "t0_s": 0.0,
+        "origin": "accepted_A01_same_common_translation",
+        "common_version": COMMON_VERSION,
     }
 
 
 def validate_state(state):
-    """Accept recorded bottle/rack starts clear of each other and table edges."""
-    if isinstance(state, Mapping) and state.get("task") == {"task_type": TASK_TYPE, "version": 11}:
-        from shakebench.tasks.wine_c945 import normalize_state
-
-        return normalize_state(state)
-    required = set(default_state())
-    if not isinstance(state, Mapping) or not required <= set(state) or set(state) - required - {"split"}:
-        raise ValueError(f"wine rack state fields must match version {TASK_VERSION}")
-    if state["task"] != {"task_type": TASK_TYPE, "version": TASK_VERSION} or type(state["task"]["version"]) is not int:
-        raise ValueError(f"expected {TASK_TYPE} task version {TASK_VERSION}")
-    if not isinstance(state["state_id"], str) or not state["state_id"].strip():
-        raise ValueError("state_id must be nonempty")
-    if not isinstance(state["location"], str) or state["location"] not in LOCATIONS:
-        raise ValueError("location must be middle, left or right")
-    if state["bottle_variant"] not in BOTTLE_VARIANTS:
-        raise ValueError(f"bottle_variant must be one of {BOTTLE_VARIANTS}")
-    if "split" in state and state["split"] not in ("train", "eval"):
-        raise ValueError("split must be train or eval")
-    for key in ("object_xy_m", "rack_xy_m"):
-        xy = state[key]
-        if not isinstance(xy, (list, tuple, np.ndarray)) or np.shape(xy) != (2,):
-            raise ValueError(f"{key} must contain two finite numbers")
-    for key, values in (
-        ("object_xy_m", state["object_xy_m"]),
-        ("rack_xy_m", state["rack_xy_m"]),
-        ("object_yaw_rad", [state["object_yaw_rad"]]),
-        ("rack_yaw_rad", [state["rack_yaw_rad"]]),
-        ("t0_s", [state["t0_s"]]),
-    ):
-        if any(isinstance(v, (bool, np.bool_)) or not isinstance(v, Real) or not np.isfinite(v) for v in values):
-            raise ValueError(f"{key} must contain finite numbers")
-    xy = np.asarray(state["object_xy_m"], dtype=float)
-    rack_xy = np.asarray(state["rack_xy_m"], dtype=float)
-    if np.any(rack_xy < RACK_XY_MIN_M) or np.any(rack_xy > RACK_XY_MAX_M):
-        raise ValueError("rack_xy_m must lie in the rack-safe tabletop region")
-    if not START_X_RANGE_M[0] <= xy[0] <= START_X_RANGE_M[1] or not START_Y_RANGE_M[0] <= xy[1] <= START_Y_RANGE_M[1]:
-        raise ValueError("bottle start must lie in the rack-clear tabletop region")
-    if not -RACK_YAW_LIMIT_RAD <= state["rack_yaw_rad"] <= RACK_YAW_LIMIT_RAD:
-        raise ValueError("rack_yaw_rad must lie within +/-10 degrees")
-    if not -np.pi <= state["object_yaw_rad"] <= np.pi or state["t0_s"] < 0:
-        raise ValueError("object yaw or t0_s is outside its bounds")
-    for key in ("excitation_seed", "imu_seed"):
-        if type(state[key]) is not int or not 0 <= state[key] < 2**32:
-            raise ValueError(f"{key} must be an integer in [0, 2**32)")
+    """Validate and copy the explicit v11 poses, goal and random-stream fields."""
+    validate_common_state_fields(state)
+    if not isinstance(state, Mapping):
+        raise ValueError("wine_rack state must be a mapping")
+    if not {"object_xy_m", "object_quat_wxyz", "rack_xy_m"} <= set(state):
+        raise ValueError("wine_rack state must include explicit bottle and rack poses")
     result = deepcopy(dict(state))
-    result.update(
-        object_xy_m=xy.tolist(),
-        rack_xy_m=rack_xy.tolist(),
-        rack_yaw_rad=float(state["rack_yaw_rad"]),
-        object_yaw_rad=float(state["object_yaw_rad"]),
-        t0_s=float(state["t0_s"]),
-    )
+    task = result.get("task")
+    if (
+        not isinstance(task, Mapping)
+        or type(task.get("version")) is not int
+        or task != {"task_type": TASK_TYPE, "version": TASK_VERSION}
+    ):
+        raise ValueError("wine_rack state must declare task version 11")
+    variant = result.get("bottle_variant", result.get("variant"))
+    if variant not in BOTTLE_VARIANTS:
+        raise ValueError(f"unsupported wine_rack bottle variant {variant!r}")
+    if result.get("location") not in LOCATIONS:
+        raise ValueError("wine_rack location must be left or right")
+    for key, size in (("object_xy_m", 2), ("object_quat_wxyz", 4), ("rack_xy_m", 2)):
+        try:
+            array = np.asarray(result[key], dtype=float)
+        except (TypeError, ValueError):
+            raise ValueError(f"{key} must be a finite {size}-vector") from None
+        if array.shape != (size,) or not np.isfinite(array).all():
+            raise ValueError(f"{key} must be a finite {size}-vector")
+        result[key] = array.tolist()
+    if not np.isclose(np.linalg.norm(result["object_quat_wxyz"]), 1.0, atol=QUATERNION_NORM_ATOL):
+        raise ValueError("object_quat_wxyz must be a normalized wxyz quaternion")
+    for key in ("object_z_table_m", "rack_yaw_rad"):
+        value = result.get(key, None if key == "object_z_table_m" else 0.0)
+        if isinstance(value, bool):
+            raise ValueError(f"{key} must be finite")
+        try:
+            result[key] = float(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"{key} must be finite") from None
+        if not np.isfinite(result[key]):
+            raise ValueError(f"{key} must be finite")
+    result["bottle_variant"] = variant
+    result["common_version"] = COMMON_VERSION
+    result.setdefault("origin", "explicit_requested_reset")
+    result["t0_s"] = float(state["t0_s"])
+    if "purpose" in state or "initial_pose" in state:
+        if state.get("purpose") not in ("wm", "il") or state.get("initial_pose") not in INITIAL_POSES:
+            raise ValueError("WineRack requires an explicit wm/il purpose and initial_pose")
+        if state["purpose"] == "wm" and state["initial_pose"] != "upright":
+            raise ValueError("WineRack WM starts must be upright")
+    if "rack_z_table_m" in state or "rack_quat_wxyz" in state:
+        quat = np.asarray(state.get("rack_quat_wxyz"), dtype=float)
+        z = state.get("rack_z_table_m")
+        if (
+            quat.shape != (4,)
+            or not np.isfinite(quat).all()
+            or not np.isclose(np.linalg.norm(quat), 1.0, atol=QUATERNION_NORM_ATOL, rtol=0)
+            or isinstance(z, bool)
+            or not isinstance(z, (int, float))
+            or not np.isfinite(z)
+        ):
+            raise ValueError("settled rack requires a finite height and unit quaternion")
+        rotation = np.empty(9)
+        mujoco.mju_quat2Mat(rotation, quat)
+        if not np.isclose(np.arctan2(rotation[3], rotation[0]), result["rack_yaw_rad"], atol=1e-8):
+            raise ValueError("rack quaternion and yaw disagree")
+        result.update(rack_z_table_m=float(z), rack_quat_wxyz=quat.tolist())
     return result
 
 
-def sample_state(rng, *, location=None, bottle_variant=None, split="train", state_id=None):
-    """Sample recorded bottle poses and seeds, preserving the requested rack location."""
-    state = default_state(LOCATIONS[int(rng.integers(len(LOCATIONS)))] if location is None else location)
-    state.update(
-        split=split,
-        object_xy_m=[
-            float(rng.uniform(*START_X_RANGE_M)),
-            float(rng.uniform(*START_Y_RANGE_M)),
-        ],
-        rack_xy_m=rng.uniform(RACK_XY_MIN_M, RACK_XY_MAX_M).tolist(),
-        rack_yaw_rad=float(rng.uniform(-RACK_YAW_LIMIT_RAD, RACK_YAW_LIMIT_RAD)),
-        object_yaw_rad=float(rng.uniform(-np.pi, np.pi)),
-        excitation_seed=int(rng.integers(2**32)),
-        imu_seed=int(rng.integers(2**32)),
-    )
-    state["bottle_variant"] = rng.choice(BOTTLE_VARIANTS) if bottle_variant is None else bottle_variant
-    if state_id is not None:
-        state["state_id"] = state_id
-    return validate_state(state)
+def sample_state(
+    rng,
+    *,
+    state_id=None,
+    split="train",
+    bottle_variant="wine_3",
+    purpose="wm",
+    initial_pose="upright",
+    location=None,
+    _env=None,
+    stats=None,
+):
+    """Propose poses, settle without excitation, and retain genuinely resting starts.
+
+    Acceptance never depends on a future vibration outcome or an Oracle rollout.
+    A caller generating a batch can reuse one quiet environment per bottle type.
+    """
+    if split not in ("train", "eval"):
+        raise ValueError("split must be train or eval")
+    state = default_state(bottle_variant, location=DEFAULT_LOCATION if location is None else location)
+    state.update(purpose=purpose, initial_pose=initial_pose, split=split)
+    validate_state(state)
+    if _env is None:
+        env = WineRack(task_state=default_state(bottle_variant))
+        try:
+            return sample_state(
+                rng,
+                state_id=state_id,
+                split=split,
+                bottle_variant=bottle_variant,
+                purpose=purpose,
+                initial_pose=initial_pose,
+                location=location,
+                _env=env,
+                stats=stats,
+            )
+        finally:
+            env.close()
+    env = _env
+    if env.variant != bottle_variant or env.deck_driver.trajectory.level_scale != 0:
+        raise ValueError("WineRack sampling requires a matching bottle and gamma=0 environment")
+    state["location"] = str(rng.choice(LOCATIONS)) if location is None else location
+    model, data = env.m, mujoco.MjData(env.m)
+    arm_q, arm_v = np.r_[env.arm_q, env.finger_q], np.r_[env.arm_v, env.finger_v]
+    arm_pose = env.d.qpos[arm_q].copy()
+    for _ in range(300):
+        if stats is not None:
+            stats["proposals"] = stats.get("proposals", 0) + 1
+        state["rack_xy_m"] = rng.uniform(RACK_XY_LOW_M, RACK_XY_HIGH_M).tolist()
+        state["rack_yaw_rad"] = float(rng.uniform(-np.pi / 36, np.pi / 36))
+        state.pop("rack_z_table_m", None)
+        state.pop("rack_quat_wxyz", None)
+        yaw, spin = rng.uniform(-np.pi, np.pi, 2)
+        tilt = 0.0 if initial_pose == "upright" else np.pi / 2
+        if initial_pose == "upright":
+            xy = rng.uniform(UPRIGHT_XY_LOW_M, UPRIGHT_XY_HIGH_M)
+        elif initial_pose == "lying":
+            xy = rng.uniform(LYING_XY_LOW_M, LYING_XY_HIGH_M)
+        else:
+            # Place the foot outside the near rail and let the upper bottle settle onto it.
+            yaw = state["rack_yaw_rad"] + rng.uniform(-0.45, 0.45)
+            tilt = rng.uniform(np.pi / 4, 4 * np.pi / 9)
+            a = state["rack_yaw_rad"]
+            xy = np.asarray(state["rack_xy_m"]) + np.array(
+                [[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]
+            ) @ rng.uniform(LEANING_RACK_OFFSET_LOW_M, LEANING_RACK_OFFSET_HIGH_M)
+        qyaw = np.array([np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)])
+        qtilt = np.array([np.cos(tilt / 2), 0, np.sin(tilt / 2), 0])
+        qspin = np.array([np.cos(spin / 2), 0, 0, np.sin(spin / 2)])
+        quat, intermediate, matrix = np.empty(4), np.empty(4), np.empty(9)
+        mujoco.mju_mulQuat(intermediate, qyaw, qtilt)
+        mujoco.mju_mulQuat(quat, intermediate, qspin)
+        mujoco.mju_quat2Mat(matrix, quat)
+        rotation = matrix.reshape(3, 3)
+        lowest = (rotation @ env.shapes[0].support(-rotation[2]))[2]
+        state.update(object_xy_m=xy.tolist(), object_z_table_m=float(-lowest + 0.0001), object_quat_wxyz=quat.tolist())
+        mujoco.mj_resetData(model, data)
+        data.qpos[:], data.ctrl[:] = env.d.qpos, env.d.ctrl
+        env._place_initial_state(state, data)
+        mujoco.mj_forward(model, data)
+        if not env._initial_geometry_valid(data):
+            continue
+        stable_since, reference = None, None
+        interval = round(0.05 / model.opt.timestep)
+        for step in range(round(INITIAL_MAX_SETTLE_S / model.opt.timestep)):
+            mujoco.mj_step(model, data)
+            data.qpos[arm_q], data.qvel[arm_v] = arm_pose, 0.0
+            if (step + 1) % interval:
+                continue
+            mujoco.mj_forward(model, data)
+            if not env._initial_geometry_valid(data):
+                break
+            if not env.initial_state_is_resting(data, initial_pose):
+                stable_since, reference = None, None
+                continue
+            poses = env._initial_body_poses(data)
+            if (
+                reference is None
+                or np.max(np.linalg.norm(poses[:, :3] - reference[:, :3], axis=1)) > INITIAL_POSITION_DRIFT_M
+                or np.any(
+                    np.abs(np.sum(poses[:, 3:] * reference[:, 3:], axis=1)) < np.cos(INITIAL_ROTATION_DRIFT_RAD / 2)
+                )
+            ):
+                stable_since, reference = data.time, poses
+            if data.time - stable_since >= INITIAL_QUIET_S:
+                bottle, rack = poses
+                rotation = np.empty(9)
+                mujoco.mju_quat2Mat(rotation, rack[3:])
+                state.update(
+                    state_id=(
+                        state_id if state_id is not None else f"wine-rack-{bottle_variant}-{purpose}-{initial_pose}"
+                    ),
+                    object_xy_m=bottle[:2].tolist(),
+                    object_z_table_m=float(bottle[2]),
+                    object_quat_wxyz=bottle[3:].tolist(),
+                    rack_xy_m=rack[:2].tolist(),
+                    rack_z_table_m=float(rack[2]),
+                    rack_quat_wxyz=rack[3:].tolist(),
+                    rack_yaw_rad=float(np.arctan2(rotation[3], rotation[0])),
+                    excitation_seed=int(rng.integers(2**32)),
+                    imu_seed=int(rng.integers(2**32)),
+                    origin=SAMPLING_PROFILE,
+                )
+                if stats is not None:
+                    stats["accepted"] = stats.get("accepted", 0) + 1
+                return validate_state(state)
+    raise RuntimeError(f"could not sample a resting {bottle_variant}/{initial_pose} in 300 proposals")
 
 
 def load_states(payload):
-    """Validate complete explicit development states, without score authority."""
-    if payload.get("schema_id") == "shakebench.wine_c945.states":
-        from shakebench.tasks.wine_c945 import load_states as load_c945
-
-        return load_c945(payload)
+    """Load a nonempty, uniquely identified set of explicit v11 states."""
     if (
-        payload.get("schema_id") != STATE_SCHEMA
+        not isinstance(payload, Mapping)
+        or payload.get("schema_id") != STATE_SCHEMA
         or type(payload.get("schema_version")) is not int
         or payload["schema_version"] != SCHEMA_VERSION
     ):
-        raise ValueError("unsupported wine rack state schema/version")
+        raise ValueError("unsupported wine_rack state schema/version")
     if not isinstance(payload.get("states"), list) or not payload["states"]:
-        raise ValueError("states must be a nonempty list")
+        raise ValueError("wine_rack states must be a nonempty list")
     states = [validate_state(state) for state in payload["states"]]
     if len({state["state_id"] for state in states}) != len(states):
-        raise ValueError("duplicate state_id")
+        raise ValueError("duplicate wine_rack state_id")
     return {"states": states, "authority": {"kind": STATE_SCHEMA, "scoreable": False}}
 
 
-class WineRack(ShakeBenchTask):
-    """Lay the selected bottle across the instructed body/neck cradles and release it."""
+class WineRack(ShakeBenchEnv):
+    """Place either bottle in its requested slot and release it for 0.25 seconds."""
 
-    def __new__(cls, *args, **kwargs):
-        state = kwargs.get("task_state") or {}
-        if cls is WineRack and state.get("task") == {"task_type": TASK_TYPE, "version": 11}:
-            from shakebench.environments.wine_c945 import WineC945
-
-            return WineC945(*args, **kwargs)
-        return super().__new__(cls)
+    def _make_runtime_spec(self):
+        support = (0.004, 4.0)
+        finger = (0.004, 1.0)
+        model = self.sim.model._model
+        pads = self.robots[0].gripper["right"].important_geoms
+        fingers = {model.geom(n).id for n in pads["left_fingerpad"] + pads["right_fingerpad"]}
+        objects = set(self.bottle_geom_ids)
+        rack = {model.geom(n).id for n in self.rack_geom_names}
+        table = model.geom("table_collision").id
+        supports = {table} | rack
+        return self._runtime_spec_for(
+            self.bottle_body_id,
+            objects,
+            bodies=(self.rack_body_id,),
+            geoms=tuple(supports),
+            # MJWarp can generate more than 128 broad-phase pairs during release between the rails.
+            contact_capacity=256,
+            contact_rules=(
+                # Rack/table contacts may be implicit; geom overrides cover those contacts.
+                ContactCalibration(tuple(rack), (table,), support),
+                ContactCalibration(tuple(objects), tuple(supports), support, True),
+                ContactCalibration(tuple(objects), tuple(fingers), finger, True),
+            ),
+            geom_solref=((tuple(objects | supports), support),),
+        )
 
     def __init__(
         self,
         robots="Panda",
         *,
-        task_state=None,
-        physics_profile="official",
-        geometry_profile=DEFAULT_GEOMETRY_PROFILE,
+        task_state,
         vibration=None,
         imu_mode="canonical_noisy_v1",
         imu_seed=None,
-        use_object_obs=True,
+        horizon=DEFAULT_HORIZON,
+        geometry_profile=DEFAULT_GEOMETRY_PROFILE,
+        physics_profile="official",
         controller_configs=None,
+        use_object_obs=True,
         **kwargs,
     ):
-        self._randomize_placement = task_state is None
-        self._placement_rng = np.random.default_rng(kwargs.get("seed"))
-        self.task_state = validate_state(default_state() if task_state is None else task_state)
-        self._init_worktable(self.task_state, physics_profile, geometry_profile, vibration, imu_mode, imu_seed)
-        self.use_object_obs = use_object_obs
-        self._success, self._candidate_since, self._conditions = False, None, {}
-        self._init_robosuite(robots, controller_configs, self.task_state, kwargs)
+        self.task_state = validate_state(task_state)
+        self.variant = self.task_state["bottle_variant"]
+        self._candidate_since, self._conditions = None, {}
+        self.fatal, self.unsafe_contact_observed = None, False
+        self.peak_ncon = self.peak_nefc = 0
+        super().__init__(
+            robots=robots,
+            task_state=self.task_state,
+            physics_profile=physics_profile,
+            geometry_profile=geometry_profile,
+            vibration=vibration,
+            imu_mode=imu_mode,
+            imu_seed=imu_seed,
+            horizon=horizon,
+            controller_configs=controller_configs,
+            use_object_obs=use_object_obs,
+            **kwargs,
+        )
 
-    def reset(self):
-        """Sample new bottle/rack poses, or replay the supplied state's recorded poses."""
-        if not self.deterministic_reset and self._randomize_placement:
-            sampled = sample_state(
-                self._placement_rng,
-                location=self.task_state["location"],
-                bottle_variant=self.task_state["bottle_variant"],
-            )
-            for key in ("object_xy_m", "object_yaw_rad", "rack_xy_m", "rack_yaw_rad"):
-                self.task_state[key] = sampled[key]
-        return super().reset()
+    def _build_task_scene(self):
+        self.rack_geom_names, self.slot_support_names = add_wine_rack_scene(self.arena)
+        self.bottle = make_wine_rack_bottle(self.variant)
+        return [self.bottle]
 
-    def _load_model(self):
-        super()._load_model()
-        robot = self.robots[0]
-        robot.init_qpos = np.asarray(self.geometry_profile["initial_joint_qpos_rad"])
-        robot.robot_model.set_base_xpos(self.geometry_profile["robot_base_pos_m"])
-        self.robot_base_body_name = robot.robot_model.root_body
-        self.gripper_body_name = robot.robot_model.eef_name["right"]
-        if type(robot.gripper["right"]).__name__ != "PandaGripper":
-            raise ValueError("WineRack requires PandaGripper")
-        self.arena = ShakeBenchArena(
-            table_offset=self.geometry_profile["table_top_pos_m"],
-            isolator_config=self.physics_profile.isolator_config(),
-            worktable_mount=self.worktable_mount,
-            scene_config=self.scene_path,
-        )
-        self.worktable_body_name = self.arena.worktable_body_name
-        self.arena.worldbody.append(
-            ET.parse(xml_path_completion(self.geometry_profile["robot_support_mjcf"]))
-            .getroot()
-            .find("./worldbody/body[@name='robot_support']")
-        )
-        self._add_rack()
-        self.bottle = MujocoXMLObject(
-            xml_path_completion(f"objects/robocasa/{BOTTLE_ASSETS[self.task_state['bottle_variant']]}/model.xml"),
-            name="wine_bottle",
-            joints=[dict(type="free", damping="0.0005")],
-            obj_type="all",
-            duplicate_collision_geoms=False,
-        )
-        # Derive inertia from the collision meshes, excluding visual and region geoms.
-        body = deepcopy(self.bottle.get_obj())
-        for parent in body.iter():
-            for geom in list(parent.findall("geom")):
-                if geom.get("name") not in self.bottle.contact_geoms:
-                    parent.remove(geom)
-        probe = ET.Element("mujoco")
-        probe.append(deepcopy(self.bottle.asset))
-        ET.SubElement(probe, "worldbody").append(body)
-        model = mujoco.MjModel.from_xml_string(ET.tostring(probe, encoding="unicode"))
-        bid = model.body(self.bottle.root_body).id
-        self.bottle.get_obj().insert(
-            0,
-            ET.Element(
-                "inertial",
-                {
-                    "pos": array_to_string(model.body_ipos[bid]),
-                    "quat": array_to_string(model.body_iquat[bid]),
-                    "mass": str(BOTTLE_MASSES_KG[self.task_state["bottle_variant"]]),
-                    "diaginertia": array_to_string(
-                        model.body_inertia[bid]
-                        * BOTTLE_MASSES_KG[self.task_state["bottle_variant"]]
-                        / model.body_mass[bid]
-                    ),
-                },
-            ),
-        )
-        if self.task_state["bottle_variant"] == "bottled_water_16":
-            attributes = bottom_weighted_inertial(
-                model.body_ipos[bid],
-                model.body_inertia[bid] * BOTTLE_MASSES_KG["bottled_water_16"] / model.body_mass[bid],
-                model.body_iquat[bid],
-                BOTTLE_MASSES_KG["bottled_water_16"],
-                float(self.bottle.bottom_offset[2]),
-            )
-            inertial = self.bottle.get_obj().find("inertial")
-            inertial.attrib.clear()
-            inertial.attrib.update(attributes)
-            probe_data = mujoco.MjData(model)
-            mujoco.mj_forward(model, probe_data)
-            points = collision_support_points_in_frame(
-                model, self.bottle.root_body, self.bottle.contact_geoms, self.bottle.root_body, data=probe_data
-            )
-            add_flat_water_sole(self.bottle, float(points[:, 2].min()))
-        for geom in self.bottle.get_obj().iter("geom"):
-            if geom.get("name") not in self.bottle.contact_geoms:
-                geom.set("mass", "0")
-        self.model = ManipulationTask(self.arena, [robot.robot_model], [self.bottle])
-        configure_scene_rendering(self.model.root, self.arena.scene_config)
-        rack_contact = self.physics_profile.pair_attributes(self.physics_profile.contact["sliding_mu"]["table_object"])
-        rack_friction = rack_contact["friction"].split()
-        rack_friction[1] = rack_friction[0]
-        rack_contact["friction"] = " ".join(rack_friction)
-        for geom in self.rack_geom_names:
-            ET.SubElement(self.model.contact, "pair", geom1=geom, geom2="table_collision", **rack_contact)
-        pads = robot.gripper["right"].important_geoms
-        finger_names = pads["left_fingerpad"] + pads["right_fingerpad"]
+    def _configure_task_model(self):
+        # The cradle lining resists sliding on either rail during vibration.
+        pads = self.robots[0].gripper["right"].important_geoms
+        fingers = pads["left_fingerpad"] + pads["right_fingerpad"]
+        lined = {name for slot in self.slot_support_names.values() for rail in slot.values() for name in rail}
         for geom in self.bottle.contact_geoms:
-            for partner in ["table_collision", *self.rack_geom_names, *finger_names]:
-                finger = partner in finger_names
-                attributes = self.physics_profile.pair_attributes(
-                    float(self.physics_profile.contact["sliding_mu"]["finger_object" if finger else "table_object"]),
-                    finger_contact=finger,
-                )
+            for partner in ["table_collision", *self.rack_geom_names, *fingers]:
+                finger = partner in fingers
+                mu = float(self.physics_profile.contact["sliding_mu"]["finger_object" if finger else "table_object"])
+                attrs = self.physics_profile.pair_attributes(mu, finger_contact=finger)
                 if partner in self.rack_geom_names:
-                    # MuJoCo pairs have two sliding axes; both timber directions use mu=0.30.
-                    friction = attributes["friction"].split()
-                    friction[1] = friction[0]
-                    attributes["friction"] = " ".join(friction)
-                ET.SubElement(self.model.contact, "pair", geom1=geom, geom2=partner, **attributes)
+                    friction = attrs["friction"].split()
+                    friction[0] = friction[1] = str(CRADLE_SLIDING_MU if partner in lined else RACK_SLIDING_MU)
+                    attrs["friction"] = " ".join(friction)
+                ET.SubElement(self.model.contact, "pair", geom1=geom, geom2=partner, **attrs)
 
-    def _add_rack(self):
-        """Place the free oak frame and its three pairs of curved bottle cradles."""
-        rack = ET.SubElement(
-            self.arena.worldbody,
-            "body",
-            name="wine_rack",
-            pos=array_to_string(self.arena.table_top_abs + [*self.task_state["rack_xy_m"], 0]),
-            quat=array_to_string(
-                [np.cos(self.task_state["rack_yaw_rad"] / 2), 0, 0, np.sin(self.task_state["rack_yaw_rad"] / 2)]
-            ),
-        )
-        ET.SubElement(rack, "freejoint", name="wine_rack_free")
-        ET.SubElement(
-            rack,
-            "inertial",
-            pos=f"0 0 {RACK_COM_Z_M}",
-            mass=str(RACK_MASS_KG),
-            diaginertia=array_to_string(RACK_INERTIA_KG_M2),
-        )
-        self.rack_geom_names, self.slot_support_names = add_wine_rack(self.arena.asset, rack)
-        for location, y in SLOT_Y_M.items():
-            ET.SubElement(
-                rack,
-                "site",
-                name=f"wine_rack_{location}_target",
-                pos=array_to_string([0, y, BOTTLE_AXIS_HEIGHT_M]),
-                size="0.005",
-                rgba="0 0 0 0",
-            )
-
-    def _setup_references(self):
-        super()._setup_references()
-        model = self.sim.model
-        self.bottle_body_id = model.body_name2id(self.bottle.root_body)
-        self.rack_body_id = model.body_name2id("wine_rack")
-        self.bottle_geom_ids = {model.geom_name2id(name) for name in self.bottle.contact_geoms}
-        self.slot_support_ids = {
-            location: {rail: {model.geom_name2id(name) for name in names} for rail, names in rails.items()}
-            for location, rails in self.slot_support_names.items()
-        }
+    def _setup_task_references(self):
+        self.m, self.d = self.sim.model._model, self.sim.data._data
+        self.bottle_body_id = self.sim.model.body_name2id(self.bottle.root_body)
+        self.rack_body_id = self.sim.model.body_name2id("wine_rack")
+        self.bottle_geom_ids = {self.sim.model.geom_name2id(n) for n in self.bottle.contact_geoms}
         self.robot_geom_ids = {
-            model.geom_name2id(name) for name in model.geom_names if name.startswith(("robot0_", "gripper0_"))
+            i for i in range(self.m.ngeom) if (self.m.geom(i).name or "").startswith(("robot0_", "gripper0_"))
+        }
+        rack_geoms = [self.sim.model.geom_name2id(n) for n in self.rack_geom_names]
+        table_geom = self.sim.model.geom_name2id("table_collision")
+        self.roles = dict(
+            bottle=self.bottle_body_id,
+            rack=self.rack_body_id,
+            bottle_geoms=sorted(self.bottle_geom_ids),
+            rack_geoms=rack_geoms,
+            robot_geoms=sorted(self.robot_geom_ids),
+            table_geom=table_geom,
+            table_body=int(self.m.geom_bodyid[table_geom]),
+        )
+        self.slot_support_ids = {
+            slot: {rail: {self.sim.model.geom_name2id(n) for n in names} for rail, names in rails.items()}
+            for slot, rails in self.slot_support_names.items()
         }
         self.sim.forward()
         self.bottle_points = collision_support_points_in_frame(
             self.sim, self.bottle.root_body, self.bottle.contact_geoms, self.bottle.root_body
         )
+        self.shapes = [CollisionSupport(self.m, self.roles[k], self.roles[k + "_geoms"]) for k in ("bottle", "rack")]
+        robot = self.robots[0]
+        self.arm_q, self.arm_v = robot._ref_joint_pos_indexes, robot._ref_joint_vel_indexes
+        self.finger_q = robot._ref_gripper_joint_pos_indexes["right"]
+        self.finger_v = robot._ref_gripper_joint_vel_indexes["right"]
 
-    def _reset_internal(self):
-        self.robots[0].init_qpos = np.asarray(
-            CENTRAL_START_ARM_QPOS_RAD
-            if abs(self.task_state["object_xy_m"][1]) < CENTRAL_START_Y_LIMIT_M
-            else self.geometry_profile["initial_joint_qpos_rad"]
-        )
-        super()._reset_internal()
+    def _reset_task_state(self):
+        self.fatal, self.unsafe_contact_observed = None, False
         if not self.deterministic_reset:
-            rack_yaw = self.task_state["rack_yaw_rad"]
-            self.sim.data.set_joint_qpos(
-                "wine_rack_free",
-                [
-                    *(self.arena.table_top_abs + [*self.task_state["rack_xy_m"], 0]),
-                    np.cos(rack_yaw / 2),
-                    0,
-                    0,
-                    np.sin(rack_yaw / 2),
-                ],
-            )
-            yaw = self.task_state["object_yaw_rad"]
-            self.sim.data.set_joint_qpos(
-                self.bottle.joints[0],
-                [
-                    *(
-                        self.arena.table_top_abs
-                        + [*self.task_state["object_xy_m"], -self.bottle_points[:, 2].min() + 0.001]
-                    ),
-                    np.cos(yaw / 2),
-                    0,
-                    0,
-                    np.sin(yaw / 2),
-                ],
-            )
+            self._place_initial_state(self.task_state, self.d)
             self._settle()
-        self.sim.forward()
-        self.deck_driver.reset_trace()
-        self.table_imu_provider.reset(self.sim, timestamp_s=float(self.sim.data.time))
-        self._success, self._candidate_since, self._conditions = False, None, {}
-        self._record_post_physics_metrics(float(self.sim.data.time))
+
+    def _place_initial_state(self, state, data):
+        yaw = state["rack_yaw_rad"]
+        for joint, position, quat in (
+            (
+                "wine_rack_free",
+                [*state["rack_xy_m"], state.get("rack_z_table_m", 0.0)],
+                state.get("rack_quat_wxyz", [np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]),
+            ),
+            (self.bottle.joints[0], [*state["object_xy_m"], state["object_z_table_m"]], state["object_quat_wxyz"]),
+        ):
+            joint_id = self.m.joint(joint).id
+            q, v = self.m.jnt_qposadr[joint_id], self.m.jnt_dofadr[joint_id]
+            data.qpos[q : q + 7] = np.r_[self.arena.table_top_abs + position, quat]
+            data.qvel[v : v + 6] = 0.0
+
+    def _initial_body_poses(self, data):
+        top, table = self._table_frame(sample=data)
+        poses = []
+        for body in (self.bottle_body_id, self.rack_body_id):
+            rotation = table.T @ data.xmat[body].reshape(3, 3)
+            quat = np.empty(4)
+            mujoco.mju_mat2Quat(quat, rotation.ravel())
+            poses.append(np.r_[table.T @ (data.xpos[body] - top), quat])
+        return np.asarray(poses)
+
+    def _initial_geometry_valid(self, data):
+        if not all(np.isfinite(getattr(data, name)).all() for name in ("qpos", "qvel", "qacc")):
+            return False
+        if np.any(data.warning.number):
+            return False
+        top, table = self._table_frame(sample=data)
+        half = self.m.geom_size[self.roles["table_geom"], :2]
+        for body, shape in zip((self.bottle_body_id, self.rack_body_id), self.shapes):
+            position = table.T @ (data.xpos[body] - top)
+            rotation = table.T @ data.xmat[body].reshape(3, 3)
+            for axis in range(2):
+                for sign in (-1, 1):
+                    extent = sign * (position + rotation @ shape.support(sign * rotation[axis]))[axis]
+                    if extent > half[axis] - INITIAL_EDGE_MARGIN_M:
+                        return False
+        subjects = self.bottle_geom_ids | set(self.roles["rack_geoms"])
+        for contact in data.contact[: data.ncon]:
+            pair = set(contact.geom)
+            if pair & subjects and (contact.dist < -0.0015 or (pair & self.robot_geom_ids and contact.dist < 0.001)):
+                return False
+        return True
+
+    def initial_state_is_resting(self, data, initial_pose):
+        """Check live speed, contact support and rest class without clearing velocity."""
+        if not self._initial_geometry_valid(data):
+            return False
+        for body in (self.bottle_body_id, self.rack_body_id):
+            velocity = np.empty(6)
+            mujoco.mj_objectVelocity(self.m, data, mujoco.mjtObj.mjOBJ_BODY, body, velocity, 0)
+            if (
+                np.linalg.norm(velocity[:3]) > INITIAL_ANGULAR_SPEED_RAD_S
+                or np.linalg.norm(velocity[3:]) > INITIAL_LINEAR_SPEED_M_S
+            ):
+                return False
+        table_force, rack_force = 0.0, 0.0
+        force = np.empty(6)
+        for index, contact in enumerate(data.contact[: data.ncon]):
+            a, b = map(int, contact.geom)
+            other = b if a in self.bottle_geom_ids else a if b in self.bottle_geom_ids else None
+            if other is None:
+                continue
+            mujoco.mj_contactForce(self.m, data, index, force)
+            if other == self.roles["table_geom"]:
+                table_force += max(0.0, force[0])
+            elif other in self.roles["rack_geoms"]:
+                rack_force += max(0.0, force[0])
+        _, table = self._table_frame(sample=data)
+        up = (table.T @ data.xmat[self.bottle_body_id].reshape(3, 3))[2, 2]
+        if table_force < SUPPORT_FORCE_MIN_N:
+            return False
+        if initial_pose == "upright":
+            return bool(up >= np.cos(np.deg2rad(10)) and rack_force < SUPPORT_FORCE_MIN_N)
+        if initial_pose == "lying":
+            return bool(abs(up) <= np.sin(np.deg2rad(15)) and rack_force < SUPPORT_FORCE_MIN_N)
+        return bool(initial_pose == "leaning" and up < np.cos(np.deg2rad(10)) and rack_force >= SUPPORT_FORCE_MIN_N)
 
     def _settle(self):
-        """Settle the bottle with the Panda fixed before starting the episode clock."""
-        model, data = self.sim.model._model, self.sim.data._data
-        robot = self.robots[0]
-        qpos_ids = [*robot._ref_joint_pos_indexes, *robot._ref_gripper_joint_pos_indexes["right"]]
-        qvel_ids = [*robot._ref_joint_vel_indexes, *robot._ref_gripper_joint_vel_indexes["right"]]
-        fixed_pose = data.qpos[qpos_ids].copy()
-        for _ in range(round(0.5 / model.opt.timestep)):
-            mujoco.mj_step(model, data)
-            data.qpos[qpos_ids], data.qvel[qvel_ids] = fixed_pose, 0
-        if not np.isfinite(data.qpos).all() or not np.isfinite(data.qvel).all():
+        """Settle task objects with robot joints fixed, before sensor reset."""
+        qi, vi = np.r_[self.arm_q, self.finger_q], np.r_[self.arm_v, self.finger_v]
+        pose = self.d.qpos[qi].copy()
+        for _ in range(round(RESET_SETTLE_DURATION_S / self.m.opt.timestep)):
+            mujoco.mj_step(self.m, self.d)
+            self.d.qpos[qi], self.d.qvel[vi] = pose, 0.0
+        if "initial_pose" in self.task_state:
+            mujoco.mj_forward(self.m, self.d)
+            initial = self._initial_body_poses(self.d)
+            interval = round(0.05 / self.m.opt.timestep)
+            for step in range(round(INITIAL_QUIET_S / self.m.opt.timestep)):
+                mujoco.mj_step(self.m, self.d)
+                self.d.qpos[qi], self.d.qvel[vi] = pose, 0.0
+                if (step + 1) % interval == 0:
+                    mujoco.mj_forward(self.m, self.d)
+                    current = self._initial_body_poses(self.d)
+                    if (
+                        not self.initial_state_is_resting(self.d, self.task_state["initial_pose"])
+                        or np.max(np.linalg.norm(current[:, :3] - initial[:, :3], axis=1)) > INITIAL_POSITION_DRIFT_M
+                        or np.any(
+                            np.abs(np.sum(current[:, 3:] * initial[:, 3:], axis=1))
+                            < np.cos(INITIAL_ROTATION_DRIFT_RAD / 2)
+                        )
+                    ):
+                        raise ValueError("WineRack initial pose does not remain at rest after reset")
+        if not np.isfinite(self.d.qpos).all() or not np.isfinite(self.d.qvel).all():
             raise RuntimeError("non-finite wine rack reset")
-        data.qvel[:], data.qacc_warmstart[:], data.time = 0, 0, 0
-
-    def _record_post_physics_metrics(self, sample_time_s, policy_step=False):
-        model, data = self.sim.model._model, self.sim.data._data
-        rack_rotation = data.xmat[self.rack_body_id].reshape(3, 3)
-        bottle_rotation = data.xmat[self.bottle_body_id].reshape(3, 3)
-        points = (
-            self.bottle_points @ bottle_rotation.T + data.xpos[self.bottle_body_id] - data.xpos[self.rack_body_id]
-        ) @ rack_rotation
-        location = self.task_state["location"]
-        points[:, 1] -= SLOT_Y_M[location]
-        lower = np.array([-RACK_HALF_DEPTH_M, -SLOT_HALF_WIDTH_M, RACK_MIN_BOTTLE_Z_M])
-        # The broad water-bottle shoulder sits above the divider crown while both rails carry its weight.
-        shoulder_clearance = 0.015 if self.task_state["bottle_variant"] == "bottled_water_16" else 0.0
-        upper = np.array([RACK_HALF_DEPTH_M, SLOT_HALF_WIDTH_M, RACK_HEIGHT_M + shoulder_clearance])
-        contained = bool(
-            np.all(points >= lower - CONTAINMENT_TOLERANCE_M) and np.all(points <= upper + CONTAINMENT_TOLERANCE_M)
+        self.d.qvel[:], self.d.qacc_warmstart[:], self.d.time = 0.0, 0.0, 0.0
+        self.reset_settle_duration_s = RESET_SETTLE_DURATION_S + (
+            INITIAL_QUIET_S if "initial_pose" in self.task_state else 0
         )
-        support_forces, released = {"body": 0.0, "neck": 0.0}, True
-        force = np.zeros(6)
-        for index, contact in enumerate(data.contact[: data.ncon]):
-            if contact.geom1 in self.bottle_geom_ids:
-                other = contact.geom2
-            elif contact.geom2 in self.bottle_geom_ids:
-                other = contact.geom1
-            else:
-                continue
-            if other in self.robot_geom_ids and contact.dist <= 0.001:
-                released = False
-            for rail, ids in self.slot_support_ids[location].items():
-                if other in ids:
-                    mujoco.mj_contactForce(model, data, index, force)
-                    support_forces[rail] += max(0.0, float(force[0]))
-        axis = rack_rotation.T @ bottle_rotation[:, 2]
-        self._conditions = {
-            "inside_selected_slot": contained,
-            "aligned": bool(axis[0] >= np.cos(np.deg2rad(15))),
-            "supported": all(force > 0.05 for force in support_forces.values()),
-            "released": released,
-        }
+
+    def _reset_task_metrics(self):
+        self._candidate_since, self._conditions = None, {}
+        self.fatal, self.unsafe_contact_observed = None, False
+        self.peak_ncon = self.peak_nefc = 0
+        self._sample_warning_baseline = self.d.warning.number.copy()
+        self._conditions = self._success_conditions()
+        if all(self._conditions.values()):
+            self._candidate_since = float(self.d.time)
+
+    def _score_sample(self, sample, policy_step=False):
+        sample_time_s = sample.time
+        self._conditions = self._success_conditions(sample=sample)
         if all(self._conditions.values()):
             if self._candidate_since is None:
                 self._candidate_since = sample_time_s
-            if sample_time_s - self._candidate_since >= SUCCESS_HOLD_S - 1e-12:
+            if sample_time_s - self._candidate_since >= HOLD_DURATION_S - 1e-12:
                 self._success = True
         else:
             self._candidate_since = None
+        self._record_task_diagnostics(sample=sample)
+        if self.fatal:
+            raise RuntimeError(self.fatal)
 
-    def _get_observations(self, force_update=False):
-        obs = super()._get_observations(force_update=force_update)
-        obs.update(self.table_imu_provider.observation(self.sim))
-        if self.use_object_obs:
-            for prefix, body in (("wine_bottle", self.bottle.root_body), ("wine_rack", "wine_rack")):
-                pose = pose_twist_in_frame(self.sim, body, self.robot_base_body_name)
-                obs[f"{prefix}_pos_robot_base"] = pose.position_m
-                obs[f"{prefix}_quat_wxyz_robot_base"] = pose.quaternion_wxyz
-        assert_policy_observation_is_clean(obs)
-        return obs
+    def _table_frame(self, sample=None):
+        """Return the moving tabletop origin and rotation in world coordinates."""
+        sample = self.capture_physics_sample() if sample is None else sample
+        g = self.roles["table_geom"]
+        R = sample.geom_xmat[g].reshape(3, 3)
+        return sample.geom_xpos[g] + R @ np.r_[0.0, 0.0, self.m.geom_size[g, 2]], R
 
-    def observation_contract(self):
-        contract = {key: dict(POLICY_FIELD_CONTRACT[key]) for key in self.table_imu_provider.policy_keys}
-        fields = [
-            ("robot0_joint_pos", (7,), "rad", "robot_base"),
-            ("robot0_joint_vel", (7,), "rad/s", "robot_base"),
-            ("robot0_gripper_qpos", (2,), "m", "gripper"),
-            ("robot0_gripper_qvel", (2,), "m/s", "gripper"),
-        ]
-        if self.use_object_obs:
-            for prefix in ("wine_bottle", "wine_rack"):
-                fields.extend(
-                    [
-                        (f"{prefix}_pos_robot_base", (3,), "m", "robot_base"),
-                        (f"{prefix}_quat_wxyz_robot_base", (4,), "unit quaternion wxyz", "robot_base"),
-                    ]
-                )
-        for key, shape, units, frame in fields:
-            contract[key] = {"shape": shape, "dtype": "float64", "units": units, "frame": frame}
+    def _success_conditions(self, sample=None):
+        sample = self.capture_physics_sample() if sample is None else sample
+        R = sample.xmat[self.rack_body_id].reshape(3, 3)
+        B = sample.xmat[self.bottle_body_id].reshape(3, 3)
+        p = (self.bottle_points @ B.T + sample.xpos[self.bottle_body_id] - sample.xpos[self.rack_body_id]) @ R
+        p[:, 1] -= CONFIG["physics"]["rack"]["slots"][self.task_state["location"]]
+        lo = np.array(SLOT_LOW_M)
+        hi = np.array(SLOT_HIGH_M)
+        within = (p >= lo - CONTAINMENT_TOLERANCE_M) & (p <= hi + CONTAINMENT_TOLERANCE_M)
+        inside = bool(np.all(within))
+        check_overhang = not inside and np.all(within[:, 1:])
+        rails = self.slot_support_ids[self.task_state["location"]]
+        forces = {"body": 0.0, "neck": 0.0}
+        if check_overhang:
+            com = sample.xipos[self.bottle_body_id]
+            axial_moments = {"body": 0.0, "neck": 0.0}
+            other_load = 0.0
+        released = True
+        f = np.zeros(6)
+        for i, c in enumerate(sample.contact[: sample.ncon]):
+            a, b = map(int, c.geom)
+            other = b if a in self.bottle_geom_ids else a if b in self.bottle_geom_ids else None
+            if other is None:
+                continue
+            if other in self.robot_geom_ids and c.dist <= RELEASE_CONTACT_DISTANCE_M:
+                released = False
+            if other in rails["body"]:
+                rail = "body"
+            elif other in rails["neck"]:
+                rail = "neck"
+            else:
+                if check_overhang:
+                    contact_force(self.m, sample, i, f)
+                    other_load += max(0.0, float(f[0]))
+                continue
+            contact_force(self.m, sample, i, f)
+            load = max(0.0, float(f[0]))
+            forces[rail] += load
+            if check_overhang:
+                axial_moments[rail] += load * ((c.pos - com) @ R[:, 0])
+        supported = all(x > SUPPORT_FORCE_MIN_N for x in forces.values())
+        if check_overhang and supported and released:
+            # The rack is open-ended. The two rail load centres must bracket the COM along the rack axis.
+            inside = bool(axial_moments["body"] <= 0 <= axial_moments["neck"] and other_load <= SUPPORT_FORCE_MIN_N)
         return {
-            key: {
-                **value,
-                "time": "delayed acquisition window" if key.startswith("table_imu") else "current control step",
-            }
-            for key, value in contract.items()
+            "inside_selected_slot": inside,
+            "aligned": bool((R.T @ B[:, 2])[0] >= np.cos(np.deg2rad(ALIGNMENT_MAX_DEG))),
+            "supported": supported,
+            "released": released,
         }
+
+    def _record_task_diagnostics(self, sample=None):
+        """Record capacity, finite-state, departure and unsafe-contact checks."""
+        sample = self.capture_physics_sample() if sample is None else sample
+        self.peak_ncon = max(self.peak_ncon, int(sample.ncon))
+        self.peak_nefc = max(self.peak_nefc, int(sample.nefc))
+        if sample.invalid:
+            self.fatal = "invalid_physics_sample"
+            return
+        if not all(np.isfinite(getattr(sample, k)).all() for k in ["qpos", "qvel", "qacc"]):
+            self.fatal = "nonfinite"
+            return
+        top, T = self._table_frame(sample=sample)
+        half = self.m.geom_size[self.roles["table_geom"]]
+        for name, shape in zip(["bottle", "rack"], self.shapes):
+            body = self.roles[name]
+            p = T.T @ (sample.xpos[body] - top) + np.r_[0.0, 0.0, half[2]]
+            R = T.T @ sample.xmat[body].reshape(3, 3)
+            # A convex-envelope point above the tabletop and inside its footprint proves both departure checks.
+            witness = p + R @ shape.interior
+            if abs(witness[0]) <= half[0] and abs(witness[1]) <= half[1] and witness[2] >= half[2]:
+                continue
+            why = analytic_departure_reason(shape, R, p, half, DEPARTURE_TOLERANCE_M)
+            if why:
+                self.fatal = name + "_departure:" + why
+        # Intended finger-bottle grasp contact is not passive WM invalidity.
+        for c in sample.contact[: sample.ncon]:
+            a, b = map(int, c.geom)
+            if c.dist <= 0 and (
+                (
+                    a in self.bottle_geom_ids
+                    and b in self.robot_geom_ids
+                    and not self.m.geom(b).name.startswith("gripper0_")
+                )
+                or (
+                    b in self.bottle_geom_ids
+                    and a in self.robot_geom_ids
+                    and not self.m.geom(a).name.startswith("gripper0_")
+                )
+            ):
+                self.unsafe_contact_observed = True
 
     def get_policy_task_context(self):
         return {
             "task_type": TASK_TYPE,
             "version": TASK_VERSION,
-            "scoreable": False,
+            "runtime_backend": "shakebench_env_xml_v1",
             "location": self.task_state["location"],
-            "bottle_variant": self.task_state["bottle_variant"],
-            "variation_index": LOCATIONS.index(self.task_state["location"]),
-            "instruction": (
-                f"Place the bottle in the {self.task_state['location']} slot of the rack, "
-                "with its neck pointing away from the robot base."
-            ),
-            "rack_xy_m": list(self.task_state["rack_xy_m"]),
-            "rack_yaw_rad": self.task_state["rack_yaw_rad"],
-            "slot_y_m": dict(SLOT_Y_M),
-            "bottle_axis_height_m": BOTTLE_AXIS_HEIGHT_M,
-            "neck_direction_rack": "+x",
-            "success_hold_s": SUCCESS_HOLD_S,
+            "bottle_variant": self.variant,
+            "scoreable": False,
+            "slot_y_m": dict(CONFIG["physics"]["rack"]["slots"]),
+            "cradle_sliding_mu": CRADLE_SLIDING_MU,
+            "requested_state": dict(self.task_state),
+            "success_hold_s": HOLD_DURATION_S,
+            "scoring_revision": SCORING_REVISION,
             "containment_tolerance_m": CONTAINMENT_TOLERANCE_M,
-            "reference": SOURCE_URL,
-            "visual_revision": VISUAL_REVISION,
+            "frozen_c945_equivalence_verified": False,
         }
 
-    def get_metrics(self):
+    def _get_task_metrics(self):
+        sample = self._last_physics_sample
+        if sample is None:
+            sample = self.capture_physics_sample()
+        top, T = self._table_frame(sample=sample)
+        axis = T.T @ sample.xmat[self.bottle_body_id].reshape(3, 3)[:, 2]
+        tilt = float(np.rad2deg(np.arccos(np.clip(axis[2], -1, 1))))
+        rackcontact = False
+        for c in sample.contact[: sample.ncon]:
+            a, b = map(int, c.geom)
+            if c.dist <= 0 and (
+                (a in self.bottle_geom_ids and b in self.roles["rack_geoms"])
+                or (b in self.bottle_geom_ids and a in self.roles["rack_geoms"])
+            ):
+                rackcontact = True
         return {
-            "success": {"passed": bool(self._success), "subconditions": deepcopy(self._conditions)},
-            "location": self.task_state["location"],
+            "success": {"passed": bool(self._success), "subconditions": dict(self._conditions)},
+            "scoring_revision": SCORING_REVISION,
+            "invalid_execution": bool(self.fatal),
+            "fatal": self.fatal,
+            "unsafe_contact_observed": self.unsafe_contact_observed,
+            "peak_ncon": self.peak_ncon,
+            "peak_nefc": self.peak_nefc,
+            "privileged": {
+                "tilt_deg": tilt,
+                "actual_COM_height_mm": float((T.T @ (sample.xipos[self.bottle_body_id] - top))[2] * 1000),
+                "rack_contact": rackcontact,
+            },
         }
 
 
@@ -552,12 +743,9 @@ register_task(
                 "with its neck pointing away from the robot base."
             ),
         },
-        fingerprint=lambda state: {key: value for key, value in state.items() if key not in {"state_id", "split"}},
+        fingerprint=lambda state: {
+            key: value for key, value in state.items() if key not in {"state_id", "split", "purpose", "initial_pose"}
+        },
     ),
 )
 register_state_loader(STATE_SCHEMA, load_states)
-
-from shakebench.tasks.wine_c945 import STATE_SCHEMA as C945_SCHEMA
-from shakebench.tasks.wine_c945 import load_states as load_c945_states
-
-register_state_loader(C945_SCHEMA, load_c945_states)

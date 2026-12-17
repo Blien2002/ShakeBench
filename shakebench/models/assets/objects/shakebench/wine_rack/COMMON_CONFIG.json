@@ -1,0 +1,131 @@
+{
+  "schema": "shakebench.wine_rack.glass",
+  "schema_version": 1,
+  "version": "wine_rack_glass_fitted_v2",
+  "selected_by_user": true,
+  "stop_COM_scan": true,
+  "published_or_formal_source_installed": false,
+  "collection_enabled": false,
+  "physics": {
+    "wine": {
+      "mass_kg": 1.1,
+      "asset": "objects/robocasa/wine/wine_3/model.xml"
+    },
+    "contact_policy": "The XML rack models nonslip lining at the body and neck cradles with a local sliding-friction override",
+    "rack": {
+      "slots": {
+        "left": 0.05,
+        "right": -0.05
+      },
+      "cradle_sliding_mu": 0.65,
+      "collision_span_m": [
+        0.248,
+        0.232,
+        0.11015595387716393
+      ]
+    },
+    "table_half_size_m": [
+      0.325,
+      0.3,
+      0.03
+    ]
+  },
+  "initialization": {
+    "distribution_id": "wine_rack_resting_v1",
+    "implementation": "shakebench.environments.wine_rack.sample_state",
+    "frame": "table collision geom centre XY, tabletopZ0",
+    "variant_mix": "wine_3 only",
+    "WM": {
+      "initial_poses": [
+        "upright"
+      ],
+      "outcome_filter": false,
+      "tipping_probability": "determined by physics and excitation"
+    },
+    "IL": {
+      "initial_poses": [
+        "upright",
+        "lying",
+        "leaning"
+      ],
+      "pose_mix": "balanced across upright, lying and leaning",
+      "target_slots": "balanced within each pose",
+      "validation_gamma": 0.0
+    },
+    "rest_validation": {
+      "maximum_settle_s": 3.0,
+      "continuous_quiet_s": 0.3,
+      "max_linear_speed_m_s": 0.002,
+      "max_angular_speed_rad_s": 0.02,
+      "max_position_drift_m": 0.0005,
+      "max_rotation_drift_deg": 0.5
+    },
+    "saved_pose": "settled full bottle and rack poses; reset verifies resting class before clearing velocities",
+    "leaning": "bottle supported by both table and rack; table-only lying is a separate class",
+    "rejection": "geometry, robot clearance, resting class and stability only; no Oracle-success or post-vibration filter",
+    "split": "independent deterministic streams per purpose, split and bottle variant"
+  },
+  "initial_static_requirements": [
+    "no bottle-rack interpenetration",
+    "no subject-default-arm interpenetration",
+    "whole collision envelopes inside tabletop",
+    "task not already complete"
+  ],
+  "dynamic_rules": {
+    "bottle_rack_contact_allowed": true,
+    "required_90mm_gap": false,
+    "rocking_time_gate": null,
+    "guaranteed_tipping": false,
+    "departure": "whole convex collision envelope fully outside actual moving-table support XY or wholly below tabletop; epsilon.1mm",
+    "passive_robot_subject_contact": "original invalid",
+    "active_IL_intended_finger_bottle_contact": "required for grasp; evaluate native Oracle and native success, not passive no-robot-contact gate",
+    "original_onset_flag": "retain; three diagnostics were onsetfalse and are not formal admitted data"
+  },
+  "scenes": {
+    "WM": [
+      "S1",
+      "S3",
+      "S4"
+    ],
+    "level": 1.0,
+    "gamma": 1.0,
+    "duration_excited_s": 11.0,
+    "dt_s": 0.0002,
+    "IL_Oracle_validation": "static gamma0 to isolate grasp/insertion chain, explicitly not disturbed closed-loop validation"
+  },
+  "readiness": {
+    "physical_parameters_frozen": true,
+    "shared_config_frozen": false,
+    "initial_range_static_certificate": "Each generated state passes collision, support and quiet checks; reset rechecks the saved pose.",
+    "Oracle_exact_version_validated": false,
+    "WM_collection_adapter_validated": false,
+    "IL_collection_adapter_validated": false,
+    "bulk_collection_ready": false,
+    "HF_publish_enabled": false
+  },
+  "historical_reference_only": {
+    "rejected_narrow_table_down": {
+      "table_lying_x_m": [
+        -0.11,
+        -0.07
+      ],
+      "lying_heading_deg": [
+        [
+          75,
+          105
+        ],
+        [
+          -105,
+          -75
+        ]
+      ],
+      "lying_axis_tilt_deg": 90,
+      "axial_spin_deg": [
+        -180,
+        180
+      ]
+    },
+    "is_sampler": false,
+    "reason": "Historical rejected proposal; superseded by wine_rack_resting_v1 in initialization."
+  }
+}

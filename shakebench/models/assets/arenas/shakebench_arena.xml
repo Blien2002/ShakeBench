@@ -43,7 +43,7 @@
     <texture name="shakebench_vibration_hydraulic_gauge_1_tex" type="2d" file="../textures/shakebench_vibration_hydraulic_gauge_1.png" />
     <material name="shakebench_vibration_hydraulic_gauge_1" texture="shakebench_vibration_hydraulic_gauge_1_tex" texuniform="false" texrepeat="1 1" reflectance="0" specular="0.12" shininess="0.25" />
   </asset>
-  <include file="shakebench_world_visuals.xml" />
+  <include file="shakebench_world_additions.xml" />
   <worldbody>
     <!-- Keep this physical plane for the original contact semantics. The
          scene layer hides it and adds non-contact slabs around a visual pit. -->
@@ -52,7 +52,7 @@
       The worktable body origin is its COM and elastic centre. It remains a
       direct source-world child until the role-based deck processor runs.
     -->
-    <body name="worktable" pos="0 0 0.77">
+    <body name="worktable" pos="0.11 0 0.269">
       <joint name="isolator_tx" type="slide" pos="0 0 0" axis="1 0 0" limited="true" range="-0.025 0.025" stiffness="31582.734083485946" damping="201.06192982974676" springref="0" />
       <joint name="isolator_ty" type="slide" pos="0 0 0" axis="0 1 0" limited="true" range="-0.025 0.025" stiffness="31582.734083485946" damping="201.06192982974676" springref="0" />
       <joint name="isolator_tz" type="slide" pos="0 0 0" axis="0 0 1" limited="true" range="-0.025 0.025" stiffness="31582.734083485946" damping="201.06192982974676" springref="0.009939608115313336" />
