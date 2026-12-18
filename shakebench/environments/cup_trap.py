@@ -590,6 +590,16 @@ class CupTrap(ShakeBenchEnv):
         }
 
 
+def _cup_instruction(state):
+    variant = state.get("variant", "ping_pong")
+    name = OBJECT_VARIANTS[variant]["name"]
+    if not state.get("cup_present", True):
+        return f"Observe the passive response of {name} without a cup."
+    if variant == "ping_pong":
+        name = "ping-pong ball"
+    return f"Cover the {name} with the inverted cup. Release the cup and withdraw."
+
+
 register_task(
     "cup_trap",
     TaskDefinition(
@@ -598,14 +608,7 @@ register_task(
         env_kwargs=lambda state: {"task_state": state},
         describe=lambda state: {
             "task_id": "cup_trap",
-            "instruction": (
-                (
-                    f"Observe the passive response of {OBJECT_VARIANTS[state.get('variant', 'ping_pong')]['name']} without a cup."
-                    if not state.get("cup_present", True)
-                    else "Grasp the inverted cup, place it over the "
-                    f"{OBJECT_VARIANTS[state.get('variant', 'ping_pong')]['name']}, release it and withdraw the arm."
-                )
-            ),
+            "instruction": _cup_instruction(state),
         },
         fingerprint=lambda state: {key: value for key, value in state.items() if key not in {"state_id", "split"}},
     ),

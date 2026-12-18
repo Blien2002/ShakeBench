@@ -12,7 +12,7 @@ from time import perf_counter
 
 from shakebench import __version__
 from shakebench.environments.panel_state import PAIR_STEPS
-from shakebench.environments.registry import task_type
+from shakebench.environments.registry import INSTRUCTION_SET, task_type
 from shakebench.environments.stack_bridge import SUCCESS_RULE as BRIDGE_SUCCESS_RULE
 from shakebench.environments.states import load_generated_states
 from shakebench.utils.evaluation import policy as external_policy
@@ -266,6 +266,7 @@ def run(args, parser):
     parameters = external_policy.parse_policy_args(args.policy_arg)
     result = dict(
         schema_id="shakebench.frozen_suite_evaluation",
+        instruction_set=INSTRUCTION_SET,
         benchmark_version=__version__,
         track="privileged_reference" if args.oracle else "policy",
         physics_backend="mjwarp_cuda",

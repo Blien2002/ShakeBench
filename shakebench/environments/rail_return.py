@@ -686,9 +686,8 @@ register_task(
         describe=lambda state: {
             "task_id": "rail_return",
             "instruction": (
-                "Grasp the red locomotive and pull it forward to tow the blue wagon to the blue marked station. "
-                "Do not touch the wagon or lift the train. Release the locomotive, withdraw the arm, "
-                "and leave the wagon seated in the station detent."
+                "Pull the red locomotive to tow the blue wagon to the blue station. "
+                "Release the locomotive and withdraw. Do not touch the wagon or lift the train."
             ),
         },
         fingerprint=lambda state: {key: value for key, value in state.items() if key not in {"state_id", "split"}},

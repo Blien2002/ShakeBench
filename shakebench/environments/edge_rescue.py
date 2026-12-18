@@ -755,29 +755,7 @@ register_task(
         env_kwargs=lambda state: {"task_state": state},
         describe=lambda state: {
             "task_id": "edge_rescue." + state["variant"],
-            "instruction": (
-                f"Rescue the {state['variant'].replace('_', ' ')} "
-                + (
-                    "from the far side of the safe zone by pushing it back "
-                    if state.get("start_region") == "far_reachable"
-                    else "from the table edge by pushing it "
-                )
-                + (
-                    f"until at least {MIN_SAFE_PROJECTION_FRACTION:.0%} of its tabletop projection is inside "
-                    "the green safe zone"
-                    if state.get("split") == "eval" and state["task"]["version"] >= 3
-                    else (
-                        "until at least two thirds of its tabletop projection is inside the green safe zone"
-                        if state["task"]["version"] >= 3
-                        else "into the green safe zone"
-                    )
-                )
-                + (
-                    f" and keep it there for {HOLD_DURATION_S:g} seconds."
-                    if state.get("split") == "eval"
-                    else ", then withdraw and keep it stable."
-                )
-            ),
+            "instruction": f"Push the {state['variant'].replace('_', ' ')} into the green safe zone and keep it there.",
         },
         fingerprint=lambda state: {key: value for key, value in state.items() if key not in {"state_id", "split"}},
     ),

@@ -892,7 +892,10 @@ register_task(
         env_kwargs=lambda state: {"task_state": state},
         describe=lambda state: {
             "task_id": f"stack_bridge.v{state['task']['version']}",
-            "instruction": "Move the loose cube into the marked square, then grasp the arch and bridge the two separated cubes.",
+            "instruction": (
+                "Move the green block onto the marked square. "
+                "Then place the yellow arch across the green and blue blocks and release it."
+            ),
         },
         fingerprint=lambda state: {
             **{k: v for k, v in state.items() if k not in {"state_id", "split", "requested_route"}},

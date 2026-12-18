@@ -457,7 +457,10 @@ register_task(
         env_kwargs=lambda state: {"task_state": state},
         describe=lambda state: {
             "task_id": "peg_pull",
-            "instruction": "Grasp the U hook, pull the far wooden pedestal fully into the green circle, then disengage the hook and leave the pedestal upright and stable.",
+            "instruction": (
+                "Use the hook to pull the upright peg fully into the green circle. "
+                "Disengage the hook and leave the peg upright."
+            ),
         },
         fingerprint=lambda state: {k: v for k, v in state.items() if k not in {"state_id", "split"}},
     ),

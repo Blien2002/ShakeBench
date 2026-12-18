@@ -13,6 +13,8 @@ from robosuite.controllers import load_composite_controller_config
 
 from shakebench.utils.simulation.geometry import DEFAULT_GEOMETRY_PROFILE
 
+INSTRUCTION_SET = "shakebench.instructions.v2"
+
 
 @dataclass(frozen=True)
 class TaskDefinition:

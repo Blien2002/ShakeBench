@@ -18,12 +18,14 @@ ShakeBench tests manipulation under persistent external motion. The Panda base s
 
 <sub>The illustration uses the StackBridge scene with simplified surroundings and studio lighting. The curves show one commanded axis per scenario at seed 17. [Compare motion traces](media/scenarios.svg) · [See the policy camera](TASKS.md#assembly)</sub>
 
+> **Instruction set v2** uses the v1 physics, states and scoring rules with revised English prompts. Use this branch with demonstrations labeled `shakebench.instructions.v2`. Report the instruction set alongside policy scores. For the original prompts, use [v1.0.0](https://github.com/Blien2002/ShakeBench/tree/v1.0.0).
+
 ## Quick start
 
 Use Linux with Python 3.10, an NVIDIA GPU, CUDA drivers and NVIDIA EGL. The commands below create an environment, install ShakeBench and check both cameras and the IMU.
 
 ```bash
-git clone https://github.com/Blien2002/ShakeBench.git
+git clone --branch instructions-v2 https://github.com/Blien2002/ShakeBench.git
 cd ShakeBench
 python3.10 -m venv .venv
 source .venv/bin/activate
@@ -125,6 +127,7 @@ import json
 from pathlib import Path
 
 run = json.loads(Path("out/policy.json").read_text())
+assert run["instruction_set"] == "shakebench.instructions.v2"
 assert run["track"] == "policy" and run["complete"] and run["scoreable"]
 for scenario, result in run["metrics"]["scenarios"].items():
     print(scenario, result["mean_success_rate"])

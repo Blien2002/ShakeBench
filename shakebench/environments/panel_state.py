@@ -34,7 +34,7 @@ PAIR_STEPS = {
 }
 PAIR_BY_STEPS = {steps: pair for pair, chains in PAIR_STEPS.items() for steps in chains}
 INSTRUCTIONS = {
-    "press": "Press the push button.",
+    "press": "Press the button once and release it.",
     "toggle_up": "Flip the toggle switch up.",
     "toggle_down": "Flip the toggle switch down.",
     "turn_on": "Turn the knob on.",
