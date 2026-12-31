@@ -456,7 +456,7 @@ register_task(
         env_kwargs=lambda state: {"task_state": state},
         describe=lambda state: {
             "task_id": "push_t",
-            "instruction": "Push the light wooden T onto the textured dark gray T target without lifting it.",
+            "instruction": "Push the wooden T onto the gray T-shaped target without lifting it.",
         },
         fingerprint=lambda state: {key: value for key, value in state.items() if key not in {"state_id", "split"}},
     ),

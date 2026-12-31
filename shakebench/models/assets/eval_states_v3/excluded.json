@@ -1,0 +1,1103 @@
+[
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0",
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "pick_place-apple-eval-s20261221-00010",
+    "task": "pick_place"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0",
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "pick_place-apple-eval-s20261221-00017",
+    "task": "pick_place"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0",
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "pick_place-apple-eval-s20261221-00018",
+    "task": "pick_place"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "pick_place-apple-eval-s20261221-00019",
+    "task": "pick_place"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "pick_place-apple-eval-s20261221-00023",
+    "task": "pick_place"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0",
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "pick_place-apple-eval-s20261221-00024",
+    "task": "pick_place"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "pick_place-can-eval-s20261221-00003",
+    "task": "pick_place"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "ring_on_peg-default-eval-s20261221-00000",
+    "task": "ring_on_peg"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "ring_on_peg-default-eval-s20261221-00007",
+    "task": "ring_on_peg"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1",
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "ring_on_peg-default-eval-s20261221-00010",
+    "task": "ring_on_peg"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "ring_on_peg-default-eval-s20261221-00014",
+    "task": "ring_on_peg"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S4"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "ring_on_peg-default-eval-s20261221-00020",
+    "task": "ring_on_peg"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "push_t-default-eval-s20261221-00003",
+    "task": "push_t"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "push_t-default-eval-s20261221-00005",
+    "task": "push_t"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "push_t-default-eval-s20261221-00016",
+    "task": "push_t"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "push_t-default-eval-s20261221-00024",
+    "task": "push_t"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "cup_trap-ping_pong-eval-s20261221-00027",
+    "task": "cup_trap"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "cup_trap-tennis_ball-eval-s20261221-00003",
+    "task": "cup_trap"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "cup_trap-walnut_7-eval-s20261221-00004",
+    "task": "cup_trap"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "cup_trap-walnut_7-eval-s20261221-00005",
+    "task": "cup_trap"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "cup_trap-walnut_7-eval-s20261221-00008",
+    "task": "cup_trap"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "cup_trap-walnut_7-eval-s20261221-00009",
+    "task": "cup_trap"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "cup_trap-walnut_7-eval-s20261221-00026",
+    "task": "cup_trap"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S4"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "rail_return-default-eval-s20261221-00006",
+    "task": "rail_return"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "rail_return-default-eval-s20261221-00008",
+    "task": "rail_return"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S4"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "rail_return-default-eval-s20261221-00015",
+    "task": "rail_return"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "stack_blocks-plain-eval-s20261221-00005",
+    "task": "stack_blocks"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "stack_blocks-plain-eval-s20261221-00010",
+    "task": "stack_blocks"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "stack_blocks-plain-eval-s20261221-00017",
+    "task": "stack_blocks"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-apple-eval-s20261221-00002",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-apple-eval-s20261221-00012",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-apple-eval-s20261221-00017",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-apple-eval-s20261221-00020",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-apple-eval-s20261221-00022",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-apple-eval-s20261221-00026",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-tennis_ball-eval-s20261221-00003",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-tennis_ball-eval-s20261221-00017",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S4"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-tomato_soup_can-eval-s20261221-00000",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-tomato_soup_can-eval-s20261221-00013",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-tomato_soup_can-eval-s20261221-00017",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "edge_rescue-tomato_soup_can-eval-s20261221-00019",
+    "task": "edge_rescue"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S4"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "stack_bridge-default-eval-s20261221-00007",
+    "task": "stack_bridge"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S4"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "stack_bridge-default-eval-s20261221-00010",
+    "task": "stack_bridge"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2",
+      "S4"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "stack_bridge-default-eval-s20261221-00019",
+    "task": "stack_bridge"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "stack_bridge-default-eval-s20261221-00024",
+    "task": "stack_bridge"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_pull-default-eval-s20261221-00003",
+    "task": "peg_pull"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_pull-default-eval-s20261221-00004",
+    "task": "peg_pull"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_pull-default-eval-s20261221-00006",
+    "task": "peg_pull"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_pull-default-eval-s20261221-00008",
+    "task": "peg_pull"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_pull-default-eval-s20261221-00011",
+    "task": "peg_pull"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_pull-default-eval-s20261221-00012",
+    "task": "peg_pull"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_pull-default-eval-s20261221-00013",
+    "task": "peg_pull"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_pull-default-eval-s20261221-00022",
+    "task": "peg_pull"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_push-default-eval-s20261221-00017",
+    "task": "peg_push"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S4"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "peg_push-default-eval-s20261221-00022",
+    "task": "peg_push"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-button_lever-eval-s20261221-00008",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-button_lever-eval-s20261221-00017",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1",
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-button_knob-eval-s20261221-00007",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-button_knob-eval-s20261221-00009",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-button_knob-eval-s20261221-00010",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-button_knob-eval-s20261221-00011",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-button_knob-eval-s20261221-00013",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0",
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-button_knob-eval-s20261221-00016",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2",
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-button_knob-eval-s20261221-00018",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S4"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-lever_knob-eval-s20261221-00000",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "panel_operation-lever_knob-eval-s20261221-00003",
+    "task": "panel_operation"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00002",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "object_pre_rotation",
+      "set_down_regrasp"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00004",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "long_wrist_arc"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00005",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "object_pre_rotation",
+      "set_down_regrasp"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00009",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00014",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "object_pre_rotation",
+      "set_down_regrasp"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00015",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "long_wrist_arc"
+    ],
+    "failed_scenarios": [
+      "S1"
+    ],
+    "reasons": [
+      "extra_step",
+      "expert_failure"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00016",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S0",
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00017",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "object_pre_rotation",
+      "set_down_regrasp"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00018",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00019",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "long_wrist_arc"
+    ],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "extra_step",
+      "expert_failure"
+    ],
+    "state_id": "upright-boxed_drink-eval-s20261221-00020",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "object_pre_rotation",
+      "set_down_regrasp"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-mug-eval-s20261221-00002",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "object_pre_rotation",
+      "set_down_regrasp"
+    ],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "extra_step",
+      "expert_failure"
+    ],
+    "state_id": "upright-mug-eval-s20261221-00005",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-mug-eval-s20261221-00011",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "long_wrist_arc"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-mug-eval-s20261221-00024",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-tomato_soup_can-eval-s20261221-00006",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "long_wrist_arc"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-tomato_soup_can-eval-s20261221-00011",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "long_wrist_arc"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-tomato_soup_can-eval-s20261221-00012",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "long_wrist_arc"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-tomato_soup_can-eval-s20261221-00015",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [
+      "object_pre_rotation",
+      "set_down_regrasp"
+    ],
+    "failed_scenarios": [],
+    "reasons": [
+      "extra_step"
+    ],
+    "state_id": "upright-tomato_soup_can-eval-s20261221-00020",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-wine_bottle-eval-s20261221-00012",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-wine_bottle-eval-s20261221-00013",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-wine_bottle-eval-s20261221-00016",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S2"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-wine_bottle-eval-s20261221-00017",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S3"
+    ],
+    "reasons": [
+      "expert_failure"
+    ],
+    "state_id": "upright-wine_bottle-eval-s20261221-00022",
+    "task": "upright"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [],
+    "reasons": [
+      "leaning"
+    ],
+    "state_id": "wine_rack-wine_3-il-eval-s20261221-00003",
+    "task": "wine_rack"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [],
+    "reasons": [
+      "leaning"
+    ],
+    "state_id": "wine_rack-wine_3-il-eval-s20261221-00004",
+    "task": "wine_rack"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [],
+    "reasons": [
+      "leaning"
+    ],
+    "state_id": "wine_rack-wine_3-il-eval-s20261221-00009",
+    "task": "wine_rack"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [
+      "S4"
+    ],
+    "reasons": [
+      "leaning"
+    ],
+    "state_id": "wine_rack-wine_3-il-eval-s20261221-00010",
+    "task": "wine_rack"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [],
+    "reasons": [
+      "leaning"
+    ],
+    "state_id": "wine_rack-wine_3-il-eval-s20261221-00015",
+    "task": "wine_rack"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [],
+    "reasons": [
+      "leaning"
+    ],
+    "state_id": "wine_rack-wine_3-il-eval-s20261221-00016",
+    "task": "wine_rack"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [],
+    "reasons": [
+      "leaning"
+    ],
+    "state_id": "wine_rack-wine_3-il-eval-s20261221-00021",
+    "task": "wine_rack"
+  },
+  {
+    "extra_steps": [],
+    "failed_scenarios": [],
+    "reasons": [
+      "leaning"
+    ],
+    "state_id": "wine_rack-wine_3-il-eval-s20261221-00022",
+    "task": "wine_rack"
+  }
+]

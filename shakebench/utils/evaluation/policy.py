@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib
 import inspect
 import time
+from collections import deque
 
 import numpy as np
 
 from shakebench.environments.registry import make_environment, task_type
+from shakebench.utils.evaluation import recording
 from shakebench.utils.evaluation.cameras import WRIST_CAMERA, resolve_main_camera
 from shakebench.utils.evaluation.outcomes import resolve_termination_cause
 from shakebench.utils.evaluation.rollout import (
@@ -198,8 +201,11 @@ def run_batch(policy, states, *, args, policy_id):
 
     if not states:
         raise ValueError("at least one state is required")
-    if args.action_horizon != 1 or policy.chunk_size < 1:
-        raise ValueError("official evaluation requires one action per control step")
+    k = args.action_horizon
+    delay_ms = getattr(args, "delay_ms", 0)
+    delay = delay_ms // 50
+    if not 1 <= k <= int(policy.chunk_size) or not 0 <= delay < args.horizon_steps or delay_ms % 50:
+        raise ValueError("invalid policy horizon or action delay")
     deadline = declared_deadline_s(policy)
     timeout = args.inference_timeout_s
     if timeout is not None:
@@ -218,6 +224,9 @@ def run_batch(policy, states, *, args, policy_id):
         reset_batch(world_ids=list(range(len(states))))
     elif callable(reset):
         reset()
+    seed_policy = getattr(policy, "set_episode_seeds", None)
+    if callable(seed_policy):
+        seed_policy([int.from_bytes(hashlib.sha256(s["state_id"].encode()).digest()[:8], "little") for s in states])
     envs, programs, readers = [], [], []
     try:
         for state in states:
@@ -259,6 +268,13 @@ def run_batch(policy, states, *, args, policy_id):
         instructions = [task_description(state)["instruction"] for state in states]
         records = [_new_record(state, args, policy_id) for state in states]
 
+        trace = getattr(args, "record", None)
+        if trace:
+            samples = [[recording.snapshot(env)] for env in envs]
+            frames = [[] for _ in states]
+            queries = [[] for _ in states]
+        queues = [deque(np.zeros((delay, 7), dtype=np.float32)) for _ in states]
+
         def render_worlds(worlds):
             """Host-render the given worlds from the current device state."""
 
@@ -273,30 +289,38 @@ def run_batch(policy, states, *, args, policy_id):
             active = [w for w, record in enumerate(records) if record["termination_cause"] is None]
             if not active:
                 break
-            try:
-                images = render_worlds(active)
-            except Exception as exc:
-                for w in active:
-                    records[w]["invalid_execution_reason"] = f"{type(exc).__name__}: {exc}"
-                    _terminate(records[w], "invalid_execution")
-                break
-            inputs = [policy_observation(images[w], envs[w], instructions[w], step) for w in active]
-            predictions = predict_worlds(policy, inputs, active, args.inference_timeout_s)
+            if step % k == 0 and step + delay < args.horizon_steps:
+                try:
+                    images = render_worlds(active)
+                except Exception as exc:
+                    for w in active:
+                        records[w]["invalid_execution_reason"] = f"{type(exc).__name__}: {exc}"
+                        _terminate(records[w], "invalid_execution")
+                    break
+                inputs = [policy_observation(images[w], envs[w], instructions[w], step) for w in active]
+                if trace:
+                    for w, obs in zip(active, inputs, strict=True):
+                        frames[w].append(np.hstack([obs["observation.images.main"], obs["observation.images.wrist"]]))
+                predictions = predict_worlds(policy, inputs, active, args.inference_timeout_s)
+                for w, (chunk, elapsed, error_type, message) in zip(active, predictions, strict=True):
+                    record = records[w]
+                    record["inference_wall_time_s"] += elapsed
+                    if error_type is None and len(chunk) < k:
+                        error_type, message = "policy_output_violation", f"expected at least {k} actions"
+                    if error_type is not None:
+                        record["policy_errors"].append({"step": step, "error_type": error_type, "message": message})
+                        _terminate(record, "policy_error")
+                        continue
+                    record["policy_calls"] += 1
+                    if trace:
+                        queries[w].append((step, chunk[:k].copy()))
+                    queues[w].extend(chunk[:k])
+                active = [w for w in active if records[w]["termination_cause"] is None]
+                if not active:
+                    break
             actions = np.zeros((len(states), 7), dtype=np.float32)
-            for w, (chunk, elapsed, error_type, message) in zip(active, predictions):
-                record = records[w]
-                record["inference_wall_time_s"] += elapsed
-                if error_type is not None:
-                    record["policy_errors"].append(
-                        {"step": len(record["_executed"]), "error_type": error_type, "message": message}
-                    )
-                    _terminate(record, "policy_error")
-                    continue
-                record["policy_calls"] += 1
-                actions[w] = chunk[0]
-            active = [w for w in active if records[w]["termination_cause"] is None]
-            if not active:
-                break
+            for w in active:
+                actions[w] = queues[w].popleft()
             try:
                 observations, metrics = batch.step(actions)
             except Exception as exc:
@@ -306,6 +330,8 @@ def run_batch(policy, states, *, args, policy_id):
                 break
             for w in active:
                 record = records[w]
+                if trace:
+                    samples[w].append(recording.snapshot(envs[w]))
                 record["_executed"].append(actions[w].copy())
                 if "privileged" in metrics:
                     record.setdefault("privileged_steps", []).append({"step": step + 1, **metrics["privileged"][w]})
@@ -342,7 +368,20 @@ def run_batch(policy, states, *, args, policy_id):
                 record["vibration"] = vibration_record(programs[world])
             executed = record.pop("_executed")
             record["steps"] = len(executed)
+            record["delay_steps"] = delay
+            record["gripper_switches"] = int(np.count_nonzero(np.diff(np.sign([a[6] for a in executed]))))
             record.update(action_evidence(executed))
+            if trace:
+                recording.write_recording(
+                    trace / args.scenario,
+                    envs[world],
+                    record,
+                    samples[world],
+                    executed,
+                    queries[world],
+                    frames[world],
+                    k,
+                )
             episodes.append(record)
         return episodes
     finally:

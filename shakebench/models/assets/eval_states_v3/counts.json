@@ -1,0 +1,106 @@
+[
+  {
+    "task": "pick_place",
+    "v2": 75,
+    "removed": 7,
+    "retained": 68,
+    "added": 7,
+    "v3": 75
+  },
+  {
+    "task": "ring_on_peg",
+    "v2": 25,
+    "removed": 5,
+    "retained": 20,
+    "added": 5,
+    "v3": 25
+  },
+  {
+    "task": "push_t",
+    "v2": 50,
+    "removed": 4,
+    "retained": 46,
+    "added": 4,
+    "v3": 50
+  },
+  {
+    "task": "cup_trap",
+    "v2": 75,
+    "removed": 7,
+    "retained": 68,
+    "added": 7,
+    "v3": 75
+  },
+  {
+    "task": "rail_return",
+    "v2": 25,
+    "removed": 3,
+    "retained": 22,
+    "added": 3,
+    "v3": 25
+  },
+  {
+    "task": "stack_blocks",
+    "v2": 25,
+    "removed": 3,
+    "retained": 22,
+    "added": 3,
+    "v3": 25
+  },
+  {
+    "task": "edge_rescue",
+    "v2": 75,
+    "removed": 12,
+    "retained": 63,
+    "added": 12,
+    "v3": 75
+  },
+  {
+    "task": "stack_bridge",
+    "v2": 25,
+    "removed": 4,
+    "retained": 21,
+    "added": 4,
+    "v3": 25
+  },
+  {
+    "task": "peg_pull",
+    "v2": 25,
+    "removed": 8,
+    "retained": 17,
+    "added": 8,
+    "v3": 25
+  },
+  {
+    "task": "peg_push",
+    "v2": 25,
+    "removed": 2,
+    "retained": 23,
+    "added": 2,
+    "v3": 25
+  },
+  {
+    "task": "panel_operation",
+    "v2": 72,
+    "removed": 11,
+    "retained": 61,
+    "added": 11,
+    "v3": 72
+  },
+  {
+    "task": "upright",
+    "v2": 100,
+    "removed": 25,
+    "retained": 75,
+    "added": 25,
+    "v3": 100
+  },
+  {
+    "task": "wine_rack",
+    "v2": 25,
+    "removed": 8,
+    "retained": 17,
+    "added": 8,
+    "v3": 25
+  }
+]

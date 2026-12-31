@@ -739,8 +739,8 @@ register_task(
         describe=lambda state: {
             "task_id": f"{TASK_TYPE}.{state['location']}",
             "instruction": (
-                f"Place the bottle in the {state['location']} slot of the rack, "
-                "with its neck pointing away from the robot base."
+                f"Place the bottle in the {state['location']} slot as viewed from the robot base. "
+                "Point the neck away from the base."
             ),
         },
         fingerprint=lambda state: {

@@ -8,10 +8,11 @@ from shakebench.utils.evaluation.benchmark import VARIANT_HORIZON_STEPS
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument("--static", action="store_true", help="Inspect the paired S0 control suite")
+    args = parser.parse_args()
     from shakebench.utils.evaluation.suite import load_suite
 
-    _, labels, digest = load_suite()
+    _, labels, digest = load_suite(static=args.static)
     cells = {scene: Counter(items.values()) for scene, items in labels.items()}
     print("variant                          ", *cells, "steps")
     for task, variants in VARIANT_HORIZON_STEPS.items():

@@ -37,8 +37,8 @@ HOLD_S = 0.25
 MIN_PUSH_M = 0.04
 PUSH_CONTACT_GAP_S = 0.05
 INSTRUCTION = (
-    "Grasp the U pusher by its black handle. Push the upright wooden peg away from the robot and park its entire "
-    "base in the green circle at the far end of the table. Only part of the circle is visible in the main camera."
+    "Grasp the pusher by its black handle. Push the peg away from the robot until its base is fully inside "
+    "the green circle. Keep it upright."
 )
 
 

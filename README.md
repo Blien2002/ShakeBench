@@ -18,12 +18,14 @@ ShakeBench tests manipulation under persistent external motion. The Panda base s
 
 <sub>The illustration uses the StackBridge scene with simplified surroundings and studio lighting. The curves show one commanded axis per scenario at seed 17. [Compare motion traces](media/scenarios.svg) · [See the policy camera](TASKS.md#assembly)</sub>
 
+> **Benchmark v2 release candidate · 2.0.0rc1.** This branch uses paired starts, new time budgets, English instruction set v2 and five executed actions per query. Report v1 and v2 results separately. The [original release](https://github.com/Blien2002/ShakeBench/releases/tag/v1.0.0) remains available.
+
 ## Quick start
 
 Use Linux with Python 3.10, an NVIDIA GPU, CUDA drivers and NVIDIA EGL. The commands below create an environment, install ShakeBench and check both cameras and the IMU.
 
 ```bash
-git clone https://github.com/Blien2002/ShakeBench.git
+git clone --branch codex/benchmark-v2-paired https://github.com/Blien2002/ShakeBench.git
 cd ShakeBench
 python3.10 -m venv .venv
 source .venv/bin/activate
@@ -36,6 +38,19 @@ python tools/check_cuda.py
 ```
 
 Look for `OK: RGB policy`. This check runs a zero-action policy on a frozen StackBridge start. It needs no weights or training data.
+
+## Paired starts
+
+Run these commands to check the installed state files and print episode counts and step limits without starting a simulation.
+
+```bash
+python -m shakebench.scripts.inspect_suite
+python -m shakebench.scripts.inspect_suite --static
+```
+
+Each of 622 initial states appears once in every scenario with the same state ID, object and robot poses, and seeds. The official dynamic suite has 2,488 episodes across S1–S4. S0 runs the same 622 starts with zero excitation amplitude and is reported separately. Within a run, identify an episode by both scenario and state ID.
+
+**Selection.** The [state manifest](shakebench/models/assets/eval_states_v3/manifest.json) uses schema version 3. Its SHA-256 is `8d63f060948b2455fe6bb158b5dfc8195232669c02e96b9df85219abb71ae2d6`. It keeps 523 starts from the [paired parent bank](shakebench/models/assets/eval_states/manifest.json) and replaces 99 in their original variant slots. The [exclusion log](shakebench/models/assets/eval_states_v3/excluded.json) records 80 expert failures, 14 cases needing extra steps and 8 leaning bottles. Reasons can overlap. Expert screening may favor starts that existing controllers can solve. WineRack has 12 upright and 13 lying bottles. The loader checks the parent, the [replacement log](shakebench/models/assets/eval_states_v3/replacements.json) and all five conditions.
 
 ## Tasks
 
@@ -74,13 +89,13 @@ import numpy as np
 
 
 class Policy:
-    chunk_size = 1
+    chunk_size = 5
 
     def reset(self):
         pass
 
     def predict(self, observation):
-        return np.zeros(7, dtype=np.float32)
+        return np.zeros((self.chunk_size, 7), dtype=np.float32)
 
 
 def make_policy():
@@ -98,7 +113,7 @@ def make_policy():
 | `observation.table_imu_timestamps_s`, `observation.table_imu_dt_s` | `[10]` float64, `[1]` float32 | Sample times and spacing (s) |
 | `task`, `timestamp` | string, `[1]` float32 | Current instruction and simulation time (s) |
 
-Return a finite `[7]` action or a nonempty `[K, 7]` chunk in **[−1, 1]**. The first six values are normalized position and rotation deltas in the robot base frame. The last value closes the gripper when positive and opens it when negative. The evaluator executes the first action and queries the policy again after 50 ms of simulated time.
+Return a finite `[H, 7]` chunk with H at least K in **[−1, 1]**. The first six values are normalized position and rotation deltas in the robot base frame. The last value closes the gripper when positive and opens it when negative. The evaluator executes the first K actions in order, checking termination every 50 ms. With the default K = 5, the policy receives a fresh observation every 250 ms of simulated time. Panel instruction changes are visible at the next query. An optional `set_episode_seeds(seeds)` callback receives one integer per world based on the state ID and shared across conditions.
 
 Use `reset()` to clear history at each new start. In PanelOperation, read `task` on every call because the instruction changes during the run. See the [policy interface](shakebench/utils/evaluation/policy.py) for factory arguments and batched inference.
 
@@ -114,9 +129,20 @@ python -m shakebench.scripts.evaluate suite --policy my_policy:make_policy \
   --output out/policy.json
 ```
 
+### Static controls and diagnostics
+
+```bash
+python -m shakebench.scripts.evaluate suite --static --policy my_policy:make_policy \
+  --task stack_bridge --record out/bridge-traces --output out/bridge-s0.json
+```
+
+Choose a fresh recording directory. The optional `--record` policy flag saves one NPZ per episode under the scenario name. Each file includes the initial state and the state after every action, with gripper poses in the base frame, finger joint positions in metres, and named rigid-body poses in world coordinates. `query_step` is zero-based. `predicted_prefix` holds the first K predicted actions at each valid query. `executed_action` holds the commands actually applied. Failure videos show the main and wrist views at query time. Treat simulator poses as offline diagnostics only. Result rows also count gripper command sign changes.
+
+External policies can use `--num-worlds` for compatible batches. Single-action models can use `--action-horizon 1` and return `[7]`. A delay of `--delay-ms 100` inserts two zero-action steps before the action stream. Delays must be nonnegative multiples of 50 ms. Nonstandard K, nonzero delay, S0 and subsets are unscored. The stepwise reference controllers support `--workers` and `--resume`. To resume, repeat the same oracle command with the original output path and append `--resume`. Completed failures are preserved.
+
 ## Scoring
 
-Success counts as 1. A timeout, task violation or policy error counts as 0. Each scenario score is the mean of its **24 variant success rates**. The overall score is the mean of the four scenario scores. For example, each Upright object contributes as much as Push-T, even though Push-T has two target poses. [Scoring code](shakebench/utils/evaluation/benchmark.py) · [Frozen states](shakebench/models/assets/eval_states/manifest.json)
+Success counts as 1. A timeout, task violation or policy error counts as 0. Each scenario score is the mean of its **24 variant success rates**. The overall score is the mean of the four scenario scores. For example, each Upright object contributes as much as Push-T, even though Push-T has two target poses. [Scoring code](shakebench/utils/evaluation/benchmark.py) · [Frozen states](shakebench/models/assets/eval_states_v3/manifest.json)
 
 Use a full result with `track == "policy"`, `complete == true` and `scoreable == true`. A task subset is useful for development. An invalid simulation prevents an official score.
 
@@ -125,13 +151,16 @@ import json
 from pathlib import Path
 
 run = json.loads(Path("out/policy.json").read_text())
+assert run["benchmark_version"] == "2.0.0rc1"
+assert run["action_horizon"] == 5 and run["delay_ms"] == 0
+assert run["instruction_set"] == "shakebench.instructions.v2"
 assert run["track"] == "policy" and run["complete"] and run["scoreable"]
 for scenario, result in run["metrics"]["scenarios"].items():
     print(scenario, result["mean_success_rate"])
 print("Overall", run["metrics"]["mean_success_rate"])
 ```
 
-Report the [release](https://github.com/Blien2002/ShakeBench/releases/tag/v1.0.0), manifest hash, checkpoint, input modalities and hardware alongside the four scenario scores and the overall score.
+Report the package version, commit, manifest hash, instruction set, K, delay, checkpoint, input modalities and hardware alongside the four scenario scores and the overall score.
 
 ## Attribution
 

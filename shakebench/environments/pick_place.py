@@ -732,11 +732,10 @@ def _state_fingerprint(state):
 
 def _pick_place_description(state):
     spec = TaskSpec.from_mapping(state["task"])
-    region = state["grasp_region"]
-    object_name = spec.grasp_plan(region).get("instruction", OBJECTS[spec.object_id]["instruction"])
+    object_name = OBJECTS[spec.object_id]["instruction"]
     return {
         "task_id": spec.variant_id,
-        "instruction": f"Pick up the {object_name} and place it in the target crate",
+        "instruction": f"Pick up the {object_name} and place it in the crate.",
     }
 
 

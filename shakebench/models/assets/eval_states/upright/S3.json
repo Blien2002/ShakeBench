@@ -1,4 +1,15 @@
 {
+  "generator": {
+    "arm_starts": "legacy",
+    "candidate_count_per_variant": 30,
+    "panel_chains": false,
+    "seed": 20261221,
+    "selection": "first_eligible_per_stratum",
+    "tasks": [
+      "upright"
+    ],
+    "worlds_per_model": 1
+  },
   "scenario": "S3",
   "scenario_catalog_version": "canonical_v3",
   "schema_id": "shakebench.generated_states",
@@ -7,935 +18,16 @@
   "split": "eval",
   "states": [
     {
-      "excitation_seed": 2503474357,
-      "imu_seed": 2895152729,
-      "object_xy_m": [
-        -0.1318391320964457,
-        -0.09612551654864286
-      ],
-      "object_yaw_rad": -1.1148246133438349,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00000",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1504460275,
-      "imu_seed": 2757228106,
-      "object_xy_m": [
-        -0.10820791077780206,
-        0.0610569637051324
-      ],
-      "object_yaw_rad": -1.0129313285677441,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00001",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3425850493,
-      "imu_seed": 1971235313,
-      "object_xy_m": [
-        -0.13567103780942813,
-        -0.047216207701434657
-      ],
-      "object_yaw_rad": 2.100210070020985,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00002",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1709671217,
-      "imu_seed": 2620858801,
-      "object_xy_m": [
-        -0.10143198163642675,
-        0.04980313626735587
-      ],
-      "object_yaw_rad": -0.7891708621388673,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00003",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3565144815,
-      "imu_seed": 3922576966,
-      "object_xy_m": [
-        -0.12996787519994832,
-        -0.04119986249122365
-      ],
-      "object_yaw_rad": -1.3659810823858887,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00004",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1859061116,
-      "imu_seed": 1883405135,
-      "object_xy_m": [
-        -0.11550608548402178,
-        -0.11361894356104661
-      ],
-      "object_yaw_rad": -0.22033512948399814,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00005",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3619609917,
-      "imu_seed": 1136017544,
-      "object_xy_m": [
-        -0.10410535765805828,
-        -0.039362370703866736
-      ],
-      "object_yaw_rad": -2.0683803003304426,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00006",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3633410969,
-      "imu_seed": 873398310,
-      "object_xy_m": [
-        -0.10451609750722576,
-        -0.01466909944883854
-      ],
-      "object_yaw_rad": 0.30248529633817256,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00007",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 2263912515,
-      "imu_seed": 1228294256,
-      "object_xy_m": [
-        -0.11792366974925503,
-        0.0004211741010667902
-      ],
-      "object_yaw_rad": 1.456329614322974,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00008",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 2853502723,
-      "imu_seed": 4114858677,
-      "object_xy_m": [
-        -0.13846249980430522,
-        -0.024943874112978257
-      ],
-      "object_yaw_rad": 2.6005421102953292,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00009",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 4238559367,
-      "imu_seed": 1876291278,
-      "object_xy_m": [
-        -0.11876334124494892,
-        0.07390449923761895
-      ],
-      "object_yaw_rad": 1.0521166559315915,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00010",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3321611455,
-      "imu_seed": 4263728343,
-      "object_xy_m": [
-        -0.09421342445208919,
-        -0.036299416661337985
-      ],
-      "object_yaw_rad": 2.8664380093819517,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00011",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 181108270,
-      "imu_seed": 2076849470,
-      "object_xy_m": [
-        -0.0913852790550425,
-        0.049893850028879264
-      ],
-      "object_yaw_rad": 2.6134862096987455,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00012",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 4281729142,
-      "imu_seed": 1381912799,
-      "object_xy_m": [
-        -0.11729345982018537,
-        -0.11213057941541242
-      ],
-      "object_yaw_rad": 1.059665790494357,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00013",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1536280027,
-      "imu_seed": 1654375472,
-      "object_xy_m": [
-        -0.1144369255038892,
-        0.03401670054996277
-      ],
-      "object_yaw_rad": -2.135031926776972,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00014",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3219146612,
-      "imu_seed": 231137769,
-      "object_xy_m": [
-        -0.09667263368479123,
-        0.025015815454887694
-      ],
-      "object_yaw_rad": 1.7770903368937692,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00015",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3661024554,
-      "imu_seed": 3306566967,
-      "object_xy_m": [
-        -0.10952161085835177,
-        -0.10730431891415669
-      ],
-      "object_yaw_rad": 1.9847524929102462,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00016",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1539377907,
-      "imu_seed": 2296409342,
-      "object_xy_m": [
-        -0.11838480679460023,
-        -0.057593339686346307
-      ],
-      "object_yaw_rad": -1.75358983253751,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00017",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1825270669,
-      "imu_seed": 2889017349,
-      "object_xy_m": [
-        -0.09021429925704702,
-        -0.0442698799364796
-      ],
-      "object_yaw_rad": -0.2936603521639012,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00018",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3960371360,
-      "imu_seed": 3971428387,
-      "object_xy_m": [
-        -0.12741928882805592,
-        0.04726338911877499
-      ],
-      "object_yaw_rad": 1.176730644165116,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00019",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1717450175,
-      "imu_seed": 2551603835,
-      "object_xy_m": [
-        -0.10903669644657132,
-        0.012797239498614235
-      ],
-      "object_yaw_rad": 2.481265455302527,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00020",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 496644763,
-      "imu_seed": 1786088330,
-      "object_xy_m": [
-        -0.12362729382826289,
-        -0.06714109475098667
-      ],
-      "object_yaw_rad": 0.5656243590108936,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00021",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 462654542,
-      "imu_seed": 2089067408,
-      "object_xy_m": [
-        -0.1265971950273228,
-        0.036515514092970644
-      ],
-      "object_yaw_rad": -2.538899796182045,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00022",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3192144597,
-      "imu_seed": 2962626461,
-      "object_xy_m": [
-        -0.12637060208280537,
-        -0.04595700278990024
-      ],
-      "object_yaw_rad": -1.1630237460445414,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00023",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1071990600,
-      "imu_seed": 1857931530,
-      "object_xy_m": [
-        -0.11260738404642895,
-        -0.07131237702794054
-      ],
-      "object_yaw_rad": -2.0090871099598457,
-      "split": "eval",
-      "state_id": "upright-mug-eval-S3-s2026120440-00024",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "mug",
-        "task_type": "upright",
-        "variant": "mug",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 442644533,
-      "imu_seed": 123570674,
-      "object_xy_m": [
-        -0.09026652960460368,
-        0.01530788180344407
-      ],
-      "object_yaw_rad": 0.05452712293718509,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00000",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 821604628,
-      "imu_seed": 2647352991,
-      "object_xy_m": [
-        -0.1389310972707555,
-        -0.028533188397446257
-      ],
-      "object_yaw_rad": -2.993379627358933,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00001",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1314026092,
-      "imu_seed": 1070743602,
-      "object_xy_m": [
-        -0.10860038580199163,
-        -0.08410969428800401
-      ],
-      "object_yaw_rad": 1.7904466997010404,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00002",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 2904063452,
-      "imu_seed": 1328560038,
-      "object_xy_m": [
-        -0.09890268193143148,
-        -0.03700960058699701
-      ],
-      "object_yaw_rad": -0.1618631283539722,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00003",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 2009644565,
-      "imu_seed": 372629206,
-      "object_xy_m": [
-        -0.13754140624582972,
-        0.027183186512488425
-      ],
-      "object_yaw_rad": 2.6163953832844324,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00004",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 104686886,
-      "imu_seed": 1422001946,
-      "object_xy_m": [
-        -0.09947911680890334,
-        -0.08179714602485934
-      ],
-      "object_yaw_rad": -1.4027139809909255,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00005",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 214373827,
-      "imu_seed": 4086275584,
-      "object_xy_m": [
-        -0.13062719986932347,
-        0.01628593370924865
-      ],
-      "object_yaw_rad": -2.56596169742476,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00006",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 4167556060,
-      "imu_seed": 3639310232,
-      "object_xy_m": [
-        -0.11874270924081873,
-        -0.0289357879767856
-      ],
-      "object_yaw_rad": 0.5632773341991046,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00007",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 4185380227,
-      "imu_seed": 3054920739,
-      "object_xy_m": [
-        -0.09997728049276611,
-        0.08185514164821096
-      ],
-      "object_yaw_rad": -0.47602747013912206,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00008",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 167008186,
-      "imu_seed": 3196248387,
-      "object_xy_m": [
-        -0.10866158642367224,
-        -0.07460735434541564
-      ],
-      "object_yaw_rad": 0.5717218121854954,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00009",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 2804858060,
-      "imu_seed": 3040632758,
-      "object_xy_m": [
-        -0.10399433770631347,
-        -0.06464021545031418
-      ],
-      "object_yaw_rad": 1.8129381292421227,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00010",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 2441241234,
-      "imu_seed": 1243816781,
-      "object_xy_m": [
-        -0.11025062495799108,
-        0.031114982822592438
-      ],
-      "object_yaw_rad": -1.3037548445450653,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00011",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 4131589190,
-      "imu_seed": 2451277272,
-      "object_xy_m": [
-        -0.13990739960140522,
-        -0.004271823927505108
-      ],
-      "object_yaw_rad": -2.924432130278582,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00012",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 2130705653,
-      "imu_seed": 3695053870,
-      "object_xy_m": [
-        -0.13786993290389224,
-        -0.042914373382806
-      ],
-      "object_yaw_rad": 1.3688270651758954,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00013",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 572469791,
-      "imu_seed": 2771747558,
-      "object_xy_m": [
-        -0.12041744901982199,
-        0.0028115990611147224
-      ],
-      "object_yaw_rad": 2.636854173079077,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00014",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 2470414282,
-      "imu_seed": 2657357829,
-      "object_xy_m": [
-        -0.12172291158025252,
-        0.009191334182916983
-      ],
-      "object_yaw_rad": -1.625608517542436,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00015",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3904805995,
-      "imu_seed": 2278701509,
-      "object_xy_m": [
-        -0.09845357653493916,
-        -0.05158282256106535
-      ],
-      "object_yaw_rad": -2.887429701950709,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00016",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 2439967511,
-      "imu_seed": 2318377775,
-      "object_xy_m": [
-        -0.11588710429121404,
-        0.04420379620065655
-      ],
-      "object_yaw_rad": -1.5343293449997963,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00017",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 691967350,
-      "imu_seed": 554694879,
-      "object_xy_m": [
-        -0.0965615595088936,
-        0.01779453578514649
-      ],
-      "object_yaw_rad": 0.21883823106196143,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00018",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1523761753,
-      "imu_seed": 1142031504,
-      "object_xy_m": [
-        -0.1036755853394147,
-        -0.058365462081825706
-      ],
-      "object_yaw_rad": -0.5450785262786688,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00019",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 42340890,
-      "imu_seed": 2733377041,
-      "object_xy_m": [
-        -0.10926503431026299,
-        -0.08040799903101084
-      ],
-      "object_yaw_rad": 1.6965746109074127,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00020",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 3967058764,
-      "imu_seed": 1141664832,
-      "object_xy_m": [
-        -0.11133705257219152,
-        -0.041457682730022136
-      ],
-      "object_yaw_rad": -0.9199996399964498,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00022",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 170390650,
-      "imu_seed": 3855832614,
-      "object_xy_m": [
-        -0.09321366507546311,
-        0.07414622577504638
-      ],
-      "object_yaw_rad": 1.3763162105535711,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00023",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1277150400,
-      "imu_seed": 4211983860,
-      "object_xy_m": [
-        -0.10017435410877262,
-        0.0025910145659884948
-      ],
-      "object_yaw_rad": -2.5906517480895177,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00024",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1475860684,
-      "imu_seed": 2480463025,
-      "object_xy_m": [
-        -0.10088273444208988,
-        0.03429938359121164
-      ],
-      "object_yaw_rad": -2.527280574780503,
-      "split": "eval",
-      "state_id": "upright-wine_bottle-eval-S3-s2026120440-00025",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "wine_bottle",
-        "task_type": "upright",
-        "variant": "wine_bottle",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 974325570,
-      "imu_seed": 1900026739,
-      "object_rest_pose": "narrow_side",
-      "object_xy_m": [
-        -0.10952365592764235,
-        0.017982036827354317
-      ],
-      "object_yaw_rad": 2.562904538054128,
-      "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00000",
-      "t0_s": 0.0,
-      "task": {
-        "object_id": "boxed_drink",
-        "task_type": "upright",
-        "variant": "boxed_drink",
-        "version": 7
-      }
-    },
-    {
-      "excitation_seed": 1084716263,
-      "imu_seed": 2525971915,
+      "excitation_seed": 488156451,
+      "imu_seed": 1313410013,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.11720698754391728,
-        0.02066802176176917
+        -0.1031865685111393,
+        -0.005064683166533107
       ],
-      "object_yaw_rad": -2.8575465327109164,
+      "object_yaw_rad": -0.24293657202851193,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00001",
+      "state_id": "upright-boxed_drink-eval-s20261221-00000",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -945,16 +37,16 @@
       }
     },
     {
-      "excitation_seed": 1033234925,
-      "imu_seed": 4014315029,
+      "excitation_seed": 4236652558,
+      "imu_seed": 1261876645,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.13322940714150375,
-        0.02199321413154455
+        -0.1258488877935987,
+        0.006475890570632414
       ],
-      "object_yaw_rad": -1.4965139578336324,
+      "object_yaw_rad": 2.649132165413584,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00002",
+      "state_id": "upright-boxed_drink-eval-s20261221-00001",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -964,16 +56,16 @@
       }
     },
     {
-      "excitation_seed": 3456480767,
-      "imu_seed": 2093171416,
+      "excitation_seed": 2403268847,
+      "imu_seed": 56913724,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.09605660920114337,
-        -0.005814682926520182
+        -0.09264436833846276,
+        -0.03016412589447462
       ],
-      "object_yaw_rad": 2.837942056346354,
+      "object_yaw_rad": 1.9570716413261735,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00003",
+      "state_id": "upright-boxed_drink-eval-s20261221-00002",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -983,16 +75,16 @@
       }
     },
     {
-      "excitation_seed": 4189264236,
-      "imu_seed": 3695251207,
+      "excitation_seed": 1042749965,
+      "imu_seed": 1894669941,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.09947991253485206,
-        -0.10655116141793208
+        -0.13828204423323054,
+        -0.105831447218037
       ],
-      "object_yaw_rad": -1.9443912637731147,
+      "object_yaw_rad": 1.1455004776620479,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00004",
+      "state_id": "upright-boxed_drink-eval-s20261221-00003",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1002,16 +94,16 @@
       }
     },
     {
-      "excitation_seed": 1934351028,
-      "imu_seed": 3789487070,
+      "excitation_seed": 2700504432,
+      "imu_seed": 3597071824,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.09423220587732128,
-        0.00026941801777988217
+        -0.11044240366532289,
+        0.006408269403887112
       ],
-      "object_yaw_rad": -2.9464637990842957,
+      "object_yaw_rad": -0.8716282759611613,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00005",
+      "state_id": "upright-boxed_drink-eval-s20261221-00004",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1021,16 +113,16 @@
       }
     },
     {
-      "excitation_seed": 1853683181,
-      "imu_seed": 3351318575,
+      "excitation_seed": 2587658779,
+      "imu_seed": 534618223,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.10175985549496842,
-        0.07870436608988678
+        -0.1269297277675809,
+        0.11130867678038682
       ],
-      "object_yaw_rad": -0.37888794196499065,
+      "object_yaw_rad": 0.02006393621592739,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00006",
+      "state_id": "upright-boxed_drink-eval-s20261221-00005",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1040,16 +132,16 @@
       }
     },
     {
-      "excitation_seed": 1259477943,
-      "imu_seed": 322736022,
+      "excitation_seed": 527463485,
+      "imu_seed": 230551891,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.12529087522005888,
-        0.05054642175489517
+        -0.09051057610775169,
+        -0.10445208166921231
       ],
-      "object_yaw_rad": 0.143938376735258,
+      "object_yaw_rad": -0.09880300816052046,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00007",
+      "state_id": "upright-boxed_drink-eval-s20261221-00006",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1059,16 +151,16 @@
       }
     },
     {
-      "excitation_seed": 3278694313,
-      "imu_seed": 1166184743,
+      "excitation_seed": 4237982615,
+      "imu_seed": 1019156458,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.10432039385413666,
-        0.025842058159097972
+        -0.11198442557680488,
+        0.07039465531497115
       ],
-      "object_yaw_rad": 1.0763130776222214,
+      "object_yaw_rad": 2.6712033682278085,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00008",
+      "state_id": "upright-boxed_drink-eval-s20261221-00007",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1078,16 +170,16 @@
       }
     },
     {
-      "excitation_seed": 658441595,
-      "imu_seed": 2841397009,
+      "excitation_seed": 2183462058,
+      "imu_seed": 2921048852,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.11146987540054037,
-        0.07080845785580832
+        -0.12349605152259018,
+        0.05970841217356117
       ],
-      "object_yaw_rad": -1.3472550205064089,
+      "object_yaw_rad": 2.33123832260806,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00009",
+      "state_id": "upright-boxed_drink-eval-s20261221-00008",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1097,16 +189,16 @@
       }
     },
     {
-      "excitation_seed": 533995446,
-      "imu_seed": 3586754752,
+      "excitation_seed": 2391587928,
+      "imu_seed": 258556246,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.12101657217648856,
-        -0.07026496469019367
+        -0.10543284616820398,
+        -0.011817952984078756
       ],
-      "object_yaw_rad": 2.3818083026701045,
+      "object_yaw_rad": 1.0339789372432016,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00010",
+      "state_id": "upright-boxed_drink-eval-s20261221-00009",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1116,16 +208,16 @@
       }
     },
     {
-      "excitation_seed": 930359656,
-      "imu_seed": 1263212047,
+      "excitation_seed": 7839840,
+      "imu_seed": 3309884339,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.10711507581889197,
-        -0.04206995974518997
+        -0.13751014628033076,
+        -0.08819680206477244
       ],
-      "object_yaw_rad": -2.353683880695088,
+      "object_yaw_rad": 1.2457941794289216,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00011",
+      "state_id": "upright-boxed_drink-eval-s20261221-00010",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1135,16 +227,16 @@
       }
     },
     {
-      "excitation_seed": 686260166,
-      "imu_seed": 3828445130,
+      "excitation_seed": 239298831,
+      "imu_seed": 1466198743,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.12575375018897336,
-        -0.09639982461924196
+        -0.09530976644374511,
+        0.014510694343133776
       ],
-      "object_yaw_rad": -1.0866090258765504,
+      "object_yaw_rad": -0.18756463240909715,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00012",
+      "state_id": "upright-boxed_drink-eval-s20261221-00011",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1154,16 +246,16 @@
       }
     },
     {
-      "excitation_seed": 1233046526,
-      "imu_seed": 3440993046,
+      "excitation_seed": 3288432311,
+      "imu_seed": 4107300722,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.13072998600057362,
-        0.10820819677163541
+        -0.1350353053343237,
+        0.06823680749819809
       ],
-      "object_yaw_rad": 0.03561374847807919,
+      "object_yaw_rad": 1.0695870398097407,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00013",
+      "state_id": "upright-boxed_drink-eval-s20261221-00012",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1173,16 +265,16 @@
       }
     },
     {
-      "excitation_seed": 2279597916,
-      "imu_seed": 1968522086,
+      "excitation_seed": 3603063245,
+      "imu_seed": 341815194,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.1231935297712492,
-        0.07162384081463331
+        -0.0900259986877329,
+        0.09408165050996962
       ],
-      "object_yaw_rad": -2.9131661031612444,
+      "object_yaw_rad": -0.21345863399332643,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00014",
+      "state_id": "upright-boxed_drink-eval-s20261221-00013",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1192,16 +284,16 @@
       }
     },
     {
-      "excitation_seed": 1814086927,
-      "imu_seed": 1654954460,
+      "excitation_seed": 1715928428,
+      "imu_seed": 4093625772,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.12257576595693069,
-        -0.012666429801181045
+        -0.10786730875269004,
+        0.08948102529633144
       ],
-      "object_yaw_rad": -0.23496905260680734,
+      "object_yaw_rad": -2.0985232001354333,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00015",
+      "state_id": "upright-boxed_drink-eval-s20261221-00014",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1211,16 +303,16 @@
       }
     },
     {
-      "excitation_seed": 4169118676,
-      "imu_seed": 1781604249,
+      "excitation_seed": 459280032,
+      "imu_seed": 771218903,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.09453566050246934,
-        -0.06888766992109999
+        -0.1064945229937647,
+        0.10992288071473845
       ],
-      "object_yaw_rad": 1.5197957650882534,
+      "object_yaw_rad": 1.2397166776956894,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00016",
+      "state_id": "upright-boxed_drink-eval-s20261221-00015",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1230,16 +322,16 @@
       }
     },
     {
-      "excitation_seed": 3304647104,
-      "imu_seed": 3327871758,
+      "excitation_seed": 2194960008,
+      "imu_seed": 515790115,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.10695483525696485,
-        -0.016406762369221214
+        -0.10502781590507446,
+        0.06315958454201236
       ],
-      "object_yaw_rad": 1.4301708780938762,
+      "object_yaw_rad": -1.2981148762016343,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00017",
+      "state_id": "upright-boxed_drink-eval-s20261221-00016",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1249,16 +341,16 @@
       }
     },
     {
-      "excitation_seed": 1760487610,
-      "imu_seed": 1040922100,
+      "excitation_seed": 2805219057,
+      "imu_seed": 2486575587,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.1350180229845693,
-        0.07039273108454112
+        -0.10064079821184352,
+        -0.040671279103905916
       ],
-      "object_yaw_rad": -0.1479783795548415,
+      "object_yaw_rad": -0.5434051961703656,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00018",
+      "state_id": "upright-boxed_drink-eval-s20261221-00017",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1268,16 +360,16 @@
       }
     },
     {
-      "excitation_seed": 661933990,
-      "imu_seed": 1743440742,
+      "excitation_seed": 281696854,
+      "imu_seed": 2274075009,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.11555288232650002,
-        0.023115545040876775
+        -0.11293598731021647,
+        -0.025408614842019728
       ],
-      "object_yaw_rad": 1.4052559697904767,
+      "object_yaw_rad": -0.8877888653650272,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00019",
+      "state_id": "upright-boxed_drink-eval-s20261221-00018",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1287,16 +379,16 @@
       }
     },
     {
-      "excitation_seed": 898203018,
-      "imu_seed": 287244574,
+      "excitation_seed": 3329652440,
+      "imu_seed": 3518639760,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.11904138333269795,
-        0.05835533462177052
+        -0.13437326006138656,
+        -0.10838176000587035
       ],
-      "object_yaw_rad": -1.475661349566917,
+      "object_yaw_rad": 3.025635933397325,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00020",
+      "state_id": "upright-boxed_drink-eval-s20261221-00019",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1306,16 +398,16 @@
       }
     },
     {
-      "excitation_seed": 3356206924,
-      "imu_seed": 4267000463,
+      "excitation_seed": 2924790544,
+      "imu_seed": 2345816906,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.12865070790839087,
-        0.07187058655765806
+        -0.10068973045594379,
+        -0.03465646691263882
       ],
-      "object_yaw_rad": -0.07608876593446956,
+      "object_yaw_rad": -1.5192176922595082,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00021",
+      "state_id": "upright-boxed_drink-eval-s20261221-00020",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1325,16 +417,16 @@
       }
     },
     {
-      "excitation_seed": 4014494436,
-      "imu_seed": 2170767432,
+      "excitation_seed": 2812475750,
+      "imu_seed": 4000892482,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.13749774584553598,
-        -0.09128052871066292
+        -0.12753750512331097,
+        -0.05636025065926117
       ],
-      "object_yaw_rad": -2.924812866140139,
+      "object_yaw_rad": 2.1507540999516666,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00022",
+      "state_id": "upright-boxed_drink-eval-s20261221-00021",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1344,16 +436,16 @@
       }
     },
     {
-      "excitation_seed": 772370566,
-      "imu_seed": 2384292820,
+      "excitation_seed": 2826453087,
+      "imu_seed": 1588677236,
       "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.12818476350213118,
-        0.09154809165915066
+        -0.09927165030868787,
+        -0.07383246807960861
       ],
-      "object_yaw_rad": 1.3241861215259787,
+      "object_yaw_rad": 1.7824433936730255,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00023",
+      "state_id": "upright-boxed_drink-eval-s20261221-00022",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1363,16 +455,16 @@
       }
     },
     {
-      "excitation_seed": 1612753035,
-      "imu_seed": 1417825664,
+      "excitation_seed": 1270902824,
+      "imu_seed": 2144840356,
       "object_rest_pose": "narrow_side",
       "object_xy_m": [
-        -0.13363676798884122,
-        0.00658253627118463
+        -0.09194273210240994,
+        0.01731777846907935
       ],
-      "object_yaw_rad": 1.1828527355964882,
+      "object_yaw_rad": -2.384912642149507,
       "split": "eval",
-      "state_id": "upright-boxed_drink-eval-S3-s2026120440-00024",
+      "state_id": "upright-boxed_drink-eval-s20261221-00023",
       "t0_s": 0.0,
       "task": {
         "object_id": "boxed_drink",
@@ -1382,15 +474,484 @@
       }
     },
     {
-      "excitation_seed": 2389325853,
-      "imu_seed": 2981563384,
+      "excitation_seed": 480666688,
+      "imu_seed": 764843786,
+      "object_rest_pose": "broad_side",
       "object_xy_m": [
-        -0.1241464483264109,
-        0.05372636941366106
+        -0.10036601312247401,
+        0.11226920057807778
       ],
-      "object_yaw_rad": -2.0073077153904655,
+      "object_yaw_rad": 2.450198341573711,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00000",
+      "state_id": "upright-boxed_drink-eval-s20261221-00024",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "boxed_drink",
+        "task_type": "upright",
+        "variant": "boxed_drink",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3166942696,
+      "imu_seed": 2868801200,
+      "object_xy_m": [
+        -0.11774131604726368,
+        0.08986228524867544
+      ],
+      "object_yaw_rad": -3.079715096818535,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00000",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3481746891,
+      "imu_seed": 2777172754,
+      "object_xy_m": [
+        -0.12339996942790805,
+        -0.0369437357991482
+      ],
+      "object_yaw_rad": 2.3567243178810955,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00001",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 4157095872,
+      "imu_seed": 387150281,
+      "object_xy_m": [
+        -0.13339066141361386,
+        0.009339462704012952
+      ],
+      "object_yaw_rad": 0.5732270449176,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00002",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 781887926,
+      "imu_seed": 664643551,
+      "object_xy_m": [
+        -0.11346755615387835,
+        -0.012120474021002109
+      ],
+      "object_yaw_rad": -1.5937507424918331,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00003",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 593580219,
+      "imu_seed": 1021158527,
+      "object_xy_m": [
+        -0.10009603070929429,
+        0.04972517810101677
+      ],
+      "object_yaw_rad": -1.1438371412808772,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00004",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2256002555,
+      "imu_seed": 459923916,
+      "object_xy_m": [
+        -0.13746055605972862,
+        -0.09811911915458923
+      ],
+      "object_yaw_rad": 0.579628057126675,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00005",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 451583796,
+      "imu_seed": 63689120,
+      "object_xy_m": [
+        -0.11634852393038826,
+        0.07083431128817534
+      ],
+      "object_yaw_rad": -0.4626083596975903,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00006",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 23042318,
+      "imu_seed": 1717824002,
+      "object_xy_m": [
+        -0.11158533604648128,
+        -0.10750855097077992
+      ],
+      "object_yaw_rad": -0.7873868130294728,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00007",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2238689460,
+      "imu_seed": 3569438496,
+      "object_xy_m": [
+        -0.12550602314954915,
+        -0.05491292340264228
+      ],
+      "object_yaw_rad": 1.4840389449320668,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00008",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 1927635416,
+      "imu_seed": 2900858981,
+      "object_xy_m": [
+        -0.11470296136686901,
+        -0.009050231239177559
+      ],
+      "object_yaw_rad": -2.9421568172437427,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00009",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3973611267,
+      "imu_seed": 2279155291,
+      "object_xy_m": [
+        -0.096170526367528,
+        -0.024164072637469503
+      ],
+      "object_yaw_rad": -1.6899150191874392,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00010",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 917027898,
+      "imu_seed": 2896562296,
+      "object_xy_m": [
+        -0.13504084343518788,
+        0.10998415260007623
+      ],
+      "object_yaw_rad": 1.9162766617037992,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00011",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3628107429,
+      "imu_seed": 3967772861,
+      "object_xy_m": [
+        -0.11780532500411459,
+        -0.03894714087422384
+      ],
+      "object_yaw_rad": 3.0836118248363507,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00012",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3190979782,
+      "imu_seed": 2180771677,
+      "object_xy_m": [
+        -0.09898555571748328,
+        -0.08330832281878964
+      ],
+      "object_yaw_rad": 1.2105922556879056,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00013",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 269624789,
+      "imu_seed": 1674025908,
+      "object_xy_m": [
+        -0.13190333571303764,
+        0.0789129000515192
+      ],
+      "object_yaw_rad": -2.2279657316917136,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00014",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 4180256231,
+      "imu_seed": 2351584159,
+      "object_xy_m": [
+        -0.13473138421663547,
+        0.10099956082429938
+      ],
+      "object_yaw_rad": -1.239411530990368,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00015",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 1063012649,
+      "imu_seed": 1413579657,
+      "object_xy_m": [
+        -0.11738889638951663,
+        0.03028138221255909
+      ],
+      "object_yaw_rad": -2.0018842727989092,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00016",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 631024517,
+      "imu_seed": 2691600638,
+      "object_xy_m": [
+        -0.12765447787014375,
+        0.10615193442185371
+      ],
+      "object_yaw_rad": 1.4254676974586697,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00017",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 1991565822,
+      "imu_seed": 2541774702,
+      "object_xy_m": [
+        -0.1189548842024725,
+        0.10550601041420189
+      ],
+      "object_yaw_rad": -2.4757250203348384,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00018",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3266764277,
+      "imu_seed": 2784955630,
+      "object_xy_m": [
+        -0.13152023718539688,
+        -0.08996784202317942
+      ],
+      "object_yaw_rad": -2.0326961736627887,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00019",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2757178280,
+      "imu_seed": 292105902,
+      "object_xy_m": [
+        -0.1336829120481043,
+        -0.09004520921707651
+      ],
+      "object_yaw_rad": -0.599567227303031,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00020",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3711224848,
+      "imu_seed": 3492508172,
+      "object_xy_m": [
+        -0.12492556631404039,
+        0.06878826767758071
+      ],
+      "object_yaw_rad": 2.8944092007074387,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00021",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3190512770,
+      "imu_seed": 1936101128,
+      "object_xy_m": [
+        -0.12107605818039097,
+        0.07960231333538788
+      ],
+      "object_yaw_rad": -0.8465762355169799,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00022",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2616892645,
+      "imu_seed": 3796839035,
+      "object_xy_m": [
+        -0.12941946301907453,
+        0.0863675783160431
+      ],
+      "object_yaw_rad": -1.2005281929996128,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00023",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2897561839,
+      "imu_seed": 409317977,
+      "object_xy_m": [
+        -0.11389768926669741,
+        -0.021849246613541415
+      ],
+      "object_yaw_rad": 0.34951836181092455,
+      "split": "eval",
+      "state_id": "upright-mug-eval-s20261221-00024",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "mug",
+        "task_type": "upright",
+        "variant": "mug",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3000545551,
+      "imu_seed": 2242462903,
+      "object_xy_m": [
+        -0.1315200489532138,
+        0.04507140834428354
+      ],
+      "object_yaw_rad": -0.11964065837960858,
+      "split": "eval",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00000",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1400,15 +961,15 @@
       }
     },
     {
-      "excitation_seed": 1954454129,
-      "imu_seed": 4235724730,
+      "excitation_seed": 771201357,
+      "imu_seed": 2437375535,
       "object_xy_m": [
-        -0.10308145222082593,
-        0.07237235352251224
+        -0.10066460629707324,
+        -0.10412810070787472
       ],
-      "object_yaw_rad": 0.7745969088519522,
+      "object_yaw_rad": -2.828064016773787,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00001",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00001",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1418,15 +979,15 @@
       }
     },
     {
-      "excitation_seed": 2465824988,
-      "imu_seed": 2069097178,
+      "excitation_seed": 1703698552,
+      "imu_seed": 3783354476,
       "object_xy_m": [
-        -0.12998063613850852,
-        -0.019682816966078445
+        -0.1095916974007034,
+        0.09532788600209245
       ],
-      "object_yaw_rad": -1.501292806028737,
+      "object_yaw_rad": -0.6916374699746779,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00002",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00002",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1436,15 +997,15 @@
       }
     },
     {
-      "excitation_seed": 1597854008,
-      "imu_seed": 637445279,
+      "excitation_seed": 4015562807,
+      "imu_seed": 945660301,
       "object_xy_m": [
-        -0.13097319862484455,
-        0.05340111309654515
+        -0.09951443486174907,
+        -0.03027077269635907
       ],
-      "object_yaw_rad": 1.7752799259166725,
+      "object_yaw_rad": -2.153714364397903,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00003",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00003",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1454,15 +1015,15 @@
       }
     },
     {
-      "excitation_seed": 1673060650,
-      "imu_seed": 2032954443,
+      "excitation_seed": 3039759883,
+      "imu_seed": 4217440630,
       "object_xy_m": [
-        -0.12960261647095145,
-        0.06261371608241216
+        -0.1007620864555171,
+        0.022400393283554573
       ],
-      "object_yaw_rad": -2.926091866369857,
+      "object_yaw_rad": -2.2315514087658577,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00004",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00004",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1472,15 +1033,15 @@
       }
     },
     {
-      "excitation_seed": 2725495085,
-      "imu_seed": 3472223965,
+      "excitation_seed": 3831024432,
+      "imu_seed": 799137731,
       "object_xy_m": [
-        -0.13990339586432954,
-        -0.04236458209829028
+        -0.10902834935416866,
+        0.09097705286042913
       ],
-      "object_yaw_rad": -2.395836859380555,
+      "object_yaw_rad": -0.14867356176916457,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00005",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00005",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1490,15 +1051,15 @@
       }
     },
     {
-      "excitation_seed": 693526316,
-      "imu_seed": 71897773,
+      "excitation_seed": 3865511321,
+      "imu_seed": 2237539229,
       "object_xy_m": [
-        -0.10158628926785179,
-        -0.07152277655266667
+        -0.0911187800787357,
+        -0.10456217896572104
       ],
-      "object_yaw_rad": -1.0798706266781175,
+      "object_yaw_rad": 2.1264408854345973,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00006",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00006",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1508,15 +1069,15 @@
       }
     },
     {
-      "excitation_seed": 549900132,
-      "imu_seed": 2962640733,
+      "excitation_seed": 2681183986,
+      "imu_seed": 3141306098,
       "object_xy_m": [
-        -0.09000506885344012,
-        -0.008912899362453458
+        -0.10174609576241866,
+        -0.11368909647295802
       ],
-      "object_yaw_rad": -2.18547933417962,
+      "object_yaw_rad": 2.997415614361529,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00007",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00007",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1526,15 +1087,15 @@
       }
     },
     {
-      "excitation_seed": 1196952664,
-      "imu_seed": 3254198743,
+      "excitation_seed": 3421531557,
+      "imu_seed": 4226081176,
       "object_xy_m": [
-        -0.11596066602857542,
-        -0.06963437113778108
+        -0.12217455768284437,
+        0.02561374544360011
       ],
-      "object_yaw_rad": 0.8353980425583982,
+      "object_yaw_rad": 3.093500249075624,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00008",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00008",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1544,15 +1105,15 @@
       }
     },
     {
-      "excitation_seed": 2323769725,
-      "imu_seed": 3949952688,
+      "excitation_seed": 2152234333,
+      "imu_seed": 3858534857,
       "object_xy_m": [
-        -0.10848490243378175,
-        0.05194108161214496
+        -0.12386651802235928,
+        0.0634939418923078
       ],
-      "object_yaw_rad": -1.6937871331074255,
+      "object_yaw_rad": -1.0636812957086343,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00009",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00009",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1562,15 +1123,15 @@
       }
     },
     {
-      "excitation_seed": 1479372856,
-      "imu_seed": 1048089639,
+      "excitation_seed": 1875990065,
+      "imu_seed": 734972131,
       "object_xy_m": [
-        -0.12317628095781899,
-        -0.0838887587897971
+        -0.1378903382674849,
+        0.024296002652727425
       ],
-      "object_yaw_rad": -1.1082671795227403,
+      "object_yaw_rad": -2.4151195049634633,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00010",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00010",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1580,15 +1141,15 @@
       }
     },
     {
-      "excitation_seed": 2500861613,
-      "imu_seed": 2372776193,
+      "excitation_seed": 3932377452,
+      "imu_seed": 2805568661,
       "object_xy_m": [
-        -0.12127480991380393,
-        -0.07368984802644407
+        -0.13936791819996813,
+        0.0932967410892004
       ],
-      "object_yaw_rad": -1.7118533726879572,
+      "object_yaw_rad": 0.2981990855405612,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00011",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00011",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1598,15 +1159,15 @@
       }
     },
     {
-      "excitation_seed": 2245621056,
-      "imu_seed": 2117208282,
+      "excitation_seed": 2226866098,
+      "imu_seed": 3889243064,
       "object_xy_m": [
-        -0.0929609535942959,
-        0.05525297511253928
+        -0.10541259550545908,
+        0.03647893535343165
       ],
-      "object_yaw_rad": 2.118933974438365,
+      "object_yaw_rad": 0.09127731869183098,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00012",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00012",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1616,15 +1177,15 @@
       }
     },
     {
-      "excitation_seed": 3471987112,
-      "imu_seed": 2913780756,
+      "excitation_seed": 4171045408,
+      "imu_seed": 3384478842,
       "object_xy_m": [
-        -0.09512928400121229,
-        0.08482555788607242
+        -0.11391922690026286,
+        0.017581736854612298
       ],
-      "object_yaw_rad": 2.5775464124531196,
+      "object_yaw_rad": -2.1147394567836244,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00013",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00013",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1634,15 +1195,15 @@
       }
     },
     {
-      "excitation_seed": 3975450700,
-      "imu_seed": 4031700528,
+      "excitation_seed": 2572292997,
+      "imu_seed": 2156385457,
       "object_xy_m": [
-        -0.10843577595667121,
-        -0.06876259742051902
+        -0.1262887256342148,
+        -0.003957451051519123
       ],
-      "object_yaw_rad": -0.9169673000628631,
+      "object_yaw_rad": -0.37867910807225247,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00014",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00014",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1652,15 +1213,15 @@
       }
     },
     {
-      "excitation_seed": 3921084954,
-      "imu_seed": 3211306339,
+      "excitation_seed": 3869492002,
+      "imu_seed": 1341995126,
       "object_xy_m": [
-        -0.09203720731658382,
-        -0.07099364448774309
+        -0.09141706003153395,
+        0.06717357903826558
       ],
-      "object_yaw_rad": 0.09702235576394624,
+      "object_yaw_rad": 0.006778383995584392,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00015",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00015",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1670,15 +1231,15 @@
       }
     },
     {
-      "excitation_seed": 1784512934,
-      "imu_seed": 3103431720,
+      "excitation_seed": 2379638414,
+      "imu_seed": 3850210636,
       "object_xy_m": [
-        -0.12987382182653404,
-        0.013739789246966824
+        -0.12454772656406178,
+        0.06369994254487789
       ],
-      "object_yaw_rad": 0.8458548265844086,
+      "object_yaw_rad": 2.83959125305116,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00016",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00016",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1688,15 +1249,15 @@
       }
     },
     {
-      "excitation_seed": 2376848421,
-      "imu_seed": 2517144762,
+      "excitation_seed": 4137006642,
+      "imu_seed": 2765285334,
       "object_xy_m": [
-        -0.12183303174860838,
-        -0.019990877028040782
+        -0.1160556047760456,
+        -0.03339485621410715
       ],
-      "object_yaw_rad": 2.071676629198147,
+      "object_yaw_rad": -2.6436434949672973,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00017",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00017",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1706,15 +1267,15 @@
       }
     },
     {
-      "excitation_seed": 1815478861,
-      "imu_seed": 3168261332,
+      "excitation_seed": 2022933872,
+      "imu_seed": 806750848,
       "object_xy_m": [
-        -0.12522943187388508,
-        0.03314047571884236
+        -0.09305795766856448,
+        -0.0836555999628519
       ],
-      "object_yaw_rad": -0.016662415075503034,
+      "object_yaw_rad": 3.0324186667084634,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00018",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00018",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1724,15 +1285,15 @@
       }
     },
     {
-      "excitation_seed": 1624088716,
-      "imu_seed": 4062198428,
+      "excitation_seed": 3472007995,
+      "imu_seed": 3917485667,
       "object_xy_m": [
-        -0.11757480007119031,
-        0.08587617300525545
+        -0.10116748673014236,
+        -0.020210634914785947
       ],
-      "object_yaw_rad": -0.3747852893099002,
+      "object_yaw_rad": 3.009699075158246,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00019",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00019",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1742,15 +1303,15 @@
       }
     },
     {
-      "excitation_seed": 1245439212,
-      "imu_seed": 4215435447,
+      "excitation_seed": 4131771440,
+      "imu_seed": 3200759566,
       "object_xy_m": [
-        -0.11200965492982493,
-        0.08812011217973474
+        -0.10003262180654035,
+        -0.09319632360542951
       ],
-      "object_yaw_rad": -1.9941320705397227,
+      "object_yaw_rad": 0.35936150969827985,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00020",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00020",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1760,15 +1321,15 @@
       }
     },
     {
-      "excitation_seed": 4013332890,
-      "imu_seed": 1410447027,
+      "excitation_seed": 536205420,
+      "imu_seed": 551788835,
       "object_xy_m": [
-        -0.09754372505511272,
-        0.012123610679684385
+        -0.13147747893479095,
+        0.09927674013787104
       ],
-      "object_yaw_rad": -0.13347183896785397,
+      "object_yaw_rad": -1.3788202241363001,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00021",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00021",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1778,15 +1339,15 @@
       }
     },
     {
-      "excitation_seed": 2168936494,
-      "imu_seed": 3279441252,
+      "excitation_seed": 3917815598,
+      "imu_seed": 1870212828,
       "object_xy_m": [
-        -0.1144274617744733,
-        0.060349802124954624
+        -0.11946976781044706,
+        -0.016251028920986718
       ],
-      "object_yaw_rad": 1.8263607420635886,
+      "object_yaw_rad": -0.02312598658565701,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00022",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00022",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1796,15 +1357,15 @@
       }
     },
     {
-      "excitation_seed": 2665564748,
-      "imu_seed": 3797737864,
+      "excitation_seed": 3578678828,
+      "imu_seed": 2583177271,
       "object_xy_m": [
-        -0.09327862738865161,
-        0.08308382771021734
+        -0.11871433052714488,
+        0.06788217301604703
       ],
-      "object_yaw_rad": -1.138799996133903,
+      "object_yaw_rad": 2.084603942334917,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00023",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00023",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
@@ -1814,124 +1375,574 @@
       }
     },
     {
-      "excitation_seed": 924648157,
-      "imu_seed": 1679874077,
+      "excitation_seed": 679798854,
+      "imu_seed": 3309467079,
       "object_xy_m": [
-        -0.13390171602338174,
-        -0.049888912581531955
+        -0.10831741819569307,
+        -0.006496163085350434
       ],
-      "object_yaw_rad": -1.1666246851631876,
+      "object_yaw_rad": -1.4606741257419478,
       "split": "eval",
-      "state_id": "upright-tomato_soup_can-eval-S3-s2026120440-00024",
+      "state_id": "upright-tomato_soup_can-eval-s20261221-00024",
       "t0_s": 0.0,
       "task": {
         "object_id": "tomato_soup_can",
         "task_type": "upright",
         "variant": "tomato_soup_can",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2305443412,
+      "imu_seed": 2477972639,
+      "object_xy_m": [
+        -0.09885087933854626,
+        -0.012683998026234128
+      ],
+      "object_yaw_rad": -2.2572848171888675,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00000",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 1210684059,
+      "imu_seed": 1249479243,
+      "object_xy_m": [
+        -0.13396575488189527,
+        0.04980602354179624
+      ],
+      "object_yaw_rad": -1.8391479869713772,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00001",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2005408857,
+      "imu_seed": 1932371127,
+      "object_xy_m": [
+        -0.13929125444351045,
+        0.08767385863960316
+      ],
+      "object_yaw_rad": -3.131682084745456,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00002",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2458066783,
+      "imu_seed": 3140333191,
+      "object_xy_m": [
+        -0.1224527618065049,
+        -0.03447146953503981
+      ],
+      "object_yaw_rad": 2.036962766811702,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00003",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2944638280,
+      "imu_seed": 3974388209,
+      "object_xy_m": [
+        -0.1099375531292843,
+        0.05721784950459487
+      ],
+      "object_yaw_rad": -1.7528030742709526,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00004",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3265161482,
+      "imu_seed": 203056159,
+      "object_xy_m": [
+        -0.10172549304776705,
+        -0.08307076023067805
+      ],
+      "object_yaw_rad": 1.233761212327738,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00005",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 773428257,
+      "imu_seed": 376455344,
+      "object_xy_m": [
+        -0.12897001546881456,
+        0.10592648530720615
+      ],
+      "object_yaw_rad": -0.05641495423653575,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00006",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 928508155,
+      "imu_seed": 4025619896,
+      "object_xy_m": [
+        -0.10094082339103674,
+        -0.01198000358770912
+      ],
+      "object_yaw_rad": -2.0875961413217103,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00007",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 4227726746,
+      "imu_seed": 4202498367,
+      "object_xy_m": [
+        -0.1274167269941962,
+        0.0889873436491868
+      ],
+      "object_yaw_rad": -1.0183215827674763,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00008",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3748708389,
+      "imu_seed": 2807467859,
+      "object_xy_m": [
+        -0.13722010731790776,
+        0.03607756986914844
+      ],
+      "object_yaw_rad": -1.1370603655932117,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00009",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3301560523,
+      "imu_seed": 654062206,
+      "object_xy_m": [
+        -0.09474163203161531,
+        -0.009084822486218058
+      ],
+      "object_yaw_rad": -2.654167164159391,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00010",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 4292261207,
+      "imu_seed": 2973156960,
+      "object_xy_m": [
+        -0.10938274478172733,
+        0.04258879203040637
+      ],
+      "object_yaw_rad": 1.5124834216813907,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00011",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 1425187394,
+      "imu_seed": 110177067,
+      "object_xy_m": [
+        -0.11488219187626747,
+        0.10125316513400852
+      ],
+      "object_yaw_rad": 0.9929679995806939,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00012",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 1261099772,
+      "imu_seed": 1893358287,
+      "object_xy_m": [
+        -0.12590168026009632,
+        0.10485061229121372
+      ],
+      "object_yaw_rad": -2.979359109120721,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00013",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 1640748712,
+      "imu_seed": 286706817,
+      "object_xy_m": [
+        -0.09917257883330818,
+        0.06648393342435537
+      ],
+      "object_yaw_rad": 0.19507637434487313,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00014",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 1205919612,
+      "imu_seed": 2279323327,
+      "object_xy_m": [
+        -0.10099420926958719,
+        0.08767524562572883
+      ],
+      "object_yaw_rad": -0.7883504606718996,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00015",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 41577711,
+      "imu_seed": 3445924767,
+      "object_xy_m": [
+        -0.13950607085280214,
+        -0.10979123567283029
+      ],
+      "object_yaw_rad": -0.5474912969588419,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00016",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 816423727,
+      "imu_seed": 1815336657,
+      "object_xy_m": [
+        -0.13039886871733553,
+        0.10348891075135909
+      ],
+      "object_yaw_rad": 2.604101792902953,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00017",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3876000028,
+      "imu_seed": 566545150,
+      "object_xy_m": [
+        -0.12186448442288086,
+        -0.01572015663729444
+      ],
+      "object_yaw_rad": -2.676331102138605,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00018",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2240680639,
+      "imu_seed": 414840151,
+      "object_xy_m": [
+        -0.13534731359995344,
+        -0.10410346561648764
+      ],
+      "object_yaw_rad": -0.7558498121712591,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00019",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 3484369115,
+      "imu_seed": 187660516,
+      "object_xy_m": [
+        -0.13800198473712685,
+        -0.01949746465777495
+      ],
+      "object_yaw_rad": -0.17348501356957957,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00020",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 635710092,
+      "imu_seed": 2552159096,
+      "object_xy_m": [
+        -0.10933280722819706,
+        0.10025014089131938
+      ],
+      "object_yaw_rad": -0.5258665369596973,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00021",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 2930803321,
+      "imu_seed": 3569858018,
+      "object_xy_m": [
+        -0.10743025917894766,
+        -0.03708377038832192
+      ],
+      "object_yaw_rad": -1.55292460939303,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00022",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 999012129,
+      "imu_seed": 2850796306,
+      "object_xy_m": [
+        -0.13551707591529943,
+        -0.04532031705495054
+      ],
+      "object_yaw_rad": 2.772096944250264,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00023",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
+        "version": 7
+      }
+    },
+    {
+      "excitation_seed": 642994615,
+      "imu_seed": 2777552296,
+      "object_xy_m": [
+        -0.11891526125856984,
+        0.05292618476194934
+      ],
+      "object_yaw_rad": -2.676741431728779,
+      "split": "eval",
+      "state_id": "upright-wine_bottle-eval-s20261221-00024",
+      "t0_s": 0.0,
+      "task": {
+        "object_id": "wine_bottle",
+        "task_type": "upright",
+        "variant": "wine_bottle",
         "version": 7
       }
     }
   ],
   "variant_by_state": {
-    "upright-boxed_drink-eval-S3-s2026120440-00000": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00001": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00002": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00003": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00004": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00005": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00006": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00007": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00008": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00009": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00010": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00011": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00012": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00013": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00014": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00015": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00016": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00017": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00018": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00019": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00020": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00021": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00022": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00023": "upright/boxed_drink",
-    "upright-boxed_drink-eval-S3-s2026120440-00024": "upright/boxed_drink",
-    "upright-mug-eval-S3-s2026120440-00000": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00001": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00002": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00003": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00004": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00005": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00006": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00007": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00008": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00009": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00010": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00011": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00012": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00013": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00014": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00015": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00016": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00017": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00018": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00019": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00020": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00021": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00022": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00023": "upright/mug",
-    "upright-mug-eval-S3-s2026120440-00024": "upright/mug",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00000": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00001": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00002": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00003": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00004": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00005": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00006": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00007": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00008": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00009": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00010": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00011": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00012": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00013": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00014": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00015": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00016": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00017": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00018": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00019": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00020": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00021": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00022": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00023": "upright/tomato_soup_can",
-    "upright-tomato_soup_can-eval-S3-s2026120440-00024": "upright/tomato_soup_can",
-    "upright-wine_bottle-eval-S3-s2026120440-00000": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00001": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00002": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00003": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00004": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00005": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00006": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00007": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00008": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00009": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00010": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00011": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00012": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00013": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00014": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00015": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00016": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00017": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00018": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00019": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00020": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00022": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00023": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00024": "upright/wine_bottle",
-    "upright-wine_bottle-eval-S3-s2026120440-00025": "upright/wine_bottle"
+    "upright-boxed_drink-eval-s20261221-00000": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00001": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00002": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00003": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00004": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00005": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00006": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00007": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00008": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00009": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00010": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00011": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00012": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00013": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00014": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00015": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00016": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00017": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00018": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00019": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00020": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00021": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00022": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00023": "upright/boxed_drink",
+    "upright-boxed_drink-eval-s20261221-00024": "upright/boxed_drink",
+    "upright-mug-eval-s20261221-00000": "upright/mug",
+    "upright-mug-eval-s20261221-00001": "upright/mug",
+    "upright-mug-eval-s20261221-00002": "upright/mug",
+    "upright-mug-eval-s20261221-00003": "upright/mug",
+    "upright-mug-eval-s20261221-00004": "upright/mug",
+    "upright-mug-eval-s20261221-00005": "upright/mug",
+    "upright-mug-eval-s20261221-00006": "upright/mug",
+    "upright-mug-eval-s20261221-00007": "upright/mug",
+    "upright-mug-eval-s20261221-00008": "upright/mug",
+    "upright-mug-eval-s20261221-00009": "upright/mug",
+    "upright-mug-eval-s20261221-00010": "upright/mug",
+    "upright-mug-eval-s20261221-00011": "upright/mug",
+    "upright-mug-eval-s20261221-00012": "upright/mug",
+    "upright-mug-eval-s20261221-00013": "upright/mug",
+    "upright-mug-eval-s20261221-00014": "upright/mug",
+    "upright-mug-eval-s20261221-00015": "upright/mug",
+    "upright-mug-eval-s20261221-00016": "upright/mug",
+    "upright-mug-eval-s20261221-00017": "upright/mug",
+    "upright-mug-eval-s20261221-00018": "upright/mug",
+    "upright-mug-eval-s20261221-00019": "upright/mug",
+    "upright-mug-eval-s20261221-00020": "upright/mug",
+    "upright-mug-eval-s20261221-00021": "upright/mug",
+    "upright-mug-eval-s20261221-00022": "upright/mug",
+    "upright-mug-eval-s20261221-00023": "upright/mug",
+    "upright-mug-eval-s20261221-00024": "upright/mug",
+    "upright-tomato_soup_can-eval-s20261221-00000": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00001": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00002": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00003": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00004": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00005": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00006": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00007": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00008": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00009": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00010": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00011": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00012": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00013": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00014": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00015": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00016": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00017": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00018": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00019": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00020": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00021": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00022": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00023": "upright/tomato_soup_can",
+    "upright-tomato_soup_can-eval-s20261221-00024": "upright/tomato_soup_can",
+    "upright-wine_bottle-eval-s20261221-00000": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00001": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00002": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00003": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00004": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00005": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00006": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00007": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00008": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00009": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00010": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00011": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00012": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00013": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00014": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00015": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00016": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00017": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00018": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00019": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00020": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00021": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00022": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00023": "upright/wine_bottle",
+    "upright-wine_bottle-eval-s20261221-00024": "upright/wine_bottle"
   }
 }
