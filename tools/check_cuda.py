@@ -2,6 +2,8 @@
 
 import argparse
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 
@@ -44,19 +46,32 @@ def main():
             **cfg,
             device=args.device,
             physics_profile="official",
-            action_horizon=1,
-            horizon_steps=2,
+            action_horizon=5,
+            scenario="S1",
+            delay_ms=50,
+            horizon_steps=7,
             width=256,
             height=256,
             main_camera="task_close",
             inference_timeout_s=None,
         )
-        (record,) = run_batch(CheckInputs(), [state], args=options, policy_id="smoke")
+        with TemporaryDirectory() as folder:
+            options.record = Path(folder)
+            (record,) = run_batch(CheckInputs(), [state], args=options, policy_id="smoke")
+            assert record["policy_calls"] == 2 and record["delay_steps"] == 1
+            assert Path(record["video"]).stat().st_size > 0
+            with np.load(record["trajectory"]) as replay:
+                assert replay["query_step"].tolist() == [0, 5]
+                assert replay["predicted_prefix"].shape == (2, 5, 7)
+                assert replay["executed_action"].shape == (7, 7)
+                assert replay["eef_pose_base"].shape == (8, 4, 4)
+                assert replay["finger_qpos_m"].shape == (8, 2)
+                assert np.isfinite(replay["body_position_world_m"]).all()
         assert not any(module.startswith("shakebench.oracles") for module in sys.modules)
     if record.get("error") or record.get("policy_errors"):
         raise RuntimeError(record.get("error") or record["policy_errors"])
-    assert record["steps"] == 2 and record["termination_cause"] == "horizon_exhausted", record
-    print(f"OK: {args.oracle or 'RGB policy'} on {device.name}, {state['state_id']}, two steps")
+    assert record["steps"] == (2 if args.oracle else 7) and record["termination_cause"] == "horizon_exhausted", record
+    print(f"OK: {args.oracle or 'RGB policy'} on {device.name}, {state['state_id']}, {record['steps']} steps")
 
 
 if __name__ == "__main__":

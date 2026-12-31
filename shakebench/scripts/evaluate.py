@@ -29,7 +29,21 @@ def main(argv=None):
     )
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--static", action="store_true", help="Run paired S0 controls outside dynamic scoring")
+    parser.add_argument(
+        "--action-horizon", type=int, help="Policy steps per call (default 5). Other values are diagnostic."
+    )
+    parser.add_argument("--delay-ms", type=int, default=0, help="Fixed action delay in multiples of 50 ms (diagnostic)")
+    parser.add_argument("--record", type=Path, help="New directory for policy trajectories and failed-episode videos")
     args = parser.parse_args(argv)
+    if args.record and args.oracle:
+        parser.error("--record is for external policies")
+    if args.oracle and (args.action_horizon is not None or args.delay_ms):
+        parser.error("--action-horizon and --delay-ms are policy options")
+    if args.action_horizon is None:
+        args.action_horizon = 1 if args.oracle else 5
+    if args.action_horizon < 1 or args.delay_ms < 0 or args.delay_ms % 50:
+        parser.error("K must be positive and delay must be a nonnegative multiple of 50 ms")
     from shakebench.utils.evaluation.suite import run
 
     return run(args, parser)

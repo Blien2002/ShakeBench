@@ -18,17 +18,19 @@ from shakebench.environments.states import load_generated_states
 from shakebench.utils.evaluation import policy as external_policy
 from shakebench.utils.evaluation.benchmark import (
     BENCHMARK_SCENARIOS,
+    STATIC_SCENARIO,
     TASK_HORIZON_STEPS,
     VARIANT_HORIZON_STEPS,
+    evaluation_config,
     suite_metrics,
+    validate_paired_counts,
 )
 from shakebench.utils.evaluation.checkpoint import checkpoint_lock, write_result
 from shakebench.utils.evaluation.device import configure_device
 from shakebench.utils.evaluation.outcomes import validate_outcome
-from shakebench.utils.vibration.vibration_scenarios import canonical_scenario_config
 
-MANIFEST_SHA256 = "41a698c6360f68a5cb86ae4b7a107b1fbfa0cc3a29a354f86bccfe63ee0ce2c8"
-OFFICIAL_MANIFEST = Path(__file__).resolve().parents[2] / "models/assets/eval_states/manifest.json"
+MANIFEST_SHA256 = "8d63f060948b2455fe6bb158b5dfc8195232669c02e96b9df85219abb71ae2d6"
+OFFICIAL_MANIFEST = Path(__file__).resolve().parents[2] / "models/assets/eval_states_v3/manifest.json"
 
 
 def _batch_key(state):
@@ -66,27 +68,78 @@ def _batch_key(state):
     return json.dumps((state.get("task"), model_variant), sort_keys=True)
 
 
-def load_suite():
+def _verify_replacements(path, manifest, raw):
+    """Verify the original slots, substitution IDs and untouched v2 states before loading."""
+    if hashlib.sha256(raw).hexdigest() != MANIFEST_SHA256:
+        raise ValueError("unrecognized v3 evaluation manifest")
+    parent = path.parent.parent / "eval_states"
+    source = (parent / "manifest.json").read_bytes()
+    if hashlib.sha256(source).hexdigest() != manifest["parent_manifest_sha256"]:
+        raise ValueError("v2 manifest has changed")
+    logs = {}
+    for name in ("exclusions", "replacements"):
+        filename = "excluded.json" if name == "exclusions" else "replacements.json"
+        data = (path.parent / filename).read_bytes()
+        if hashlib.sha256(data).hexdigest() != manifest[name + "_sha256"]:
+            raise ValueError(f"v3 {name} log has changed")
+        logs[name] = json.loads(data)
+    removed = {r["state_id"] for r in logs["exclusions"]}
+    replacements = {r["old"]: r for r in logs["replacements"]}
+    if set(replacements) != removed or len(replacements) != len(logs["replacements"]):
+        raise ValueError("v3 substitutions must match all excluded starts one to one")
+    original = json.loads(source)
+    if set(original["tasks"]) != set(manifest["tasks"]):
+        raise ValueError("different evaluation task inventory")
+    for task, entry in original["tasks"].items():
+        for key in ("static", *entry["scenarios"]):
+            ref = entry["static"] if key == "static" else entry["scenarios"][key]
+            data = (parent / task / ref["file"]).read_bytes()
+            if hashlib.sha256(data).hexdigest() != ref["sha256"]:
+                raise ValueError(f"{task}/{key}: v2 file has changed")
+            old = json.loads(data)
+            current = json.loads((path.parent / task / ref["file"]).read_bytes())
+            for prior, state in zip(old["states"], current["states"], strict=True):
+                sid = prior["state_id"]
+                replacement = replacements.get(sid)
+                if replacement is None:
+                    if state != prior:
+                        raise ValueError(f"{task}/{key}: retained state changed: {sid}")
+                elif state["state_id"] != replacement["new"] or state["state_id"] in old["variant_by_state"]:
+                    raise ValueError(f"{task}/{key}: mismatched replacement for {sid}")
+                if old["variant_by_state"][sid] != current["variant_by_state"][state["state_id"]]:
+                    raise ValueError(f"{task}/{key}: variant changed for {sid}")
+            if task == "wine_rack":
+                poses = Counter(s["initial_pose"] for s in current["states"])
+                if poses != {"upright": 12, "lying": 13}:
+                    raise ValueError("incorrect WineRack rest-pose counts")
+
+
+def load_suite(*, static=False):
     """Load only the packaged manifest and verify its exact state files and episode membership."""
     path = OFFICIAL_MANIFEST
     if not path.is_file():
         raise FileNotFoundError(f"Official evaluation states have not been installed at {path}")
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != MANIFEST_SHA256:
-        raise ValueError("The evaluation manifest differs from the frozen Benchmark v1 manifest")
     manifest = json.loads(raw)
-    if manifest.get("schema_id") != "shakebench.eval_state_manifest" or manifest.get("schema_version") != 1:
-        raise ValueError(f"{path}: expected a frozen evaluation state manifest v1")
+    if manifest.get("schema_id") != "shakebench.eval_state_manifest" or manifest.get("schema_version") != 3:
+        raise ValueError(f"{path}: unsupported evaluation state manifest")
+    _verify_replacements(path, manifest, raw)
     groups = defaultdict(list)
     variants = defaultdict(dict)
+    if set(manifest["tasks"]) != set(VARIANT_HORIZON_STEPS) or manifest["pending_tasks"]:
+        raise ValueError("incomplete paired task inventory")
     count = 0
     for task, task_entry in manifest["tasks"].items():
         if task not in TASK_HORIZON_STEPS or not task_entry["scenarios"]:
             raise ValueError(f"{path}: unknown task or empty scenario plan for {task}")
-        if task == "panel_operation" and set(task_entry["scenarios"]) != set(BENCHMARK_SCENARIOS):
-            raise ValueError(f"{path}: Panel requires all four scenarios")
-        for scenario, entry in task_entry["scenarios"].items():
-            if scenario not in BENCHMARK_SCENARIOS or entry["vibration"] != canonical_scenario_config(scenario):
+        entries = task_entry["scenarios"]
+        if set(entries) != set(BENCHMARK_SCENARIOS) or "static" not in task_entry:
+            raise ValueError(f"{task}: paired evaluation requires S0 and all four vibration scenarios")
+        entries = {STATIC_SCENARIO: task_entry["static"], **entries}
+        for scenario, entry in entries.items():
+            if (scenario not in BENCHMARK_SCENARIOS and scenario != STATIC_SCENARIO) or (
+                entry["vibration"] != evaluation_config(scenario)
+            ):
                 raise ValueError(f"{path}: incompatible scenario recipe for {scenario}")
             filename = entry["file"]
             if Path(filename).name != filename or not filename.endswith(".json"):
@@ -94,7 +147,14 @@ def load_suite():
             data = (path.parent / task / filename).read_bytes()
             if hashlib.sha256(data).hexdigest() != entry["sha256"]:
                 raise ValueError(f"{path}: state file hash mismatch for {scenario}")
-            asset = load_generated_states(json.loads(data))
+            payload = json.loads(data)
+            if payload.get("scenario") != scenario:
+                raise ValueError(f"{task}: missing or incorrect scenario tag for {scenario}")
+            if scenario == STATIC_SCENARIO:
+                base = payload
+            elif payload != dict(base, scenario=scenario):
+                raise ValueError(f"{task}/{scenario}: states, order or membership differ from S0")
+            asset = load_generated_states(payload)
             auth = asset["authority"]
             ids = [s["state_id"] for s in asset["states"]]
             members = auth["variant_by_state"]
@@ -106,6 +166,15 @@ def load_suite():
                 or any(auth.get("scenario_by_state", {}).get(i, scenario) != scenario for i in ids)
             ):
                 raise ValueError(f"{path}: state membership differs from the {scenario} plan")
+            if scenario == STATIC_SCENARIO:
+                validate_paired_counts(task, entry["count_by_variant"], asset["states"])
+                if (
+                    task_entry["source"] != f"{task}/{filename}"
+                    or entry["sha256"] != task_entry["source_manifest_sha256"]
+                ):
+                    raise ValueError(f"{task}: static source identity mismatch")
+            if static != (scenario == STATIC_SCENARIO):
+                continue
             if members.keys() & variants[scenario].keys():
                 raise ValueError(f"{path}: duplicate state IDs for {scenario}")
             if task == "panel_operation":
@@ -124,7 +193,12 @@ def load_suite():
                 variant = members[state["state_id"]]
                 groups[scenario, task, (variant, _batch_key(state))].append(state)
             count += len(ids)
-    if not count or count != manifest["expected_episodes"]:
+    if (
+        manifest["expected_episodes"] != len(BENCHMARK_SCENARIOS) * manifest["expected_static_episodes"]
+        or manifest["expected_paired_episodes"] != manifest["expected_episodes"] + manifest["expected_static_episodes"]
+    ):
+        raise ValueError(f"{path}: inconsistent paired episode counts")
+    if not count or count != manifest["expected_static_episodes" if static else "expected_episodes"]:
         raise ValueError(f"{path}: incorrect expected episode count")
     ready = {task for _, task, _ in groups}
     if sorted(manifest["pending_tasks"]) != sorted(TASK_HORIZON_STEPS.keys() - ready):
@@ -205,7 +279,7 @@ def _oracle_batches(args, jobs, horizons):
     futures = {}
     try:
         for (scenario, _), (task, variant, state) in jobs.items():
-            params = (state, args.oracle, canonical_scenario_config(scenario), horizons[variant], args.device)
+            params = (state, args.oracle, evaluation_config(scenario), horizons[variant], args.device)
             if pool is None:
                 yield scenario, task, [state], [run(*params)]
             else:
@@ -220,7 +294,8 @@ def _oracle_batches(args, jobs, horizons):
 
 def _policy_batches(args, groups, horizons, policy):
     for (scenario, task, (variant, _)), group in groups.items():
-        config = canonical_scenario_config(scenario)
+        args.scenario = scenario
+        config = evaluation_config(scenario)
         args.mode, args.gamma, args.mode_params = config["mode"], config["gamma"], config["mode_params"]
         args.horizon_steps = horizons[variant]
         for start in range(0, len(group), args.num_worlds):
@@ -237,7 +312,7 @@ def run(args, parser):
         raise FileExistsError(args.output)
     if args.num_worlds < 1 or (args.oracle and (args.policy_arg or args.num_worlds != 1)):
         parser.error("oracles use one world and no policy arguments; --num-worlds must be positive")
-    groups, variants, manifest_sha256 = load_suite()
+    groups, variants, manifest_sha256 = load_suite(static=args.static)
     available = {task for _, task, _ in groups}
     pending = sorted(TASK_HORIZON_STEPS.keys() - available)
     if waiting := set(args.task or ()) & set(pending):
@@ -261,7 +336,9 @@ def run(args, parser):
         for _, task, (variant, _) in groups
     }
     device, egl_id = configure_device(args.device, False) if args.no_render else configure_device(args.device)
-    args.physics_profile, args.action_horizon, args.inference_timeout_s = "official", 1, None
+    if args.delay_ms // 50 >= min(variant_horizons.values()):
+        parser.error("delay must leave time to execute at least one action in every selected variant")
+    args.physics_profile, args.inference_timeout_s = "official", None
     args.width, args.height, args.main_camera = 256, 256, "task_close"
     parameters = external_policy.parse_policy_args(args.policy_arg)
     result = dict(
@@ -271,9 +348,10 @@ def run(args, parser):
         track="privileged_reference" if args.oracle else "policy",
         physics_backend="mjwarp_cuda",
         timing="device_simulation_paused_during_inference",
-        schema_version=1,
+        schema_version=2,
         scoreable=False,
         manifest_sha256=manifest_sha256,
+        static=args.static,
         evaluated_tasks=tasks,
         omitted_tasks=sorted(available - set(tasks)),
         pending_tasks=pending,
@@ -287,6 +365,7 @@ def run(args, parser):
         horizon_steps_by_task={t: TASK_HORIZON_STEPS[t] for t in tasks},
         horizon_steps_by_variant=variant_horizons,
         action_horizon=args.action_horizon,
+        delay_ms=args.delay_ms,
         expected_episodes=sum(map(len, variants.values())),
         episodes=[],
         complete=False,
@@ -317,6 +396,10 @@ def run(args, parser):
             )
             if callable(getattr(policy, "close", None)):
                 stack.callback(policy.close)
+            if int(policy.chunk_size) < args.action_horizon:
+                parser.error("policy chunk_size is smaller than the requested --action-horizon")
+            if args.record:
+                args.record.mkdir(parents=True, exist_ok=False)
             batches = _policy_batches(args, groups, variant_horizons, policy)
 
         stack.enter_context(closing(batches))
@@ -350,7 +433,8 @@ def run(args, parser):
         result["scoreable"] = (
             result["complete"]
             and result["metrics"]["mean_success_rate"] is not None
-            and not (args.no_render or invalid_execution or pending or result["omitted_tasks"])
+            and (args.oracle is not None or (args.action_horizon == 5 and args.delay_ms == 0))
+            and not (args.static or args.no_render or invalid_execution or pending or result["omitted_tasks"])
         )
         write_result(args.output, result)
         return int(invalid_execution)

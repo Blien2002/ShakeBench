@@ -6,7 +6,7 @@ import numpy as np
 class ZeroPolicy:
     """Return a finite action chunk; this is not a learned manipulation policy."""
 
-    chunk_size = 1
+    chunk_size = 5
 
     def predict(self, observation):
         return np.zeros((self.chunk_size, 7), dtype=np.float32)
