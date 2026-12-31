@@ -1,12 +1,10 @@
 {
   "generator": {
-    "arm_starts": "handoff",
-    "count_per_variant": 60,
+    "arm_starts": "legacy",
+    "candidate_count_per_variant": 30,
     "panel_chains": false,
-    "scenarios": [
-      "S3"
-    ],
-    "seed": 202612923,
+    "seed": 20261221,
+    "selection": "first_eligible_per_stratum",
     "tasks": [
       "peg_push"
     ],
@@ -20,14 +18,14 @@
   "split": "eval",
   "states": [
     {
-      "excitation_seed": 2828489779,
-      "imu_seed": 3529837567,
+      "excitation_seed": 1910913477,
+      "imu_seed": 3589116080,
       "peg_xy_m": [
-        0.02109200108458864,
-        -0.02902162763680144
+        -0.06593436990001171,
+        -0.0009216936691749944
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00000",
+      "state_id": "peg_push-default-eval-s20261221-00000",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -35,14 +33,14 @@
       }
     },
     {
-      "excitation_seed": 3431798025,
-      "imu_seed": 1431923311,
+      "excitation_seed": 1332377864,
+      "imu_seed": 2225278870,
       "peg_xy_m": [
-        -0.06461061256143144,
-        0.1124873068672941
+        -0.07631619315000769,
+        0.0401774009491245
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00001",
+      "state_id": "peg_push-default-eval-s20261221-00001",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -50,14 +48,14 @@
       }
     },
     {
-      "excitation_seed": 2959091346,
-      "imu_seed": 3341810316,
+      "excitation_seed": 784958639,
+      "imu_seed": 1491523136,
       "peg_xy_m": [
-        -0.04742172997021779,
-        0.04273925819999366
+        0.019902069998718297,
+        -0.010646799769297083
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00002",
+      "state_id": "peg_push-default-eval-s20261221-00002",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -65,14 +63,14 @@
       }
     },
     {
-      "excitation_seed": 3859910509,
-      "imu_seed": 1407561384,
+      "excitation_seed": 339150305,
+      "imu_seed": 2337866993,
       "peg_xy_m": [
-        -0.02478275882570488,
-        0.058355389298571286
+        -0.06901708666176115,
+        -0.06962043897361116
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00003",
+      "state_id": "peg_push-default-eval-s20261221-00003",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -80,14 +78,14 @@
       }
     },
     {
-      "excitation_seed": 1123294620,
-      "imu_seed": 3945649567,
+      "excitation_seed": 825362928,
+      "imu_seed": 2678513764,
       "peg_xy_m": [
-        -0.006928035492340348,
-        -0.14379059409946923
+        -0.07423633463171003,
+        0.09732326204345626
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00004",
+      "state_id": "peg_push-default-eval-s20261221-00004",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -95,14 +93,14 @@
       }
     },
     {
-      "excitation_seed": 839586135,
-      "imu_seed": 2190365923,
+      "excitation_seed": 723916401,
+      "imu_seed": 524928179,
       "peg_xy_m": [
-        -0.03292012862822735,
-        -0.12969502777402087
+        -0.10870119520969568,
+        0.11747411109346209
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00005",
+      "state_id": "peg_push-default-eval-s20261221-00005",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -110,14 +108,14 @@
       }
     },
     {
-      "excitation_seed": 304377714,
-      "imu_seed": 282789526,
+      "excitation_seed": 708149469,
+      "imu_seed": 1544698525,
       "peg_xy_m": [
-        -0.0224057211452674,
-        -0.12127860224270891
+        0.032966309671713434,
+        -0.08377552303226087
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00006",
+      "state_id": "peg_push-default-eval-s20261221-00006",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -125,14 +123,14 @@
       }
     },
     {
-      "excitation_seed": 639400010,
-      "imu_seed": 3946326670,
+      "excitation_seed": 3114739109,
+      "imu_seed": 2361665964,
       "peg_xy_m": [
-        0.022899886040956025,
-        0.07368227898888194
+        -0.06906086897976388,
+        0.09722619976509692
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00007",
+      "state_id": "peg_push-default-eval-s20261221-00007",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -140,14 +138,14 @@
       }
     },
     {
-      "excitation_seed": 4069399672,
-      "imu_seed": 1178202936,
+      "excitation_seed": 1778398801,
+      "imu_seed": 2650137770,
       "peg_xy_m": [
-        0.012767984819071404,
-        0.03485101785612274
+        -0.11158005341053302,
+        0.10320685144884664
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00008",
+      "state_id": "peg_push-default-eval-s20261221-00008",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -155,14 +153,14 @@
       }
     },
     {
-      "excitation_seed": 3900597804,
-      "imu_seed": 1049358581,
+      "excitation_seed": 2555323236,
+      "imu_seed": 1548023571,
       "peg_xy_m": [
-        0.0223991969185815,
-        -0.10998598128474153
+        -0.05468232259994525,
+        -0.047459586292134426
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00009",
+      "state_id": "peg_push-default-eval-s20261221-00009",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -170,14 +168,14 @@
       }
     },
     {
-      "excitation_seed": 3173548362,
-      "imu_seed": 466362712,
+      "excitation_seed": 722511943,
+      "imu_seed": 2563361493,
       "peg_xy_m": [
-        -0.08674447733404092,
-        -0.07725323110161046
+        -0.006873166064730082,
+        -0.02795318118676432
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00010",
+      "state_id": "peg_push-default-eval-s20261221-00010",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -185,14 +183,14 @@
       }
     },
     {
-      "excitation_seed": 807571979,
-      "imu_seed": 2709694193,
+      "excitation_seed": 2376143156,
+      "imu_seed": 669960679,
       "peg_xy_m": [
-        -0.010483669860084227,
-        0.07219983714359257
+        -0.07490122494342069,
+        -0.1168644317088128
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00011",
+      "state_id": "peg_push-default-eval-s20261221-00011",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -200,14 +198,14 @@
       }
     },
     {
-      "excitation_seed": 1325863357,
-      "imu_seed": 661272189,
+      "excitation_seed": 1977121137,
+      "imu_seed": 2555004573,
       "peg_xy_m": [
-        -0.06377855938372733,
-        -0.08645210680566842
+        -0.07632514229457944,
+        -0.00897807267268122
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00012",
+      "state_id": "peg_push-default-eval-s20261221-00012",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -215,14 +213,14 @@
       }
     },
     {
-      "excitation_seed": 1106934918,
-      "imu_seed": 1296026264,
+      "excitation_seed": 1336681085,
+      "imu_seed": 310792780,
       "peg_xy_m": [
-        -0.020783729925080915,
-        0.03740360190643052
+        -0.1001095677338455,
+        -0.11422299450256743
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00013",
+      "state_id": "peg_push-default-eval-s20261221-00013",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -230,14 +228,14 @@
       }
     },
     {
-      "excitation_seed": 3113286106,
-      "imu_seed": 1996663192,
+      "excitation_seed": 2250935328,
+      "imu_seed": 603510843,
       "peg_xy_m": [
-        -0.11664654295701016,
-        0.0519814353635068
+        -0.08562497290843606,
+        0.10341199250632513
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00014",
+      "state_id": "peg_push-default-eval-s20261221-00014",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -245,14 +243,14 @@
       }
     },
     {
-      "excitation_seed": 4094442543,
-      "imu_seed": 3820351475,
+      "excitation_seed": 868217646,
+      "imu_seed": 42160154,
       "peg_xy_m": [
-        -0.0496370760453823,
-        0.1162592345470819
+        -0.10427453415900388,
+        -0.14010327614153617
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00015",
+      "state_id": "peg_push-default-eval-s20261221-00015",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -260,14 +258,14 @@
       }
     },
     {
-      "excitation_seed": 1358752214,
-      "imu_seed": 1205883895,
+      "excitation_seed": 2029308691,
+      "imu_seed": 3147765200,
       "peg_xy_m": [
-        -0.0933995313952917,
-        -0.10687355442385857
+        -0.03600568771442786,
+        0.10637159240806085
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00016",
+      "state_id": "peg_push-default-eval-s20261221-00016",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -275,14 +273,14 @@
       }
     },
     {
-      "excitation_seed": 2159558501,
-      "imu_seed": 2420951202,
+      "excitation_seed": 1822179992,
+      "imu_seed": 2187269174,
       "peg_xy_m": [
-        -0.016174481858869563,
-        -0.08759067754181502
+        -0.07826603283932529,
+        -0.005704261365945373
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00017",
+      "state_id": "peg_push-default-eval-s20261221-00017",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -290,14 +288,14 @@
       }
     },
     {
-      "excitation_seed": 1408027910,
-      "imu_seed": 3212904886,
+      "excitation_seed": 1023395590,
+      "imu_seed": 3338436670,
       "peg_xy_m": [
-        0.002604882026708527,
-        -0.10368891935629233
+        -0.03978016101883326,
+        -0.11417021563382983
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00018",
+      "state_id": "peg_push-default-eval-s20261221-00018",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -305,14 +303,14 @@
       }
     },
     {
-      "excitation_seed": 892428684,
-      "imu_seed": 2254039973,
+      "excitation_seed": 1393266741,
+      "imu_seed": 1643398087,
       "peg_xy_m": [
-        0.013083397564197546,
-        0.0518169715187623
+        0.02869225579331197,
+        -0.13082333449430247
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00019",
+      "state_id": "peg_push-default-eval-s20261221-00019",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -320,14 +318,14 @@
       }
     },
     {
-      "excitation_seed": 2516554833,
-      "imu_seed": 1860403780,
+      "excitation_seed": 4160009103,
+      "imu_seed": 2433771074,
       "peg_xy_m": [
-        -0.07623882972189233,
-        0.1045755029946129
+        -0.002838001034239118,
+        -0.08599088744802445
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00020",
+      "state_id": "peg_push-default-eval-s20261221-00020",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -335,14 +333,14 @@
       }
     },
     {
-      "excitation_seed": 2390738382,
-      "imu_seed": 4128401043,
+      "excitation_seed": 2484879515,
+      "imu_seed": 3828125522,
       "peg_xy_m": [
-        -0.12281896007251236,
-        -0.12706596359034328
+        -0.08646653290818833,
+        0.05496499686323053
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00021",
+      "state_id": "peg_push-default-eval-s20261221-00021",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -350,14 +348,14 @@
       }
     },
     {
-      "excitation_seed": 178493897,
-      "imu_seed": 1530159937,
+      "excitation_seed": 104704864,
+      "imu_seed": 386208737,
       "peg_xy_m": [
-        -0.10850197402688797,
-        0.014335853415422734
+        0.016547063766468473,
+        -0.13820845064210247
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00022",
+      "state_id": "peg_push-default-eval-s20261221-00022",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -365,14 +363,14 @@
       }
     },
     {
-      "excitation_seed": 744898043,
-      "imu_seed": 29416760,
+      "excitation_seed": 602739927,
+      "imu_seed": 1549930362,
       "peg_xy_m": [
-        -0.04890040194079931,
-        -0.001024986513541326
+        -0.11197779255039507,
+        -0.11510263868016572
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00023",
+      "state_id": "peg_push-default-eval-s20261221-00023",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -380,14 +378,14 @@
       }
     },
     {
-      "excitation_seed": 3546964975,
-      "imu_seed": 134974268,
+      "excitation_seed": 2369816086,
+      "imu_seed": 3703966375,
       "peg_xy_m": [
-        -0.11493900215888825,
-        -0.14319962103775302
+        -0.10069565545433137,
+        -0.12525219786479624
       ],
       "split": "eval",
-      "state_id": "peg_push-default-eval-S3-s202612923-00024",
+      "state_id": "peg_push-default-eval-s20261221-00024",
       "t0_s": 0.0,
       "task": {
         "task_type": "peg_push",
@@ -396,30 +394,30 @@
     }
   ],
   "variant_by_state": {
-    "peg_push-default-eval-S3-s202612923-00000": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00001": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00002": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00003": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00004": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00005": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00006": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00007": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00008": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00009": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00010": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00011": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00012": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00013": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00014": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00015": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00016": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00017": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00018": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00019": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00020": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00021": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00022": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00023": "peg_push/default",
-    "peg_push-default-eval-S3-s202612923-00024": "peg_push/default"
+    "peg_push-default-eval-s20261221-00000": "peg_push/default",
+    "peg_push-default-eval-s20261221-00001": "peg_push/default",
+    "peg_push-default-eval-s20261221-00002": "peg_push/default",
+    "peg_push-default-eval-s20261221-00003": "peg_push/default",
+    "peg_push-default-eval-s20261221-00004": "peg_push/default",
+    "peg_push-default-eval-s20261221-00005": "peg_push/default",
+    "peg_push-default-eval-s20261221-00006": "peg_push/default",
+    "peg_push-default-eval-s20261221-00007": "peg_push/default",
+    "peg_push-default-eval-s20261221-00008": "peg_push/default",
+    "peg_push-default-eval-s20261221-00009": "peg_push/default",
+    "peg_push-default-eval-s20261221-00010": "peg_push/default",
+    "peg_push-default-eval-s20261221-00011": "peg_push/default",
+    "peg_push-default-eval-s20261221-00012": "peg_push/default",
+    "peg_push-default-eval-s20261221-00013": "peg_push/default",
+    "peg_push-default-eval-s20261221-00014": "peg_push/default",
+    "peg_push-default-eval-s20261221-00015": "peg_push/default",
+    "peg_push-default-eval-s20261221-00016": "peg_push/default",
+    "peg_push-default-eval-s20261221-00017": "peg_push/default",
+    "peg_push-default-eval-s20261221-00018": "peg_push/default",
+    "peg_push-default-eval-s20261221-00019": "peg_push/default",
+    "peg_push-default-eval-s20261221-00020": "peg_push/default",
+    "peg_push-default-eval-s20261221-00021": "peg_push/default",
+    "peg_push-default-eval-s20261221-00022": "peg_push/default",
+    "peg_push-default-eval-s20261221-00023": "peg_push/default",
+    "peg_push-default-eval-s20261221-00024": "peg_push/default"
   }
 }

@@ -2,7 +2,7 @@
 
 from importlib import import_module
 
-__version__ = "1.0.0"
+__version__ = "2.0.0rc1"
 _TASKS = {
     "CupTrap": "cup_trap",
     "EdgeRescue": "edge_rescue",

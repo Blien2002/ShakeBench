@@ -66,7 +66,10 @@ def check_imports():
     _, labels, digest = load_suite()
     if len(labels) != 4 or not all(len(row) == 622 and len(set(row.values())) == 24 for row in labels.values()):
         raise RuntimeError("incorrect benchmark membership")
-    print("Verified 2,488 frozen episodes", digest)
+    controls, static_labels, static_hash = load_suite(static=True)
+    assert digest == static_hash and all(static_labels["S0"] == v for v in labels.values())
+    assert sum(map(len, controls.values())) == 622
+    print("Verified 2,488 paired dynamic episodes and 622 static controls", digest)
 
     for name in shakebench.__all__:
         getattr(shakebench, name)

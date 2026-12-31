@@ -28,4 +28,4 @@ jobs:
       - run: python -m shakebench.scripts.inspect_suite
       - run: python -m shakebench.scripts.diagnose --task stack_bridge --steps 1
       - run: python -m build --wheel --outdir dist
-      - run: python tools/check_package.py wheel --wheel dist/shakebench-1.0.0-py3-none-any.whl
+      - run: python tools/check_package.py wheel --wheel dist/shakebench-2.0.0rc1-py3-none-any.whl

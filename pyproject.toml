@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shakebench"
-version = "1.0.0"
+version = "2.0.0rc1"
 description = "Benchmark for evaluating robot manipulation policies on a vibrating worktable (robosuite + MuJoCo)"
 readme = "README.md"
 requires-python = ">=3.10"

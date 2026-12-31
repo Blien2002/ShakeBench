@@ -1,0 +1,596 @@
+[
+  {
+    "old": "pick_place-apple-eval-s20261221-00010",
+    "new": "pick_place-apple-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "pick_place/apple"
+  },
+  {
+    "old": "pick_place-apple-eval-s20261221-00017",
+    "new": "pick_place-apple-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "pick_place/apple"
+  },
+  {
+    "old": "pick_place-apple-eval-s20261221-00018",
+    "new": "pick_place-apple-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "pick_place/apple"
+  },
+  {
+    "old": "pick_place-apple-eval-s20261221-00019",
+    "new": "pick_place-apple-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "pick_place/apple"
+  },
+  {
+    "old": "pick_place-apple-eval-s20261221-00023",
+    "new": "pick_place-apple-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "pick_place/apple"
+  },
+  {
+    "old": "pick_place-apple-eval-s20261221-00024",
+    "new": "pick_place-apple-eval-s20261227-00000",
+    "seed": 20261227,
+    "variant": "pick_place/apple"
+  },
+  {
+    "old": "pick_place-can-eval-s20261221-00003",
+    "new": "pick_place-can-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "pick_place/can"
+  },
+  {
+    "old": "ring_on_peg-default-eval-s20261221-00000",
+    "new": "ring_on_peg-default-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "ring_on_peg/default"
+  },
+  {
+    "old": "ring_on_peg-default-eval-s20261221-00007",
+    "new": "ring_on_peg-default-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "ring_on_peg/default"
+  },
+  {
+    "old": "ring_on_peg-default-eval-s20261221-00010",
+    "new": "ring_on_peg-default-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "ring_on_peg/default"
+  },
+  {
+    "old": "ring_on_peg-default-eval-s20261221-00014",
+    "new": "ring_on_peg-default-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "ring_on_peg/default"
+  },
+  {
+    "old": "ring_on_peg-default-eval-s20261221-00020",
+    "new": "ring_on_peg-default-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "ring_on_peg/default"
+  },
+  {
+    "old": "push_t-default-eval-s20261221-00003",
+    "new": "push_t-default-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "push_t/default"
+  },
+  {
+    "old": "push_t-default-eval-s20261221-00005",
+    "new": "push_t-default-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "push_t/default"
+  },
+  {
+    "old": "push_t-default-eval-s20261221-00016",
+    "new": "push_t-default-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "push_t/default"
+  },
+  {
+    "old": "push_t-default-eval-s20261221-00024",
+    "new": "push_t-default-eval-s20261229-00000",
+    "seed": 20261229,
+    "variant": "push_t/default"
+  },
+  {
+    "old": "cup_trap-ping_pong-eval-s20261221-00027",
+    "new": "cup_trap-ping_pong-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "cup_trap/ping_pong"
+  },
+  {
+    "old": "cup_trap-tennis_ball-eval-s20261221-00003",
+    "new": "cup_trap-tennis_ball-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "cup_trap/tennis_ball"
+  },
+  {
+    "old": "cup_trap-walnut_7-eval-s20261221-00004",
+    "new": "cup_trap-walnut_7-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "cup_trap/walnut_7"
+  },
+  {
+    "old": "cup_trap-walnut_7-eval-s20261221-00005",
+    "new": "cup_trap-walnut_7-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "cup_trap/walnut_7"
+  },
+  {
+    "old": "cup_trap-walnut_7-eval-s20261221-00008",
+    "new": "cup_trap-walnut_7-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "cup_trap/walnut_7"
+  },
+  {
+    "old": "cup_trap-walnut_7-eval-s20261221-00009",
+    "new": "cup_trap-walnut_7-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "cup_trap/walnut_7"
+  },
+  {
+    "old": "cup_trap-walnut_7-eval-s20261221-00026",
+    "new": "cup_trap-walnut_7-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "cup_trap/walnut_7"
+  },
+  {
+    "old": "rail_return-default-eval-s20261221-00006",
+    "new": "rail_return-default-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "rail_return/default"
+  },
+  {
+    "old": "rail_return-default-eval-s20261221-00008",
+    "new": "rail_return-default-eval-s20261249-00000",
+    "seed": 20261249,
+    "variant": "rail_return/default"
+  },
+  {
+    "old": "rail_return-default-eval-s20261221-00015",
+    "new": "rail_return-default-eval-s20261250-00000",
+    "seed": 20261250,
+    "variant": "rail_return/default"
+  },
+  {
+    "old": "stack_blocks-plain-eval-s20261221-00005",
+    "new": "stack_blocks-plain-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "stack_blocks/plain"
+  },
+  {
+    "old": "stack_blocks-plain-eval-s20261221-00010",
+    "new": "stack_blocks-plain-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "stack_blocks/plain"
+  },
+  {
+    "old": "stack_blocks-plain-eval-s20261221-00017",
+    "new": "stack_blocks-plain-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "stack_blocks/plain"
+  },
+  {
+    "old": "edge_rescue-apple-eval-s20261221-00002",
+    "new": "edge_rescue-apple-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "edge_rescue/apple"
+  },
+  {
+    "old": "edge_rescue-apple-eval-s20261221-00012",
+    "new": "edge_rescue-apple-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "edge_rescue/apple"
+  },
+  {
+    "old": "edge_rescue-apple-eval-s20261221-00017",
+    "new": "edge_rescue-apple-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "edge_rescue/apple"
+  },
+  {
+    "old": "edge_rescue-apple-eval-s20261221-00020",
+    "new": "edge_rescue-apple-eval-s20261229-00000",
+    "seed": 20261229,
+    "variant": "edge_rescue/apple"
+  },
+  {
+    "old": "edge_rescue-apple-eval-s20261221-00022",
+    "new": "edge_rescue-apple-eval-s20261234-00000",
+    "seed": 20261234,
+    "variant": "edge_rescue/apple"
+  },
+  {
+    "old": "edge_rescue-apple-eval-s20261221-00026",
+    "new": "edge_rescue-apple-eval-s20261244-00000",
+    "seed": 20261244,
+    "variant": "edge_rescue/apple"
+  },
+  {
+    "old": "edge_rescue-tennis_ball-eval-s20261221-00003",
+    "new": "edge_rescue-tennis_ball-eval-s20261240-00000",
+    "seed": 20261240,
+    "variant": "edge_rescue/tennis_ball"
+  },
+  {
+    "old": "edge_rescue-tennis_ball-eval-s20261221-00017",
+    "new": "edge_rescue-tennis_ball-eval-s20261249-00000",
+    "seed": 20261249,
+    "variant": "edge_rescue/tennis_ball"
+  },
+  {
+    "old": "edge_rescue-tomato_soup_can-eval-s20261221-00000",
+    "new": "edge_rescue-tomato_soup_can-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "edge_rescue/tomato_soup_can"
+  },
+  {
+    "old": "edge_rescue-tomato_soup_can-eval-s20261221-00013",
+    "new": "edge_rescue-tomato_soup_can-eval-s20261227-00000",
+    "seed": 20261227,
+    "variant": "edge_rescue/tomato_soup_can"
+  },
+  {
+    "old": "edge_rescue-tomato_soup_can-eval-s20261221-00017",
+    "new": "edge_rescue-tomato_soup_can-eval-s20261237-00000",
+    "seed": 20261237,
+    "variant": "edge_rescue/tomato_soup_can"
+  },
+  {
+    "old": "edge_rescue-tomato_soup_can-eval-s20261221-00019",
+    "new": "edge_rescue-tomato_soup_can-eval-s20261238-00000",
+    "seed": 20261238,
+    "variant": "edge_rescue/tomato_soup_can"
+  },
+  {
+    "old": "stack_bridge-default-eval-s20261221-00007",
+    "new": "stack_bridge-default-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "stack_bridge/default"
+  },
+  {
+    "old": "stack_bridge-default-eval-s20261221-00010",
+    "new": "stack_bridge-default-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "stack_bridge/default"
+  },
+  {
+    "old": "stack_bridge-default-eval-s20261221-00019",
+    "new": "stack_bridge-default-eval-s20261229-00000",
+    "seed": 20261229,
+    "variant": "stack_bridge/default"
+  },
+  {
+    "old": "stack_bridge-default-eval-s20261221-00024",
+    "new": "stack_bridge-default-eval-s20261232-00000",
+    "seed": 20261232,
+    "variant": "stack_bridge/default"
+  },
+  {
+    "old": "peg_pull-default-eval-s20261221-00003",
+    "new": "peg_pull-default-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "peg_pull/default"
+  },
+  {
+    "old": "peg_pull-default-eval-s20261221-00004",
+    "new": "peg_pull-default-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "peg_pull/default"
+  },
+  {
+    "old": "peg_pull-default-eval-s20261221-00006",
+    "new": "peg_pull-default-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "peg_pull/default"
+  },
+  {
+    "old": "peg_pull-default-eval-s20261221-00008",
+    "new": "peg_pull-default-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "peg_pull/default"
+  },
+  {
+    "old": "peg_pull-default-eval-s20261221-00011",
+    "new": "peg_pull-default-eval-s20261227-00000",
+    "seed": 20261227,
+    "variant": "peg_pull/default"
+  },
+  {
+    "old": "peg_pull-default-eval-s20261221-00012",
+    "new": "peg_pull-default-eval-s20261228-00000",
+    "seed": 20261228,
+    "variant": "peg_pull/default"
+  },
+  {
+    "old": "peg_pull-default-eval-s20261221-00013",
+    "new": "peg_pull-default-eval-s20261229-00000",
+    "seed": 20261229,
+    "variant": "peg_pull/default"
+  },
+  {
+    "old": "peg_pull-default-eval-s20261221-00022",
+    "new": "peg_pull-default-eval-s20261230-00000",
+    "seed": 20261230,
+    "variant": "peg_pull/default"
+  },
+  {
+    "old": "peg_push-default-eval-s20261221-00017",
+    "new": "peg_push-default-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "peg_push/default"
+  },
+  {
+    "old": "peg_push-default-eval-s20261221-00022",
+    "new": "peg_push-default-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "peg_push/default"
+  },
+  {
+    "old": "panel_operation-button_lever-eval-s20261221-00008",
+    "new": "panel_operation-button_lever-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "panel_operation/button_lever"
+  },
+  {
+    "old": "panel_operation-button_lever-eval-s20261221-00017",
+    "new": "panel_operation-button_lever-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "panel_operation/button_lever"
+  },
+  {
+    "old": "panel_operation-button_knob-eval-s20261221-00007",
+    "new": "panel_operation-button_knob-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "panel_operation/button_knob"
+  },
+  {
+    "old": "panel_operation-button_knob-eval-s20261221-00009",
+    "new": "panel_operation-button_knob-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "panel_operation/button_knob"
+  },
+  {
+    "old": "panel_operation-button_knob-eval-s20261221-00010",
+    "new": "panel_operation-button_knob-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "panel_operation/button_knob"
+  },
+  {
+    "old": "panel_operation-button_knob-eval-s20261221-00011",
+    "new": "panel_operation-button_knob-eval-s20261227-00000",
+    "seed": 20261227,
+    "variant": "panel_operation/button_knob"
+  },
+  {
+    "old": "panel_operation-button_knob-eval-s20261221-00013",
+    "new": "panel_operation-button_knob-eval-s20261244-00000",
+    "seed": 20261244,
+    "variant": "panel_operation/button_knob"
+  },
+  {
+    "old": "panel_operation-button_knob-eval-s20261221-00016",
+    "new": "panel_operation-button_knob-eval-s20261246-00000",
+    "seed": 20261246,
+    "variant": "panel_operation/button_knob"
+  },
+  {
+    "old": "panel_operation-button_knob-eval-s20261221-00018",
+    "new": "panel_operation-button_knob-eval-s20261251-00000",
+    "seed": 20261251,
+    "variant": "panel_operation/button_knob"
+  },
+  {
+    "old": "panel_operation-lever_knob-eval-s20261221-00000",
+    "new": "panel_operation-lever_knob-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "panel_operation/lever_knob"
+  },
+  {
+    "old": "panel_operation-lever_knob-eval-s20261221-00003",
+    "new": "panel_operation-lever_knob-eval-s20261250-00000",
+    "seed": 20261250,
+    "variant": "panel_operation/lever_knob"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00002",
+    "new": "upright-boxed_drink-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00004",
+    "new": "upright-boxed_drink-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00005",
+    "new": "upright-boxed_drink-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00009",
+    "new": "upright-boxed_drink-eval-s20261227-00000",
+    "seed": 20261227,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00014",
+    "new": "upright-boxed_drink-eval-s20261232-00000",
+    "seed": 20261232,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00015",
+    "new": "upright-boxed_drink-eval-s20261234-00000",
+    "seed": 20261234,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00016",
+    "new": "upright-boxed_drink-eval-s20261237-00000",
+    "seed": 20261237,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00017",
+    "new": "upright-boxed_drink-eval-s20261238-00000",
+    "seed": 20261238,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00018",
+    "new": "upright-boxed_drink-eval-s20261240-00000",
+    "seed": 20261240,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00019",
+    "new": "upright-boxed_drink-eval-s20261244-00000",
+    "seed": 20261244,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-boxed_drink-eval-s20261221-00020",
+    "new": "upright-boxed_drink-eval-s20261245-00000",
+    "seed": 20261245,
+    "variant": "upright/boxed_drink"
+  },
+  {
+    "old": "upright-mug-eval-s20261221-00002",
+    "new": "upright-mug-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "upright/mug"
+  },
+  {
+    "old": "upright-mug-eval-s20261221-00005",
+    "new": "upright-mug-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "upright/mug"
+  },
+  {
+    "old": "upright-mug-eval-s20261221-00011",
+    "new": "upright-mug-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "upright/mug"
+  },
+  {
+    "old": "upright-mug-eval-s20261221-00024",
+    "new": "upright-mug-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "upright/mug"
+  },
+  {
+    "old": "upright-tomato_soup_can-eval-s20261221-00006",
+    "new": "upright-tomato_soup_can-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "upright/tomato_soup_can"
+  },
+  {
+    "old": "upright-tomato_soup_can-eval-s20261221-00011",
+    "new": "upright-tomato_soup_can-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "upright/tomato_soup_can"
+  },
+  {
+    "old": "upright-tomato_soup_can-eval-s20261221-00012",
+    "new": "upright-tomato_soup_can-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "upright/tomato_soup_can"
+  },
+  {
+    "old": "upright-tomato_soup_can-eval-s20261221-00015",
+    "new": "upright-tomato_soup_can-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "upright/tomato_soup_can"
+  },
+  {
+    "old": "upright-tomato_soup_can-eval-s20261221-00020",
+    "new": "upright-tomato_soup_can-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "upright/tomato_soup_can"
+  },
+  {
+    "old": "upright-wine_bottle-eval-s20261221-00012",
+    "new": "upright-wine_bottle-eval-s20261222-00000",
+    "seed": 20261222,
+    "variant": "upright/wine_bottle"
+  },
+  {
+    "old": "upright-wine_bottle-eval-s20261221-00013",
+    "new": "upright-wine_bottle-eval-s20261223-00000",
+    "seed": 20261223,
+    "variant": "upright/wine_bottle"
+  },
+  {
+    "old": "upright-wine_bottle-eval-s20261221-00016",
+    "new": "upright-wine_bottle-eval-s20261224-00000",
+    "seed": 20261224,
+    "variant": "upright/wine_bottle"
+  },
+  {
+    "old": "upright-wine_bottle-eval-s20261221-00017",
+    "new": "upright-wine_bottle-eval-s20261225-00000",
+    "seed": 20261225,
+    "variant": "upright/wine_bottle"
+  },
+  {
+    "old": "upright-wine_bottle-eval-s20261221-00022",
+    "new": "upright-wine_bottle-eval-s20261226-00000",
+    "seed": 20261226,
+    "variant": "upright/wine_bottle"
+  },
+  {
+    "old": "wine_rack-wine_3-il-eval-s20261221-00003",
+    "new": "wine_rack-wine_3-il-eval-s20261227-00000",
+    "seed": 20261227,
+    "variant": "wine_rack/wine_3"
+  },
+  {
+    "old": "wine_rack-wine_3-il-eval-s20261221-00004",
+    "new": "wine_rack-wine_3-il-eval-s20261233-00000",
+    "seed": 20261233,
+    "variant": "wine_rack/wine_3"
+  },
+  {
+    "old": "wine_rack-wine_3-il-eval-s20261221-00009",
+    "new": "wine_rack-wine_3-il-eval-s20261237-00000",
+    "seed": 20261237,
+    "variant": "wine_rack/wine_3"
+  },
+  {
+    "old": "wine_rack-wine_3-il-eval-s20261221-00010",
+    "new": "wine_rack-wine_3-il-eval-s20261240-00000",
+    "seed": 20261240,
+    "variant": "wine_rack/wine_3"
+  },
+  {
+    "old": "wine_rack-wine_3-il-eval-s20261221-00015",
+    "new": "wine_rack-wine_3-il-eval-s20261241-00000",
+    "seed": 20261241,
+    "variant": "wine_rack/wine_3"
+  },
+  {
+    "old": "wine_rack-wine_3-il-eval-s20261221-00016",
+    "new": "wine_rack-wine_3-il-eval-s20261242-00000",
+    "seed": 20261242,
+    "variant": "wine_rack/wine_3"
+  },
+  {
+    "old": "wine_rack-wine_3-il-eval-s20261221-00021",
+    "new": "wine_rack-wine_3-il-eval-s20261246-00000",
+    "seed": 20261246,
+    "variant": "wine_rack/wine_3"
+  },
+  {
+    "old": "wine_rack-wine_3-il-eval-s20261221-00022",
+    "new": "wine_rack-wine_3-il-eval-s20261247-00000",
+    "seed": 20261247,
+    "variant": "wine_rack/wine_3"
+  }
+]

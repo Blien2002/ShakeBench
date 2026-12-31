@@ -40,7 +40,9 @@ def load_generated_states(payload):
         raise ValueError("generated states require a split and nonempty states")
     file_scenario = payload.get("scenario")
     if "scenario" in payload and (
-        not isinstance(file_scenario, str) or file_scenario not in REGISTRY or payload["split"] != "eval"
+        not isinstance(file_scenario, str)
+        or (file_scenario != "S0" and file_scenario not in REGISTRY)
+        or payload["split"] != "eval"
     ):
         raise ValueError("scenario must name a registered vibration scenario on an eval asset")
     if "scenario_catalog_version" in payload:
