@@ -195,6 +195,25 @@ class QuietProgram:
         return self.program.evaluate(np.maximum(np.asarray(time) - self.quiet_s, 0.0))
 
 
+class _StepArrays:
+    """Cache the full arrays that MuJoCo Warp 3.9 get_data_into requests for every slot."""
+
+    def __init__(self, source):
+        self.source = source
+
+    def __getattr__(self, name):
+        value = getattr(self.source, name)
+        if name in ("efc", "contact") or hasattr(value, "numpy"):
+            value = _StepArrays(value)
+        setattr(self, name, value)
+        return value
+
+    def numpy(self):
+        if "host" not in self.__dict__:
+            self.host = self.source.numpy()
+        return self.host
+
+
 class MJWarpBatch:
     """One homogeneous device batch; task semantics are owned by the environments."""
 
@@ -207,6 +226,7 @@ class MJWarpBatch:
         nconmax=128,
         njmax=512,
         capture=True,
+        experimental=False,
         control_mode="policy",
         contact_profile="calibrated",
     ):
@@ -253,6 +273,7 @@ class MJWarpBatch:
             raise ValueError("collector requires the current 5 kHz physics / 20 Hz policy scheduler")
         if env.geometry_profile["profile_id"] not in GEOMETRY_PROFILES:
             raise ValueError("collector requires the migrated world-fixed scene observation contract")
+        self.experimental = experimental
         signature = self._signature(env)
         if any(self._signature(other) != signature for other in envs):
             raise ValueError("batch models, controller configurations, and observation tiers must match")
@@ -304,6 +325,8 @@ class MJWarpBatch:
                 self.model.opt.graph_conditional = False
             if self.model.is_sparse:
                 raise ValueError("Panda collector currently requires dense MJWarp inertia storage")
+            if self.experimental:
+                self._upload_layouts()
             self._calibrate_contacts()
             self.raw_model.opt.jacobian = mujoco.mjtJacobian.mjJAC_DENSE
             try:
@@ -335,6 +358,48 @@ class MJWarpBatch:
                 self.graph = captured.graph
                 self.reset()
 
+    def _upload_layouts(self):
+        if self.nworld == 1 or self.task_type not in {"rail_return", "ring_on_peg"}:
+            return
+        fields = ["body_pos", "body_quat"]
+        if self.task_type == "rail_return":
+            self.model.stat.meaninertia = self._array([env.sim.model._model.stat.meaninertia for env in self.envs])
+            # Vehicle heading changes the travel axes, end stop and detent. Preserve
+            # the compiler's per-world inertial offsets and derived inverse weights.
+            fields.extend(
+                (
+                    "body_ipos",
+                    "body_iquat",
+                    "body_invweight0",
+                    "jnt_axis",
+                    "dof_invweight0",
+                    "geom_dataid",
+                    "geom_size",
+                    "geom_aabb",
+                    "geom_rbound",
+                    "geom_pos",
+                    "geom_quat",
+                    "site_pos",
+                    "tendon_length0",
+                    "tendon_invweight0",
+                )
+            )
+        for name in fields:
+            target = getattr(self.model, name)
+            ref = target.numpy()
+            values = np.stack([getattr(env.sim.model._model, name) for env in self.envs])
+            values = values.reshape((self.nworld, *ref.shape[1:])).astype(ref.dtype)
+            if not np.array_equal(values[0], ref[0]):
+                raise ValueError(f"Unexpected MJWarp conversion for {name}")
+            if self.task_type == "ring_on_peg":
+                # Preserve the original free joint and qpos. Its parent is the world.
+                for i, env in enumerate(self.envs):
+                    if env.free_peg:
+                        j = env.sim.model._model.joint("ring_peg_free_joint").qposadr[0]
+                        start = self.initial_arrays["qpos"][i, j : j + 7]
+                        values[i, env.peg_body_id] = start[:3] if name == "body_pos" else start[3:]
+            setattr(self.model, name, self._array(values, target.dtype))
+
     def _calibrate_contacts(self):
         if self.contact_profile == "authored":
             return
@@ -342,12 +407,14 @@ class MJWarpBatch:
         self.model.pair_solref.assign(np.broadcast_to(pairs, self.model.pair_solref.numpy().shape).copy())
         self.model.geom_solref.assign(np.broadcast_to(geoms, self.model.geom_solref.numpy().shape).copy())
 
-    @staticmethod
-    def _signature(env):
+    def _signature(self, env):
         import json
 
+        xml = (
+            env.layout_batch_xml() if self.experimental and self.task_type == "rail_return" else env.device_batch_xml()
+        )
         return (
-            hashlib.sha256(env.device_batch_xml().encode()).hexdigest(),
+            hashlib.sha256(xml.encode()).hexdigest(),
             json.dumps(env.robots[0].composite_controller_config, sort_keys=True),
         )
 
@@ -590,7 +657,7 @@ class MJWarpBatch:
     def _after_contacts(self):
         """Optional forecast audit after each solver contact refresh."""
 
-    def download_world(self, world):
+    def download_world(self, world, *, snapshot=None):
         """Decode dense device storage while preserving the host's Jacobian layout."""
         env = self.envs[world]
         model, data = env.sim.model._model, env.sim.data._data
@@ -598,7 +665,7 @@ class MJWarpBatch:
         sparse = mujoco.mj_isSparse(model)
         model.opt.jacobian = mujoco.mjtJacobian.mjJAC_DENSE
         try:
-            mjw.get_data_into(data, model, self.data, world_id=world)
+            mjw.get_data_into(data, model, self.data if snapshot is None else snapshot, world_id=world)
             # MJWarp updates geom; MuJoCo's legacy fields use separate storage.
             data.contact.geom1[:] = data.contact.geom[:, 0]
             data.contact.geom2[:] = data.contact.geom[:, 1]
@@ -669,16 +736,28 @@ class MJWarpBatch:
         for _ in range(self.imu_stride):
             self._substep()
 
-    def step(self, actions):
+    def step(self, actions, *, active=None):
         actions = np.asarray(actions, dtype=float)
         if actions.shape != (self.nworld, 7) or not np.isfinite(actions).all():
             raise ValueError("actions must be finite with shape (nworld, 7)")
         if self.control_mode == "hold" and np.any(actions != 0):
             raise ValueError("passive response requires zero command and a fixed OSC target")
         actions = np.clip(actions, -1, 1)
-        for env, action in zip(self.envs, actions):
-            env._before_task_action(action)
+        if active is not None:
+            if not self.experimental:
+                raise ValueError("active masks require experimental mode")
+            active = np.asarray(active)
+            if active.dtype != bool or active.shape != (self.nworld,):
+                raise ValueError("active must be a boolean vector with one entry per world")
+        for w, (env, action) in enumerate(zip(self.envs, actions)):
+            if active is None or active[w]:
+                env._before_task_action(action)
         with wp.ScopedDevice(self.device):
+            if active is None:
+                if self.experimental:
+                    self.sampler.buffers.active.fill_(1)
+            else:
+                self.sampler.buffers.active.assign(active.astype(np.int32))
             wp.copy(self.c.actions, self._array(actions))
             wp.copy(
                 self.c.initial,
@@ -695,18 +774,26 @@ class MJWarpBatch:
                     self._block()
                 else:
                     wp.capture_launch(self.graph)
-        return self.finish_interval(start_tick, self.steps)
+        if active is None:
+            return self.finish_interval(start_tick, self.steps)
+        return self.finish_interval(start_tick, self.steps, active=active)
 
-    def finish_interval(self, start_tick, executed):
+    def finish_interval(self, start_tick, executed, *, active=None):
         """Deliver solver samples, sensors, observations and metrics exactly once."""
         if type(executed) is not int or not 0 < executed <= self.steps:
             raise ValueError("executed must be a positive substep count within this policy interval")
-        end_time = (start_tick + executed) * self.dt
+        if active is None:
+            active = np.ones(self.nworld, dtype=bool)
+        elif np.shape(active) != (self.nworld,) or np.asarray(active).dtype != bool:
+            raise ValueError("invalid active mask")
         with wp.ScopedDevice(self.device):
             if executed % self.spec.sampling.period_steps:
                 self.sampler.record(final=True)
             state = {name: getattr(self.data, name).numpy() for name in ("qpos", "qvel", "ctrl", "actuator_force")}
-            traces = self.sampler.download(start_tick, executed)
+            if self.experimental:
+                traces = self.sampler.download_active(start_tick, executed, active)
+            else:
+                traces = self.sampler.download(start_tick, executed)
             imus = self.e.imu.numpy()[:, : executed // self.imu_stride]
             invalid = self.e.invalid.numpy().astype(bool)
             for values in state.values():
@@ -714,13 +801,30 @@ class MJWarpBatch:
             invalid |= ~np.isfinite(imus).all(axis=(1, 2))
             contacts = self.e.aggregate.numpy()
             controller = {name: getattr(self.c, name).numpy() for name in ("goal_pos", "goal_mat", "gripper")}
+            snapshot = _StepArrays(self.data) if self.experimental and np.count_nonzero(active) > 1 else None
             for world, env in enumerate(self.envs):
-                if not invalid[world]:
-                    self.download_world(world)
+                if active[world] and not invalid[world]:
+                    self.download_world(world, snapshot=snapshot)
+        # The worker touches only this lane's host copies. No device or EGL calls on its thread.
+        score_pool = getattr(self, "score_pool", None)
+        if score_pool is not None:
+            return score_pool.submit(
+                self._score_interval, start_tick, executed, active, state, traces, imus, invalid, contacts, controller
+            )
+        return self._score_interval(start_tick, executed, active, state, traces, imus, invalid, contacts, controller)
+
+    def _score_interval(self, start_tick, executed, active, state, traces, imus, invalid, contacts, controller):
+        end_time = (start_tick + executed) * self.dt
         self.policy_step += 1
         observations, success, violations, task_metrics = [], [], [], []
         sample_observer = getattr(self, "sample_observer", None)
         for world, env in enumerate(self.envs):
+            if not active[world]:
+                observations.append(None)
+                success.append(False)
+                violations.append(False)
+                task_metrics.append({})
+                continue
             if invalid[world]:
                 observations.append(copy.deepcopy(self.initial_observations[world]))
                 success.append(False)

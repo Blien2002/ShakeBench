@@ -6,6 +6,7 @@ import multiprocessing
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from contextlib import ExitStack, closing
+from copy import copy
 from functools import partial
 from pathlib import Path
 from time import perf_counter
@@ -33,7 +34,7 @@ MANIFEST_SHA256 = "8d63f060948b2455fe6bb158b5dfc8195232669c02e96b9df85219abb71ae
 OFFICIAL_MANIFEST = Path(__file__).resolve().parents[2] / "models/assets/eval_states_v3/manifest.json"
 
 
-def _batch_key(state):
+def _batch_key(state, *, experimental=False, merge_ring=False):
     """Group states whose compiled task models match."""
     name = task_type(state)
     model_variant = None
@@ -52,11 +53,14 @@ def _batch_key(state):
         model_variant = (
             state["train_mass_kg"],
             state["wheel_rail_friction"],
-            float(state.get("track_yaw_rad", 0.0)),
-            float(state.get("train_heading_rad", 0.0)),
-            state["station_position_m"],
         )
-    elif name == "ring_on_peg":
+        if not experimental:
+            model_variant += (
+                float(state.get("track_yaw_rad", 0.0)),
+                float(state.get("train_heading_rad", 0.0)),
+                state["station_position_m"],
+            )
+    elif name == "ring_on_peg" and not (experimental and merge_ring):
         model_variant = state["peg_xy_m"]
     elif name == "stack_blocks":
         model_variant = (state["joint"],)
@@ -114,7 +118,7 @@ def _verify_replacements(path, manifest, raw):
                     raise ValueError("incorrect WineRack rest-pose counts")
 
 
-def load_suite(*, static=False):
+def load_suite(*, static=False, experimental=False, merge_ring=False):
     """Load only the packaged manifest and verify its exact state files and episode membership."""
     path = OFFICIAL_MANIFEST
     if not path.is_file():
@@ -191,7 +195,8 @@ def load_suite(*, static=False):
                 if task_type(state) != task or not members[state["state_id"]].startswith(task + "/"):
                     raise ValueError(f"unknown task or mismatched variant for {state['state_id']}")
                 variant = members[state["state_id"]]
-                groups[scenario, task, (variant, _batch_key(state))].append(state)
+                key = _batch_key(state, experimental=experimental, merge_ring=merge_ring)
+                groups[scenario, task, (variant, key)].append(state)
             count += len(ids)
     if (
         manifest["expected_episodes"] != len(BENCHMARK_SCENARIOS) * manifest["expected_static_episodes"]
@@ -292,15 +297,31 @@ def _oracle_batches(args, jobs, horizons):
             pool.shutdown(cancel_futures=True)
 
 
-def _policy_batches(args, groups, horizons, policy):
+def _policy_jobs(args, groups, horizons):
     for (scenario, task, (variant, _)), group in groups.items():
-        args.scenario = scenario
+        batch_args = copy(args)
+        batch_args.scenario = scenario
         config = evaluation_config(scenario)
-        args.mode, args.gamma, args.mode_params = config["mode"], config["gamma"], config["mode_params"]
-        args.horizon_steps = horizons[variant]
+        batch_args.mode, batch_args.gamma, batch_args.mode_params = (
+            config["mode"],
+            config["gamma"],
+            config["mode_params"],
+        )
+        batch_args.horizon_steps = horizons[variant]
         for start in range(0, len(group), args.num_worlds):
             states = group[start : start + args.num_worlds]
-            yield scenario, task, states, external_policy.run_batch(policy, states, args=args, policy_id=args.policy)
+            yield scenario, task, states, batch_args
+
+
+def _policy_batches(args, groups, horizons, policy):
+    jobs = _policy_jobs(args, groups, horizons)
+    if getattr(args, "experimental_fast", False):
+        from shakebench.utils.evaluation.accelerated import run_jobs
+
+        yield from run_jobs(jobs, policy, overlap=args.overlap)
+        return
+    for scenario, task, states, batch_args in jobs:
+        yield scenario, task, states, external_policy.run_batch(policy, states, args=batch_args, policy_id=args.policy)
 
 
 def run(args, parser):
@@ -312,7 +333,10 @@ def run(args, parser):
         raise FileExistsError(args.output)
     if args.num_worlds < 1 or (args.oracle and (args.policy_arg or args.num_worlds != 1)):
         parser.error("oracles use one world and no policy arguments; --num-worlds must be positive")
-    groups, variants, manifest_sha256 = load_suite(static=args.static)
+    fast = getattr(args, "experimental_fast", False)
+    groups, variants, manifest_sha256 = load_suite(
+        static=args.static, experimental=fast, merge_ring=getattr(args, "merge_ring", False)
+    )
     available = {task for _, task, _ in groups}
     pending = sorted(TASK_HORIZON_STEPS.keys() - available)
     if waiting := set(args.task or ()) & set(pending):
@@ -372,6 +396,10 @@ def run(args, parser):
     )
     if "stack_bridge" in tasks:
         result["stack_bridge_success_rule"] = BRIDGE_SUCCESS_RULE
+    if fast:
+        result["experimental_fast"] = dict(num_worlds=args.num_worlds, merge_ring=args.merge_ring, overlap=args.overlap)
+        if args.overlap:
+            result["timing"] = "own_batch_paused_during_inference"
     with ExitStack() as stack:
         resume = False
         if args.oracle:
@@ -398,6 +426,13 @@ def run(args, parser):
                 stack.callback(policy.close)
             if int(policy.chunk_size) < args.action_horizon:
                 parser.error("policy chunk_size is smaller than the requested --action-horizon")
+            if fast:
+                from shakebench.utils.evaluation.accelerated import check_policy
+
+                try:
+                    check_policy(policy, min(args.num_worlds, max(map(len, groups.values()))), args.overlap)
+                except ValueError as exc:
+                    parser.error(str(exc))
             if args.record:
                 args.record.mkdir(parents=True, exist_ok=False)
             batches = _policy_batches(args, groups, variant_horizons, policy)
@@ -434,7 +469,7 @@ def run(args, parser):
             result["complete"]
             and result["metrics"]["mean_success_rate"] is not None
             and (args.oracle is not None or (args.action_horizon == 5 and args.delay_ms == 0))
-            and not (args.static or args.no_render or invalid_execution or pending or result["omitted_tasks"])
+            and not (fast or args.static or args.no_render or invalid_execution or pending or result["omitted_tasks"])
         )
         write_result(args.output, result)
         return int(invalid_execution)

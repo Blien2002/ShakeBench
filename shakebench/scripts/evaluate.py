@@ -19,7 +19,10 @@ def main(argv=None):
     agent.add_argument("--policy", help="External module:factory")
     agent.add_argument("--oracle", choices=("ordinary", "future"))
     parser.add_argument("--policy-arg", action="append", default=[], metavar="NAME=VALUE")
-    parser.add_argument("--num-worlds", type=int, default=1, help="Parallel external-policy worlds")
+    parser.add_argument("--num-worlds", type=int, help="Parallel policy worlds (default 1, experimental fast mode 25)")
+    parser.add_argument("--experimental-fast", action="store_true", help="Use unscored batched policy diagnostics")
+    parser.add_argument("--merge-ring", action="store_true", help="Also group RingOnPeg layouts (may change outcomes)")
+    parser.add_argument("--overlap", action="store_true", help="Overlap independent batches for pipeline-safe policies")
     parser.add_argument("--workers", type=int, default=1, help="Independent single-world Oracle processes (default 1)")
     parser.add_argument(
         "--no-render", action="store_true", help="Skip Oracle cameras and EGL (diagnostic, not scoreable)"
@@ -36,6 +39,12 @@ def main(argv=None):
     parser.add_argument("--delay-ms", type=int, default=0, help="Fixed action delay in multiples of 50 ms (diagnostic)")
     parser.add_argument("--record", type=Path, help="New directory for policy trajectories and failed-episode videos")
     args = parser.parse_args(argv)
+    if args.experimental_fast and args.oracle:
+        parser.error("--experimental-fast requires --policy")
+    if (args.overlap or args.merge_ring) and not args.experimental_fast:
+        parser.error("--overlap and --merge-ring require --experimental-fast")
+    if args.num_worlds is None:
+        args.num_worlds = 25 if args.experimental_fast else 1
     if args.record and args.oracle:
         parser.error("--record is for external policies")
     if args.oracle and (args.action_horizon is not None or args.delay_ms):

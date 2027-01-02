@@ -69,6 +69,41 @@ def check_imports():
     controls, static_labels, static_hash = load_suite(static=True)
     assert digest == static_hash and all(static_labels["S0"] == v for v in labels.values())
     assert sum(map(len, controls.values())) == 622
+    from shakebench.utils.evaluation.accelerated import BatchView, check_policy
+
+    for merge_ring, per_scene in ((False, 50), (True, 26)):
+        for static, expected in ((True, static_labels), (False, labels)):
+            groups, members, revision = load_suite(static=static, experimental=True, merge_ring=merge_ring)
+            assert members == expected and revision == digest
+            assert len(groups) == per_scene * len(expected) and max(map(len, groups.values())) == 25
+            assert {(key[0], s["state_id"]) for key, states in groups.items() for s in states} == {
+                (scene, sid) for scene, ids in expected.items() for sid in ids
+            }
+
+    class Seeded:
+        chunk_size = 5
+        capacity = 4
+        pipeline_safe = True
+
+        def set_episode_seeds(self, seeds):
+            self.seeds = seeds
+
+        def predict_batch(self, observations, *, world_ids):
+            assert len(observations) == len(world_ids) <= self.capacity
+            return [self.seeds[i] for i in world_ids]
+
+    model = Seeded()
+    check_policy(model, 25, True)
+    view = BatchView(model)
+    view.set_episode_seeds(list(range(100, 125)))
+    assert view.predict_batch([None] * 5, world_ids=[24, 3, 1, 9, 7]) == [124, 103, 101, 109, 107]
+    model.pipeline_safe = False
+    try:
+        check_policy(model, 25, False)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unsafe policy accepted for capacity splitting")
     print("Verified 2,488 paired dynamic episodes and 622 static controls", digest)
 
     for name in shakebench.__all__:

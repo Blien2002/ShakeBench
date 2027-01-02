@@ -197,6 +197,18 @@ def predict_worlds(policy, observations, world_ids, timeout):
 
 def run_batch(policy, states, *, args, policy_id):
     """Simulate up to ``args.num_worlds`` states together on the device; one record per world."""
+    stream = batch_steps(policy, states, args=args, policy_id=policy_id)
+    try:
+        next(stream)
+    except StopIteration as done:
+        return done.value
+    finally:
+        stream.close()
+    raise RuntimeError("a synchronous policy batch unexpectedly suspended")
+
+
+def batch_steps(policy, states, *, args, policy_id, pools=None):
+    """Suspend only at pending inference or scoring, never between physics substeps."""
     from shakebench.utils.data.mjwarp import MJWarpBatch
 
     if not states:
@@ -253,13 +265,17 @@ def run_batch(policy, states, *, args, policy_id):
             "peg_pull",
             "peg_push",
         }
+        fast = getattr(args, "experimental_fast", False)
         batch = MJWarpBatch(
             envs,
             programs,
             device=args.device,
+            experimental=fast,
             nconmax=512 if large_contacts else 128,
             njmax=2048 if large_contacts else 512,
         )
+        if pools is not None:
+            predictor, batch.score_pool = pools
         readers.extend(
             ShakeBenchCameraObservation(env, height=args.height, width=args.width, main_camera=name)
             for env, name in zip(envs, main_names)
@@ -267,6 +283,9 @@ def run_batch(policy, states, *, args, policy_id):
         observations = batch.reset()
         instructions = [task_description(state)["instruction"] for state in states]
         records = [_new_record(state, args, policy_id) for state in states]
+        if pools is not None:
+            for record in records:
+                record["timing"] = "own_batch_paused_during_inference"
 
         trace = getattr(args, "record", None)
         if trace:
@@ -301,7 +320,14 @@ def run_batch(policy, states, *, args, policy_id):
                 if trace:
                     for w, obs in zip(active, inputs, strict=True):
                         frames[w].append(np.hstack([obs["observation.images.main"], obs["observation.images.wrist"]]))
-                predictions = predict_worlds(policy, inputs, active, args.inference_timeout_s)
+                if pools is None:
+                    predictions = predict_worlds(policy, inputs, active, args.inference_timeout_s)
+                else:
+                    future = predictor.submit(predict_worlds, policy, inputs, active, args.inference_timeout_s)
+                    try:
+                        yield
+                    finally:
+                        predictions = future.result()
                 for w, (chunk, elapsed, error_type, message) in zip(active, predictions, strict=True):
                     record = records[w]
                     record["inference_wall_time_s"] += elapsed
@@ -322,7 +348,18 @@ def run_batch(policy, states, *, args, policy_id):
             for w in active:
                 actions[w] = queues[w].popleft()
             try:
-                observations, metrics = batch.step(actions)
+                if fast:
+                    mask = np.zeros(len(states), dtype=bool)
+                    mask[active] = True
+                    result = batch.step(actions, active=mask)
+                    if pools is not None:
+                        try:
+                            yield
+                        finally:
+                            result = result.result()
+                    observations, metrics = result
+                else:
+                    observations, metrics = batch.step(actions)
             except Exception as exc:
                 for w in active:
                     records[w]["invalid_execution_reason"] = f"{type(exc).__name__}: {exc}"

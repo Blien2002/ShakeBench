@@ -140,6 +140,22 @@ Choose a fresh recording directory. The optional `--record` policy flag saves on
 
 External policies can use `--num-worlds` for compatible batches. Single-action models can use `--action-horizon 1` and return `[7]`. A delay of `--delay-ms 100` inserts two zero-action steps before the action stream. Delays must be nonnegative multiples of 50 ms. Nonstandard K, nonzero delay, S0 and subsets are unscored. The stepwise reference controllers support `--workers` and `--resume`. To resume, repeat the same oracle command with the original output path and append `--resume`. Completed failures are preserved.
 
+### Experimental policy throughput
+
+Use `--experimental-fast` for **unscored** diagnostics. The default suite still uses one world per batch. Fast mode defaults to 25 and groups compatible RailReturn layouts, with independent compiled transforms, inertial properties and cameras. Reduce `--num-worlds` if camera contexts or policy buffers exceed GPU memory.
+
+```bash
+python -m shakebench.scripts.evaluate suite --static --policy my_policy:make_policy \
+  --task rail_return --experimental-fast --num-worlds 25 --output out/rail-fast.json
+```
+
+Fast mode skips host decoding, task samples and scoring for completed worlds. Those slots still participate in the shared physics launch. The output records the selected options in `experimental_fast` and always sets `scoreable` to `false`. The state bank, time limits, controller frequency and task success criteria stay fixed.
+
+- `--merge-ring` also batches RingOnPeg layouts. Leave it off for separate ring worlds. In a 10-episode fixed-action test of the development snapshot, one RingOnPeg outcome changed. The discrepancy also occurred with a single world. Use the regular suite for comparisons.
+- `--overlap` interleaves two independent batches when they fit within 16 combined worlds. Inference and host scoring run on separate workers while simulation and rendering stay on the main thread. Each batch waits for its own actions and scoring before advancing. This option can slow down some workloads.
+
+Overlap and splitting requests above a policy's declared integer `capacity` require a stateless policy with `pipeline_safe = True` and no reset methods. When a policy implements `predict_batch`, the adapter keeps each active world's slot and episode seed within its capacity group. Implement `set_episode_seeds` for per-episode randomness. Run `python tools/check_cuda.py --experimental-fast` for a short CUDA check.
+
 ## Scoring
 
 Success counts as 1. A timeout, task violation or policy error counts as 0. Each scenario score is the mean of its **24 variant success rates**. The overall score is the mean of the four scenario scores. For example, each Upright object contributes as much as Push-T, even though Push-T has two target poses. [Scoring code](shakebench/utils/evaluation/benchmark.py) · [Frozen states](shakebench/models/assets/eval_states_v3/manifest.json)

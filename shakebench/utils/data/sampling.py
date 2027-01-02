@@ -17,7 +17,7 @@ class SampleBuffers:
     body_ids: wp.array[int]
     site_ids: wp.array[int]
     geom_ids: wp.array[int]
-    body_ipos: wp.array[wp.vec3]
+    body_ipos: wp.array2d[wp.vec3]
     contact_mask: wp.array[int]
     body: wp.array3d[float]
     site: wp.array3d[float]
@@ -30,6 +30,7 @@ class SampleBuffers:
     counts: wp.array2d[int]
     constraints: wp.array2d[int]
     invalid: wp.array[int]
+    active: wp.array[int]
     component_ids: wp.array[int]
     component_toggle: wp.array[int]
     component_parameters: wp.array2d[float]
@@ -78,6 +79,8 @@ def record_state(
     final: int,
 ):
     w = wp.tid()
+    if not p.active[w]:
+        return
     step = (tick[0] - final) % p.steps
     if final == 0 and (step + 1) % p.period != 0 and step != p.steps - 1:
         return
@@ -86,7 +89,7 @@ def record_state(
     for i in range(p.body_ids.shape[0]):
         body = p.body_ids[i]
         position, rotation = k.xpos[w, body], k.xmat[w, body]
-        center = position + rotation * p.body_ipos[body]
+        center = position + rotation * p.body_ipos[w, body]
         linear = point_velocity(k, w, body, center)
         angular = wp.spatial_top(k.cvel[w, body])
         acceleration = point_acceleration(k, w, body, center)
@@ -143,6 +146,8 @@ def record_contacts(
     njmax: int,
 ):
     w = wp.tid()
+    if not p.active[w]:
+        return
     step = (tick[0] - final) % p.steps
     if final == 0 and (step + 1) % p.period != 0 and step != p.steps - 1:
         return
@@ -188,6 +193,8 @@ def accumulate_support_forces(
     njmax: int,
 ):
     w = wp.tid()
+    if not p.active[w]:
+        return
     step = tick[0] % p.steps
     row = step // p.period
     if step % p.period == 0:
@@ -227,7 +234,8 @@ class DeviceSampler:
         p.support_force_sum = wp.zeros((batch.nworld, frames, max(0, len(chain) - 1)), dtype=float, device=batch.device)
         for field, ids in (("body_ids", plan.bodies), ("site_ids", plan.sites), ("geom_ids", plan.geoms)):
             setattr(p, field, batch._array(ids, int))
-        p.body_ipos = batch._array(model.body_ipos, wp.vec3)
+        self.body_ipos = np.stack([env.sim.model._model.body_ipos for env in batch.envs])
+        p.body_ipos = batch._array(self.body_ipos, wp.vec3)
         mask = np.ones(model.ngeom, dtype=np.int32)
         if plan.contact_geoms:
             mask[:] = 0
@@ -247,6 +255,7 @@ class DeviceSampler:
         p.counts = wp.zeros((batch.nworld, frames), dtype=int, device=batch.device)
         p.constraints = wp.zeros_like(p.counts)
         p.invalid = batch.e.invalid
+        p.active = wp.ones(batch.nworld, dtype=int, device=batch.device)
         components = spec.components
         p.component_ids = batch._array([c.qpos_id for c in components], int)
         p.component_toggle = batch._array([int(c.toggle) for c in components], int)
@@ -263,6 +272,7 @@ class DeviceSampler:
             batch.model.qpos_spring = batch._array(self.initial_springs)
 
     def reset(self):
+        self.buffers.active.fill_(1)
         b, p = self.batch, self.buffers
         p.counts.zero_()
         wp.copy(p.component_state, b._array(self.initial_components, int))
@@ -386,4 +396,88 @@ class DeviceSampler:
                     )
                 )
             worlds.append(samples)
+        return worlds
+
+    def download_active(self, start_tick, executed, active):
+        b, p, plan = self.batch, self.buffers, self.plan
+        model = b.raw_model
+        executed = b.steps if executed is None else executed
+        arrays = {
+            name: getattr(p, name).numpy()
+            for name in (
+                "body",
+                "site",
+                "geom",
+                "qpos",
+                "qvel",
+                "qacc",
+                "ctrl",
+                "counts",
+                "constraints",
+                "component_trace",
+            )
+        }
+        invalid = p.invalid.numpy()
+        force_sums = p.support_force_sum.numpy() if b.spec.normal_force_chain else None
+        worlds = [[] for _ in range(b.nworld)]
+        ids = np.flatnonzero(active)
+        n = len(ids)
+        if not n:
+            return worlds
+        selected = slice(None) if n == b.nworld else ids
+        period = plan.period_steps
+        rows = (executed + period - 1) // period
+        # Transform each active block once, including a final partial period.
+        max_contacts = int(arrays["counts"][selected, :rows].max())
+        if max_contacts:
+            arrays["contacts"] = p.contacts[:, :rows, :max_contacts].contiguous().numpy()
+        else:
+            arrays["contacts"] = np.empty((b.nworld, rows, 0, 21), dtype=np.float32)
+        for name in ("qpos", "qvel", "qacc", "ctrl", "body", "geom", "site", "contacts"):
+            arrays[name] = arrays[name][selected, :rows].astype(float)
+        bodies = arrays["body"].reshape(n, rows, -1, 24)
+        geoms = arrays["geom"].reshape(n, rows, -1, 12)
+        sites = arrays["site"].reshape(n, rows, -1, 3)
+        all_centers = bodies[..., :3] + np.einsum(
+            "wtbij,wbj->wtbi",
+            bodies[..., 3:12].reshape(n, rows, -1, 3, 3),
+            self.body_ipos[selected][:, list(plan.bodies)],
+        )
+        contact_ids = arrays["contacts"][..., :2].astype(int)
+        if force_sums is not None:
+            force_sums = force_sums[selected, :rows].astype(float) / period
+        for local, world in enumerate(ids):
+            samples = worlds[world]
+            for row in range(rows):
+                tick = min((row + 1) * period, executed)
+                body, geom = bodies[local, row], geoms[local, row]
+                count = arrays["counts"][world, row]
+                contacts = arrays["contacts"][local, row, :count]
+                mean_forces = force_sums[local, row] if force_sums is not None and tick % period == 0 else None
+                samples.append(
+                    PhysicsSample(
+                        b.envs[world].sim.model._model,
+                        (start_tick + tick) * b.dt,
+                        *(arrays[name][local, row] for name in ("qpos", "qvel", "qacc", "ctrl")),
+                        IndexedArray(plan.bodies, body[:, :3], model.nbody),
+                        IndexedArray(plan.bodies, body[:, 3:12], model.nbody),
+                        IndexedArray(plan.bodies, all_centers[local, row], model.nbody),
+                        IndexedArray(plan.bodies, body[:, 12:18], model.nbody),
+                        IndexedArray(plan.bodies, body[:, 18:24], model.nbody),
+                        IndexedArray(plan.sites, sites[local, row], model.nsite),
+                        IndexedArray(plan.geoms, geom[:, :3], model.ngeom),
+                        IndexedArray(plan.geoms, geom[:, 3:12], model.ngeom),
+                        Contacts(
+                            contact_ids[local, row, :count],
+                            contacts[:, 2],
+                            contacts[:, 3:6],
+                            contacts[:, 6:15],
+                            contacts[:, 15:21],
+                        ),
+                        int(arrays["constraints"][world, row]),
+                        bool(invalid[world]),
+                        arrays["component_trace"][world, row].reshape(-1, 3),
+                        mean_forces,
+                    )
+                )
         return worlds

@@ -309,6 +309,41 @@ class RailReturn(ShakeBenchEnv):
             **kwargs,
         )
 
+    def layout_batch_xml(self):
+        """Exclude only transforms and heading-specific meshes supplied per world."""
+        root = ET.fromstring(super().device_batch_xml())
+        # mj_saveLastXML exports the compiler's per-layout visualization scale.
+        # Keep it in each original renderer. It is not an MJWarp physics field.
+        statistic = root.find("statistic")
+        if statistic is not None:
+            statistic.attrib.pop("meansize", None)
+            # The solver uses this one. MJWarpBatch uploads a separate value for each world.
+            statistic.attrib.pop("meaninertia", None)
+            if not statistic.attrib and not len(statistic):
+                root.remove(statistic)
+        for mesh in root.iter("mesh"):
+            if mesh.get("file", "").endswith(".obj") and mesh.get("content_type") == "model/obj":
+                mesh.attrib.pop("content_type")
+        track = root.find(".//body[@name='rail_return_track']")
+        for part in track.iter():
+            name = part.get("name", "")
+            if name in {"rail_return_track", "rail_return_train", "rail_return_wagon"}:
+                part.attrib.pop("quat", None)
+            elif name in {"rail_return_travel", "rail_return_wagon_travel"}:
+                part.attrib.pop("axis", None)
+            elif name in {
+                "rail_return_station",
+                "rail_return_station_detent",
+                "rail_return_wagon_detent_pin",
+            } or name.startswith(("rail_return_rear_stop_", "rail_return_pin_0_", "rail_return_pin_22_")):
+                part.attrib.pop("pos", None)
+            elif name in {"rail_return_tie_0_visual", "rail_return_tie_22_visual"}:
+                part.attrib.pop("mesh", None)
+            elif name == "rail_return_wagon_detent_pin_visual":
+                part.attrib.pop("quat", None)
+                part.attrib.pop("pos", None)
+        return ET.canonicalize(ET.tostring(root, encoding="unicode"), strip_text=True)
+
     def _build_task_scene(self):
         assembly = add_rail_return_assembly(self.arena, state=self.task_state)
         self.rail_geom_names = assembly["rail_geom_names"]

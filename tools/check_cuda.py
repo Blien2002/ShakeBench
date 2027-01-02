@@ -11,7 +11,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--oracle", choices=("ordinary", "future"))
+    parser.add_argument("--experimental-fast", action="store_true", help="Exercise two interleaved policy batches")
     args = parser.parse_args()
+    if args.oracle and args.experimental_fast:
+        parser.error("fast mode is policy-only")
     from shakebench.utils.evaluation.device import configure_device
     from shakebench.utils.evaluation.suite import load_suite
     from shakebench.utils.vibration.vibration_scenarios import canonical_scenario_config
@@ -57,7 +60,30 @@ def main():
         )
         with TemporaryDirectory() as folder:
             options.record = Path(folder)
-            (record,) = run_batch(CheckInputs(), [state], args=options, policy_id="smoke")
+            if args.experimental_fast:
+                from shakebench.utils.evaluation.suite import _policy_batches
+
+                groups, _, _ = load_suite(experimental=True, merge_ring=True)
+                short = {
+                    key: states[:2]
+                    for key, states in groups.items()
+                    if key[0] == "S1" and key[1] in ("ring_on_peg", "rail_return")
+                }
+                assert len(short) == 2
+                options.experimental_fast = True
+                options.num_worlds = 2
+                options.overlap = True
+                options.policy = "smoke"
+                horizons = {key[2][0]: options.horizon_steps for key in short}
+                records = [
+                    row for _, _, _, rows in _policy_batches(options, short, horizons, CheckInputs()) for row in rows
+                ]
+                assert len(records) == 4 and len({r["state_id"] for r in records}) == 4
+                assert all(r["termination_cause"] == "horizon_exhausted" and r["policy_calls"] == 2 for r in records)
+                record = records[0]
+                state = {"state_id": record["state_id"]}
+            else:
+                (record,) = run_batch(CheckInputs(), [state], args=options, policy_id="smoke")
             assert record["policy_calls"] == 2 and record["delay_steps"] == 1
             assert Path(record["video"]).stat().st_size > 0
             with np.load(record["trajectory"]) as replay:
