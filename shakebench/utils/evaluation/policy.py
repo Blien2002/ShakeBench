@@ -281,10 +281,16 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
         )
         if pools is not None:
             predictor, batch.score_pool = pools
-        readers.extend(
-            ShakeBenchCameraObservation(env, height=args.height, width=args.width, main_camera=name)
-            for env, name in zip(envs, main_names)
-        )
+        for env, name in zip(envs, main_names, strict=True):
+            readers.append(
+                ShakeBenchCameraObservation(
+                    env,
+                    height=args.height,
+                    width=args.width,
+                    main_camera=name,
+                    renderer=readers[0].renderer if fast and readers else None,
+                )
+            )
         observations = batch.reset()
         instructions = [task_description(state)["instruction"] for state in states]
         records = [
@@ -433,7 +439,7 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
             episodes.append(record)
         return episodes
     finally:
-        for reader in readers:
+        for reader in reversed(readers):
             reader.close()
         for env in envs:
             env.close()

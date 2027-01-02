@@ -128,7 +128,7 @@ def episode_outcome(termination_cause: str) -> tuple[str, str | None]:
 class ShakeBenchCameraObservation:
     """Shared camera and sensor extraction for collection and policy evaluation."""
 
-    def __init__(self, env, *, height=256, width=256, main_camera="task_close", include_imu=True):
+    def __init__(self, env, *, height=256, width=256, main_camera="task_close", include_imu=True, renderer=None):
         self.env = env
         if not isinstance(height, int) or isinstance(height, bool) or height <= 0:
             raise ValueError("height must be a positive integer")
@@ -154,7 +154,10 @@ class ShakeBenchCameraObservation:
             raise ValueError("compiled scene is missing robot0_eye_in_hand") from exc
         self.option = mujoco.MjvOption()
         self.option.geomgroup[0], self.option.geomgroup[1] = 0, 1
-        self.renderer = mujoco.Renderer(model, height=height, width=width)
+        self._owns_renderer = renderer is None
+        self.renderer = mujoco.Renderer(model, height=height, width=width) if renderer is None else renderer
+        if self.renderer.width != width or self.renderer.height != height:
+            raise ValueError("incompatible shared renderer resolution")
 
     def _camera_identity(self, camera: Any) -> dict[str, Any]:
         """Names alone drift, so record the compiled pose that produced the pixels."""
@@ -191,7 +194,25 @@ class ShakeBenchCameraObservation:
         mujoco.mj_camlight(self.env.sim.model._model, self.env.sim.data._data)
         result = {}
         for key, camera in self.cameras.items():
-            self.renderer.update_scene(self.env.sim.data._data, camera=camera, scene_option=self.option)
+            if self._owns_renderer:
+                self.renderer.update_scene(self.env.sim.data._data, camera=camera, scene_option=self.option)
+            else:
+                # Renderer.update_scene uses the owner's model. Each world needs its own
+                # geometry transforms and live materials (notably rail layouts and lights).
+                if isinstance(camera, str):
+                    fixed = mujoco.MjvCamera()
+                    fixed.type = mujoco.mjtCamera.mjCAMERA_FIXED
+                    fixed.fixedcamid = self.env.sim.model.camera_name2id(camera)
+                    camera = fixed
+                mujoco.mjv_updateScene(
+                    self.env.sim.model._model,
+                    self.env.sim.data._data,
+                    self.option,
+                    None,
+                    camera,
+                    mujoco.mjtCatBit.mjCAT_ALL.value,
+                    self.renderer.scene,
+                )
             image = self.renderer.render().copy()
             if image.shape != (self.height, self.width, 3):
                 raise ValueError(f"camera {key} returned {image.shape}, expected {(self.height, self.width, 3)}")
@@ -244,9 +265,9 @@ class ShakeBenchCameraObservation:
         self.sync_host_state(self.download_render_state(device_data), world)
 
     def close(self):
-        if self.renderer is not None:
+        if self.renderer is not None and self._owns_renderer:
             self.renderer.close()
-            self.renderer = None
+        self.renderer = None
 
 
 class ShakeBenchTaskEnv:
