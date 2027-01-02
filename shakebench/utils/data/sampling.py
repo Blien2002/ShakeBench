@@ -30,6 +30,7 @@ class SampleBuffers:
     counts: wp.array2d[int]
     constraints: wp.array2d[int]
     invalid: wp.array[int]
+    overflow: wp.array2d[int]
     active: wp.array[int]
     component_ids: wp.array[int]
     component_toggle: wp.array[int]
@@ -159,6 +160,7 @@ def record_contacts(
         if g[0] < 0 or g[1] < 0 or (p.contact_mask[g[0]] == 0 and p.contact_mask[g[1]] == 0):
             continue
         if count >= p.contacts.shape[2]:
+            p.overflow[w, 3] = wp.max(p.overflow[w, 3], count + 1)
             p.invalid[w] = 1
             continue
         p.contacts[w, t, count, 0] = float(g[0])
@@ -255,6 +257,7 @@ class DeviceSampler:
         p.counts = wp.zeros((batch.nworld, frames), dtype=int, device=batch.device)
         p.constraints = wp.zeros_like(p.counts)
         p.invalid = batch.e.invalid
+        p.overflow = batch.e.overflow
         p.active = wp.ones(batch.nworld, dtype=int, device=batch.device)
         components = spec.components
         p.component_ids = batch._array([c.qpos_id for c in components], int)

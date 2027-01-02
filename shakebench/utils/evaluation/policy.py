@@ -209,7 +209,8 @@ def run_batch(policy, states, *, args, policy_id):
 
 def batch_steps(policy, states, *, args, policy_id, pools=None):
     """Suspend only at pending inference or scoring, never between physics substeps."""
-    from shakebench.utils.data.mjwarp import MJWarpBatch
+    from shakebench.utils.data.mjwarp import CapacityOverflow, MJWarpBatch
+    from shakebench.utils.evaluation.capacity import measured_limits
 
     if not states:
         raise ValueError("at least one state is required")
@@ -276,6 +277,7 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
             programs,
             device=args.device,
             experimental=fast,
+            limits=measured_limits(task_type(states[0])) if fast else None,
             nconmax=512 if large_contacts else 128,
             njmax=2048 if large_contacts else 512,
         )
@@ -377,6 +379,8 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
                     observations, metrics = result
                 else:
                     observations, metrics = batch.step(actions)
+            except CapacityOverflow:
+                raise
             except Exception as exc:
                 for w in active:
                     records[w]["invalid_execution_reason"] = f"{type(exc).__name__}: {exc}"

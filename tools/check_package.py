@@ -69,7 +69,31 @@ def check_imports():
     controls, static_labels, static_hash = load_suite(static=True)
     assert digest == static_hash and all(static_labels["S0"] == v for v in labels.values())
     assert sum(map(len, controls.values())) == 622
+    from types import SimpleNamespace
+
     from shakebench.utils.evaluation.accelerated import BatchView, check_policy
+    from shakebench.utils.evaluation.benchmark import VARIANT_HORIZON_STEPS, evaluation_config
+    from shakebench.utils.evaluation.capacity import PEAKS, measured_limits
+    from shakebench.utils.evaluation.suite import _policy_jobs
+
+    assert set(PEAKS) == set(VARIANT_HORIZON_STEPS)
+    for task, (contacts, pairs, constraints) in PEAKS.items():
+        assert measured_limits(task) == ((max(contacts, pairs) * 3 + 1) // 2, (constraints * 3 + 1) // 2)
+    combined = {}
+    for static in (False, True):
+        groups, _, _ = load_suite(static=static, experimental=True)
+        combined.update(groups)
+    limits = {v: h for variants in VARIANT_HORIZON_STEPS.values() for v, h in variants.items()}
+    for n in (25, 50):
+        paired = []
+        for _, task, states, opts in _policy_jobs(
+            SimpleNamespace(mixed_scenarios=True, num_worlds=n), combined, limits
+        ):
+            assert len(states) <= n
+            for state, (scene, config) in zip(states, opts.world_conditions, strict=True):
+                assert config == evaluation_config(scene)
+                paired.append((scene, state["state_id"]))
+        assert len(paired) == len(set(paired)) == 3110
 
     for merge_ring, per_scene in ((False, 50), (True, 26)):
         for static, expected in ((True, static_labels), (False, labels)):

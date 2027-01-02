@@ -26,6 +26,10 @@ from shakebench.utils.simulation.sampling import contact_calibration
 wp.set_module_options({"enable_backward": False})
 
 
+class CapacityOverflow(RuntimeError):
+    """Stop a run if the solver or a sample buffer cannot hold the whole interval."""
+
+
 @wp.struct
 class RuntimeBuffers:
     table_body: int
@@ -34,6 +38,7 @@ class RuntimeBuffers:
     finger_mask: wp.array[int]
     aggregate: wp.array2d[float]  # penetration, support force, support contact, finger contact
     invalid: wp.array[int]
+    overflow: wp.array2d[int]
     imu: wp.array3d[float]
     imu_body: int
     imu_position: wp.vec3
@@ -68,6 +73,9 @@ def clear_contacts(
     for j in range(4):
         e.aggregate[w, j] = 0.0
     if nacon[0] > capacity or ncollision[0] > capacity or nefc[w] > njmax:
+        e.overflow[w, 0] = wp.max(e.overflow[w, 0], nacon[0])
+        e.overflow[w, 1] = wp.max(e.overflow[w, 1], ncollision[0])
+        e.overflow[w, 2] = wp.max(e.overflow[w, 2], nefc[w])
         e.invalid[w] = 1
 
 
@@ -227,6 +235,7 @@ class MJWarpBatch:
         njmax=512,
         capture=True,
         experimental=False,
+        limits=None,
         control_mode="policy",
         contact_profile="calibrated",
     ):
@@ -263,6 +272,11 @@ class MJWarpBatch:
         self.spec = env.runtime_spec
         nconmax = max(nconmax, self.spec.contact_capacity)
         njmax = max(njmax, self.spec.constraint_capacity)
+        if limits is not None:
+            if not experimental or len(limits) != 2 or any(type(n) is not int or n <= 0 for n in limits):
+                raise ValueError("measured capacities require positive integers and experimental mode")
+            nconmax, njmax = limits
+        self.capacity = (nconmax, njmax)
         if any(other.runtime_spec != self.spec for other in envs):
             raise ValueError("batch sampling plans and physical configurations must match")
         self.raw_model = env.sim.model._model
@@ -492,6 +506,7 @@ class MJWarpBatch:
             setattr(e, field, self._array(mask, int))
         e.aggregate = wp.zeros((self.nworld, 4), dtype=float)
         e.invalid = wp.zeros(self.nworld, dtype=int)
+        e.overflow = wp.zeros((self.nworld, 4), dtype=int)
         e.imu = wp.zeros((self.nworld, self.steps // self.imu_stride, 6), dtype=float)
         mount = env.table_imu_provider.audit_compiled_mount(env.sim)
         site = model.site(mount["sensor_site_name"]).id
@@ -526,6 +541,7 @@ class MJWarpBatch:
                 self.c.goal_mat,
                 self.c.gripper,
                 self.e.invalid,
+                self.e.overflow,
                 self.e.aggregate,
                 self.e.imu,
                 self.robot_object_violation,
@@ -796,6 +812,15 @@ class MJWarpBatch:
                 traces = self.sampler.download(start_tick, executed)
             imus = self.e.imu.numpy()[:, : executed // self.imu_stride]
             invalid = self.e.invalid.numpy().astype(bool)
+            if self.experimental and invalid.any():
+                exceeded = self.e.overflow.numpy()
+                bad = np.flatnonzero(exceeded.any(axis=1))
+                if len(bad):
+                    raise CapacityOverflow(
+                        f"{self.task_type} at control step {self.policy_step+1}, slots {bad.tolist()}: "
+                        f"peak [total contacts, pairs, constraints, sample contacts] "
+                        f"{exceeded.max(0).tolist()}, configured {self.capacity} per world for {self.nworld} worlds"
+                    )
             for values in state.values():
                 invalid |= ~np.isfinite(values).all(axis=1)
             invalid |= ~np.isfinite(imus).all(axis=(1, 2))

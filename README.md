@@ -156,6 +156,18 @@ Fast mode skips host decoding, task samples and scoring for completed worlds. Th
 
 Overlap and splitting requests above a policy's declared integer `capacity` require a stateless policy with `pipeline_safe = True` and no reset methods. When a policy implements `predict_batch`, the adapter keeps each active world's slot and episode seed within its capacity group. Implement `set_episode_seeds` for per-episode randomness. Run `python tools/check_cuda.py --experimental-fast` for a short CUDA check.
 
+For a paired throughput study, the following command assigns three simulation workers to each of two GPUs. Each worker uses one distinct physical CPU core on Linux. A separate policy service on each GPU serializes inference requests from its workers. Device IDs must be visible to the parent process. Use a pipeline-safe policy and leave `--overlap` off.
+
+```bash
+python -m shakebench.scripts.evaluate suite --policy shakebench.policies.zero:make_policy \
+  --experimental-fast --mixed-scenarios --devices 0 1 --processes-per-device 3 \
+  --num-worlds 25 --task pick_place --output out/mixed-pick.json
+```
+
+`--mixed-scenarios` packs compatible S0–S4 conditions in start order. Each world retains its own excitation recipe and time budget. Static metrics are reported separately in `static_metrics`. Ring layouts remain separate unless explicitly merged. Each batch shares one offscreen renderer and uses each world's model to prepare its scene.
+
+PickPlace can omit intermediate scoring only when a full control interval rules out released entry. The final sample is always evaluated. Other tasks retain their substep checks. Fast mode sizes contact and constraint buffers per task at 1.5 times measured peaks, rounded up. The contact limit also covers broad-phase pairs. A measured peak cannot guarantee a bound on unseen trajectories. A capacity overflow raises an error and requires a new run.
+
 ## Scoring
 
 Success counts as 1. A timeout, task violation or policy error counts as 0. Each scenario score is the mean of its **24 variant success rates**. The overall score is the mean of the four scenario scores. For example, each Upright object contributes as much as Push-T, even though Push-T has two target poses. [Scoring code](shakebench/utils/evaluation/benchmark.py) · [Frozen states](shakebench/models/assets/eval_states_v3/manifest.json)
