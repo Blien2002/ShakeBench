@@ -31,6 +31,8 @@ def main(argv=None):
         "--resume", action="store_true", help="Keep completed Oracle episodes, including failures, in --output"
     )
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--devices", nargs="+", help="Visible GPU IDs for pinned parallel policy workers")
+    parser.add_argument("--processes-per-device", type=int, choices=(1, 2, 3, 4), default=1)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--static", action="store_true", help="Run paired S0 controls outside dynamic scoring")
     parser.add_argument(
@@ -39,6 +41,10 @@ def main(argv=None):
     parser.add_argument("--delay-ms", type=int, default=0, help="Fixed action delay in multiples of 50 ms (diagnostic)")
     parser.add_argument("--record", type=Path, help="New directory for policy trajectories and failed-episode videos")
     args = parser.parse_args(argv)
+    if args.devices and (not args.experimental_fast or args.overlap):
+        parser.error("--devices requires --experimental-fast without --overlap")
+    if not args.devices and args.processes_per_device != 1:
+        parser.error("--processes-per-device requires --devices")
     if args.experimental_fast and args.oracle:
         parser.error("--experimental-fast requires --policy")
     if (args.overlap or args.merge_ring) and not args.experimental_fast:

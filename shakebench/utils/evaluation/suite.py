@@ -359,7 +359,14 @@ def run(args, parser):
         variant: VARIANT_HORIZON_STEPS[task][variant] if task in VARIANT_HORIZON_STEPS else TASK_HORIZON_STEPS[task]
         for _, task, (variant, _) in groups
     }
-    device, egl_id = configure_device(args.device, False) if args.no_render else configure_device(args.device)
+    parallel = bool(getattr(args, "devices", None))
+    if parallel:
+        from shakebench.utils.evaluation.parallel import distribute, worker_layout
+
+        layout = worker_layout(args.devices, args.processes_per_device)
+        device, egl_id = None, None
+    else:
+        device, egl_id = configure_device(args.device, False) if args.no_render else configure_device(args.device)
     if args.delay_ms // 50 >= min(variant_horizons.values()):
         parser.error("delay must leave time to execute at least one action in every selected variant")
     args.physics_profile, args.inference_timeout_s = "official", None
@@ -382,8 +389,8 @@ def run(args, parser):
         policy=args.policy,
         policy_args=parameters,
         oracle=args.oracle,
-        device=args.device,
-        cuda_uuid=device.uuid,
+        device=args.devices if parallel else args.device,
+        cuda_uuid=None if parallel else device.uuid,
         egl_device_id=egl_id,
         physics_profile=args.physics_profile,
         horizon_steps_by_task={t: TASK_HORIZON_STEPS[t] for t in tasks},
@@ -418,6 +425,11 @@ def run(args, parser):
             if jobs:
                 result.setdefault("runs", []).append(run)
             batches = _oracle_batches(args, jobs, variant_horizons)
+        elif parallel:
+            if args.record:
+                args.record.mkdir(parents=True, exist_ok=False)
+            result["worker_layout"] = layout
+            batches = distribute(args, _policy_jobs(args, groups, variant_horizons))
         else:
             policy = external_policy.build_policy(
                 external_policy.load_policy_factory(args.policy), arguments=parameters, inference_timeout_s=None
