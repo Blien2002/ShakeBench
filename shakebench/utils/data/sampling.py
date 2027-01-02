@@ -400,6 +400,7 @@ class DeviceSampler:
 
     def download_active(self, start_tick, executed, active):
         b, p, plan = self.batch, self.buffers, self.plan
+        self.skip_intermediate = set()
         model = b.raw_model
         executed = b.steps if executed is None else executed
         arrays = {
@@ -448,7 +449,18 @@ class DeviceSampler:
             force_sums = force_sums[selected, :rows].astype(float) / period
         for local, world in enumerate(ids):
             samples = worlds[world]
-            for row in range(rows):
+            check = getattr(b.envs[world], "can_skip_intermediate_scores", None)
+            if (
+                check is not None
+                and not invalid[world]
+                and period == 1
+                and executed == b.steps
+                and check(bodies[local], plan.bodies, arrays["qpos"][local], arrays["ctrl"][local])
+            ):
+                self.skip_intermediate.add(world)
+            # Diagnostics may still need every contact even when no success is possible.
+            first = rows - 1 if world in self.skip_intermediate and getattr(b, "sample_observer", None) is None else 0
+            for row in range(first, rows):
                 tick = min((row + 1) * period, executed)
                 body, geom = bodies[local, row], geoms[local, row]
                 count = arrays["counts"][world, row]

@@ -854,7 +854,9 @@ class MJWarpBatch:
                 if sensor:
                     self.imus[world].acquire(value, timestamp_s=time_s)
                 else:
-                    env.consume_physics_sample(value, policy_step=index == len(traces[world]) - 1)
+                    boundary = index == len(traces[world]) - 1
+                    if boundary or not self.experimental or world not in self.sampler.skip_intermediate:
+                        env.consume_physics_sample(value, policy_step=boundary)
                     if sample_observer is not None:
                         sample_observer(world, value)
             env.sync_device_visuals()

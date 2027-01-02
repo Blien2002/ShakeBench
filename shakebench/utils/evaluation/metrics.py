@@ -1447,6 +1447,7 @@ class ShakeBenchMetrics:
             if not points:
                 raise ShakeBenchMetricsError("at least one compiled Object collision geom is required")
             self._compiled_object_body_points = np.concatenate(points, axis=0)
+            self._body_extent = np.max(np.abs(self._compiled_object_body_points), axis=0)
             self._compiled_object_model_identity = model_identity
         body_id = _mujoco_id(model, mujoco.mjtObj.mjOBJ_BODY, self.object_body_name)
         body_rotation = np.asarray(raw_data.xmat[body_id], dtype=float).reshape(3, 3)
@@ -1531,6 +1532,32 @@ class ShakeBenchMetrics:
             release_opening_m=float(self.release_opening_m),
             gripper_object_contact_present=touching,
         )
+
+    def entry_impossible(self, model, obj, table, qpos, ctrl, epsilon):
+        """Prove no substep can satisfy both release and containment. Fail open to the full evaluator."""
+        if (
+            self._release_model_identity != id(model)
+            or self._compiled_object_model_identity != id(model)
+            or self.release_opening_m is None
+        ):
+            return False
+        opening = np.abs(qpos[:, self._release_qpos_ids]).sum(axis=1)
+        target = np.abs(ctrl[:, self._release_actuator_ids]).sum(axis=1)
+        if not np.isfinite(opening).all() or not np.isfinite(target).all():
+            return False
+        released = np.minimum(opening, target) > self.release_opening_m
+        if not released.any():
+            return True
+        # Project a box enclosing every collision vertex onto the crate's two axes.
+        # Use the sampled matrices directly, without assuming perfectly orthonormal frames.
+        axes = table[:, 3:12].reshape(-1, 3, 3)
+        center = table[:, :3] + axes @ self.target_frame_local_origin_m
+        delta = np.einsum("ni,nij->nj", obj[:, :3] - center, axes[:, :, :2])
+        rotation = obj[:, 3:12].reshape(-1, 3, 3)
+        projected = rotation.transpose(0, 2, 1) @ axes[:, :, :2]
+        extent = np.einsum("i,nij->nj", self._body_extent, np.abs(projected))
+        gap = np.abs(delta) - extent - self.target_inner_half_extents_m
+        return bool(np.isfinite(gap).all() and np.all(np.any(gap[released] > epsilon + 1e-9, axis=1)))
 
     def success_snapshot(self, sim_or_model: Any, data: Any = None) -> SuccessSnapshot:
         """Return only the evaluator inputs for one internal physics step.

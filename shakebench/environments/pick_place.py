@@ -653,6 +653,20 @@ class PickPlace(ShakeBenchEnv):
         self.success_evaluator.reset()
         self._sample_metrics()
 
+    def can_skip_intermediate_scores(self, bodies, body_ids, qpos, ctrl):
+        """PickPlace has no violation or dwell rule. Always evaluate the last sample."""
+        evaluator = self.success_evaluator
+        if evaluator.latched or evaluator.candidate_since_s is not None or len(bodies) != self._control_steps:
+            return False
+        return self.metrics.entry_impossible(
+            self.sim.model._model,
+            bodies[:, body_ids.index(self.object_body_id)],
+            bodies[:, body_ids.index(self.worktable_body_id)],
+            qpos,
+            ctrl,
+            evaluator.thresholds.containment_epsilon_m,
+        )
+
     def _score_sample(self, sample, policy_step=False):
         sample_time_s = sample.time
         evaluation = self.success_evaluator.evaluate(self.metrics.success_snapshot(sample.view), time_s=sample_time_s)
