@@ -40,7 +40,62 @@ runpy.run_module(module, run_name='__main__', alter_sys=True)
     print(json.dumps({"cli_modules": list(CLI_MODULES), "simulator_imports_blocked": True}))
 
 
+def check_eval_info():
+    from shakebench.utils.evaluation.report import eval_info
+
+    variant = "panel_operation/button_knob"
+    members = {"S0": {"a": variant}, "S1": {"a": variant, "b": variant, "c": variant, "d": variant}}
+    success = dict(
+        scenario="S0",
+        task="panel_operation",
+        variant_id=variant,
+        state_id="a",
+        steps=10,
+        episode_validity="valid",
+        score_outcome="success",
+        termination_cause="success_latched",
+    )
+    failed = dict(
+        success,
+        scenario="S1",
+        score_outcome="unsuccessful",
+        termination_cause="horizon_exhausted",
+        final_metrics={"completed_steps": 1},
+    )
+    invalid = dict(
+        failed, state_id="b", episode_validity="invalid", score_outcome=None, termination_cause="invalid_execution"
+    )
+    result = dict(
+        expected_episodes=5,
+        episodes=[invalid, failed, success],
+        complete=False,
+        scoreable=False,
+        static=False,
+        benchmark_version="test",
+        manifest_sha256="test",
+        track="policy",
+        policy="test",
+        action_horizon=5,
+        delay_ms=0,
+    )
+    info = eval_info(result, members)
+    totals = info["overall"]
+    assert info["per_group"]["S0"]["pc_success"] == 100 and totals["pc_success"] == 0
+    assert (totals["n_episodes"], totals["n_invalid"], totals["n_pending"]) == (1, 1, 2)
+    panel = info["per_task"][1]["metrics"]
+    assert panel["n_first_step"] == 1 and panel["n_both_steps"] == 0
+    assert [r["success"] for r in panel["per_episode"]] == [False, None]
+    assert info["official_mean_success_rate"] is None
+    try:
+        eval_info(dict(result, episodes=[success, success]), members)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("duplicate (scenario, state_id) accepted")
+
+
 def check_imports():
+    check_eval_info()
     # Import MuJoCo's disabled GL path before upstream robosuite chooses its renderer defaults.
     os.environ["MUJOCO_GL"] = "disable"
     import mujoco  # noqa: F401

@@ -140,6 +140,22 @@ Choose a fresh recording directory. The optional `--record` policy flag saves on
 
 Video recording is off by default. Add `--record-video` alongside `--record DIR` to save MP4s of failed episodes with the main and wrist views side by side at each policy query.
 
+### Compact policy logs
+
+Use `--eval-info FILE` to track progress without recording trajectories. With `--record DIR`, the default is `DIR/eval_info.json`. Use a fresh path separate from the full `--output` checkpoint. Both files refresh after each completed batch.
+
+```bash
+python -m shakebench.scripts.evaluate suite --policy my_policy:make_policy \
+  --output out/run/result.json --eval-info out/run/eval_info.json
+```
+
+The report follows the [LeRobot evaluation](https://github.com/huggingface/lerobot/blob/main/src/lerobot/scripts/lerobot_eval.py) grouping convention with ShakeBench-specific fields.
+
+- `overall` includes the dynamic scenarios on mixed runs. `per_group` reports each scenario separately, including S0 when present.
+- `per_task` contains one entry per scenario and task. Under `metrics.per_episode`, match runs by `task_group` and `state_id`. The episode seed identifies the excitation. `run.policy_seed` is separate. Panel reports completed steps, first-step successes and both-step successes.
+- `n_episodes` counts valid outcomes. `pc_success` is their success percentage (0–100). Invalid simulations have null success and a separate count. `n_pending` counts planned starts without a recorded outcome. `overall.eval_s` measures elapsed batch processing time, including setup in parallel workers.
+- Use `official_mean_success_rate` (0–1) only for scoreable runs. It copies the existing variant-weighted score from the full result and is null otherwise.
+
 External policies can use `--num-worlds` for compatible batches. Single-action models can use `--action-horizon 1` and return `[7]`. A delay of `--delay-ms 100` inserts two zero-action steps before the action stream. Delays must be nonnegative multiples of 50 ms. Nonstandard K, nonzero delay, S0 and subsets are unscored. The stepwise reference controllers support `--workers` and `--resume`. To resume, repeat the same oracle command with the original output path and append `--resume`. Completed failures are preserved.
 
 ### Experimental policy throughput

@@ -43,6 +43,9 @@ def main(argv=None):
     )
     parser.add_argument("--delay-ms", type=int, default=0, help="Fixed action delay in multiples of 50 ms (diagnostic)")
     parser.add_argument("--record", type=Path, help="New directory for policy trajectories (NPZ)")
+    parser.add_argument(
+        "--eval-info", type=Path, help="Compact policy metrics JSON (default with --record: DIR/eval_info.json)"
+    )
     parser.add_argument("--record-video", action="store_true", help="Also save failed-episode videos under --record")
     args = parser.parse_args(argv)
     if args.mixed_scenarios and (not args.experimental_fast or args.static):
@@ -59,6 +62,12 @@ def main(argv=None):
         args.num_worlds = 25 if args.experimental_fast else 1
     if args.record and args.oracle:
         parser.error("--record is for external policies")
+    if args.eval_info and args.oracle:
+        parser.error("--eval-info is for external policies")
+    if args.record and args.eval_info is None:
+        args.eval_info = args.record / "eval_info.json"
+    if args.eval_info and (args.eval_info.resolve() == args.output.resolve() or args.eval_info.exists()):
+        parser.error("--eval-info requires a new file distinct from --output")
     if args.record_video and not args.record:
         parser.error("--record-video requires --record DIR")
     if args.oracle and (args.action_horizon is not None or args.delay_ms):

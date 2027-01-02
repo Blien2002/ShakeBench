@@ -29,6 +29,7 @@ from shakebench.utils.evaluation.benchmark import (
 from shakebench.utils.evaluation.checkpoint import checkpoint_lock, write_result
 from shakebench.utils.evaluation.device import configure_device
 from shakebench.utils.evaluation.outcomes import validate_outcome
+from shakebench.utils.evaluation.report import eval_info
 
 MANIFEST_SHA256 = "8d63f060948b2455fe6bb158b5dfc8195232669c02e96b9df85219abb71ae2d6"
 OFFICIAL_MANIFEST = Path(__file__).resolve().parents[2] / "models/assets/eval_states_v3/manifest.json"
@@ -476,8 +477,17 @@ def run(args, parser):
             batches = _policy_batches(args, groups, variant_horizons, policy)
 
         stack.enter_context(closing(batches))
+        info_path = getattr(args, "eval_info", None)
+        info_started = perf_counter()
+
+        def checkpoint(*, exclusive=False):
+            write_result(args.output, result, exclusive=exclusive)
+            if info_path:
+                info = eval_info(result, variants, elapsed_s=perf_counter() - info_started)
+                write_result(info_path, info, exclusive=exclusive)
+
         if not resume:
-            write_result(args.output, result, exclusive=True)
+            checkpoint(exclusive=True)
         started = perf_counter()
         for scenario, task, states, rows in batches:
             for state, row in zip(states, rows, strict=True):
@@ -496,7 +506,7 @@ def run(args, parser):
                 result["episodes"].append(row)
             if args.oracle:
                 run.update(completed=run["completed"] + 1, wall_time_s=perf_counter() - started)
-            write_result(args.output, result)
+            checkpoint()
         if args.oracle:
             result["episodes"].sort(key=lambda row: order[row["scenario"], row["state_id"]])
             if run["completed"]:
@@ -520,5 +530,5 @@ def run(args, parser):
             and (args.oracle is not None or (args.action_horizon == 5 and args.delay_ms == 0))
             and not (fast or args.static or args.no_render or invalid_execution or pending or result["omitted_tasks"])
         )
-        write_result(args.output, result)
+        checkpoint()
         return int(invalid_execution)
