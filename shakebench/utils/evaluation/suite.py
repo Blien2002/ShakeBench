@@ -298,6 +298,23 @@ def _oracle_batches(args, jobs, horizons):
 
 
 def _policy_jobs(args, groups, horizons):
+    if getattr(args, "mixed_scenarios", False):
+        pools = defaultdict(dict)
+        scenes = (STATIC_SCENARIO, *BENCHMARK_SCENARIOS)
+        for (scene, task, key), group in groups.items():
+            pools[task, key][scene] = {s["state_id"]: s for s in group}
+        for (task, (variant, _)), by_scene in pools.items():
+            ids = by_scene[STATIC_SCENARIO].keys()
+            if set(by_scene) != set(scenes) or any(m.keys() != ids for m in by_scene.values()):
+                raise ValueError(f"scenario-specific model mismatch for {variant}")
+            entries = [(scene, by_scene[scene][sid]) for sid in ids for scene in scenes]
+            for start in range(0, len(entries), args.num_worlds):
+                items = entries[start : start + args.num_worlds]
+                opts = copy(args)
+                opts.horizon_steps = horizons[variant]
+                opts.world_conditions = [(s, evaluation_config(s)) for s, _ in items]
+                yield None, task, [state for _, state in items], opts
+        return
     for (scenario, task, (variant, _)), group in groups.items():
         batch_args = copy(args)
         batch_args.scenario = scenario
@@ -337,6 +354,13 @@ def run(args, parser):
     groups, variants, manifest_sha256 = load_suite(
         static=args.static, experimental=fast, merge_ring=getattr(args, "merge_ring", False)
     )
+    mixed = getattr(args, "mixed_scenarios", False)
+    if mixed:
+        static_groups, static_variants, digest = load_suite(static=True, experimental=fast, merge_ring=args.merge_ring)
+        if digest != manifest_sha256:
+            raise ValueError("paired manifests differ")
+        groups.update(static_groups)
+        variants.update(static_variants)
     available = {task for _, task, _ in groups}
     pending = sorted(TASK_HORIZON_STEPS.keys() - available)
     if waiting := set(args.task or ()) & set(pending):
@@ -404,7 +428,9 @@ def run(args, parser):
     if "stack_bridge" in tasks:
         result["stack_bridge_success_rule"] = BRIDGE_SUCCESS_RULE
     if fast:
-        result["experimental_fast"] = dict(num_worlds=args.num_worlds, merge_ring=args.merge_ring, overlap=args.overlap)
+        result["experimental_fast"] = dict(
+            num_worlds=args.num_worlds, merge_ring=args.merge_ring, overlap=args.overlap, mixed_scenarios=mixed
+        )
         if args.overlap:
             result["timing"] = "own_batch_paused_during_inference"
     with ExitStack() as stack:
@@ -456,13 +482,14 @@ def run(args, parser):
         for scenario, task, states, rows in batches:
             for state, row in zip(states, rows, strict=True):
                 state_id = state["state_id"]
-                variant = variants[scenario][state_id]
+                scene = row["scenario"] if mixed else scenario
+                variant = variants[scene][state_id]
                 if task == "panel_operation":
                     row["panel_steps"] = state["steps"]
                 row.update(
                     task=task,
                     state_id=state_id,
-                    scenario=scenario,
+                    scenario=scene,
                     variant_id=variant,
                     horizon_steps=variant_horizons[variant],
                 )
@@ -475,7 +502,17 @@ def run(args, parser):
             if run["completed"]:
                 run["wall_time_s"] = perf_counter() - started
         result["complete"] = len(result["episodes"]) == result["expected_episodes"]
-        result["metrics"] = suite_metrics(result["episodes"], variants)
+        if mixed:
+            result["static_metrics"] = suite_metrics(
+                [r for r in result["episodes"] if r["scenario"] == STATIC_SCENARIO],
+                {STATIC_SCENARIO: variants[STATIC_SCENARIO]},
+            )
+            result["metrics"] = suite_metrics(
+                [r for r in result["episodes"] if r["scenario"] != STATIC_SCENARIO],
+                {s: variants[s] for s in BENCHMARK_SCENARIOS},
+            )
+        else:
+            result["metrics"] = suite_metrics(result["episodes"], variants)
         invalid_execution = any(row["episode_validity"] == "invalid" for row in result["episodes"])
         result["scoreable"] = (
             result["complete"]

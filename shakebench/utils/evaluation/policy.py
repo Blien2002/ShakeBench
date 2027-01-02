@@ -99,10 +99,10 @@ def observation_identity(main_name, main_camera, width, height):
     }
 
 
-def _new_record(state, args, policy_id):
+def _new_record(state, args, policy_id, gamma):
     return {
         "state_id": state.get("state_id"),
-        "gamma": args.gamma,
+        "gamma": gamma,
         "horizon_steps": args.horizon_steps,
         "policy_id": policy_id,
         "success": False,
@@ -241,12 +241,17 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
         seed_policy([int.from_bytes(hashlib.sha256(s["state_id"].encode()).digest()[:8], "little") for s in states])
     envs, programs, readers = [], [], []
     try:
-        for state in states:
+        conditions = getattr(args, "world_conditions", None)
+        if conditions is None:
+            conditions = [
+                (getattr(args, "scenario", None), dict(gamma=args.gamma, mode=args.mode, mode_params=args.mode_params))
+            ] * len(states)
+        for state, (_, cfg) in zip(states, conditions, strict=True):
             env, program = make_environment(
                 state,
-                gamma=args.gamma,
-                mode=args.mode,
-                mode_params=args.mode_params,
+                gamma=cfg["gamma"],
+                mode=cfg["mode"],
+                mode_params=cfg["mode_params"],
                 horizon=args.horizon_steps,
                 physics_profile=args.physics_profile,
                 free_ring_peg=task_type(state) == "ring_on_peg",
@@ -282,7 +287,13 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
         )
         observations = batch.reset()
         instructions = [task_description(state)["instruction"] for state in states]
-        records = [_new_record(state, args, policy_id) for state in states]
+        records = [
+            _new_record(state, args, policy_id, cfg["gamma"])
+            for state, (_, cfg) in zip(states, conditions, strict=True)
+        ]
+        if getattr(args, "world_conditions", None) is not None:
+            for row, (scene, _) in zip(records, conditions, strict=True):
+                row["scenario"] = scene
         if pools is not None:
             for record in records:
                 record["timing"] = "own_batch_paused_during_inference"
@@ -410,7 +421,7 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
             record.update(action_evidence(executed))
             if trace:
                 recording.write_recording(
-                    trace / args.scenario,
+                    trace / conditions[world][0],
                     envs[world],
                     record,
                     samples[world],

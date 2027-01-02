@@ -21,6 +21,9 @@ def main(argv=None):
     parser.add_argument("--policy-arg", action="append", default=[], metavar="NAME=VALUE")
     parser.add_argument("--num-worlds", type=int, help="Parallel policy worlds (default 1, experimental fast mode 25)")
     parser.add_argument("--experimental-fast", action="store_true", help="Use unscored batched policy diagnostics")
+    parser.add_argument(
+        "--mixed-scenarios", action="store_true", help="Pack paired S0–S4 worlds, reporting S0 separately"
+    )
     parser.add_argument("--merge-ring", action="store_true", help="Also group RingOnPeg layouts (may change outcomes)")
     parser.add_argument("--overlap", action="store_true", help="Overlap independent batches for pipeline-safe policies")
     parser.add_argument("--workers", type=int, default=1, help="Independent single-world Oracle processes (default 1)")
@@ -41,6 +44,8 @@ def main(argv=None):
     parser.add_argument("--delay-ms", type=int, default=0, help="Fixed action delay in multiples of 50 ms (diagnostic)")
     parser.add_argument("--record", type=Path, help="New directory for policy trajectories and failed-episode videos")
     args = parser.parse_args(argv)
+    if args.mixed_scenarios and (not args.experimental_fast or args.static):
+        parser.error("--mixed-scenarios requires --experimental-fast without --static")
     if args.devices and (not args.experimental_fast or args.overlap):
         parser.error("--devices requires --experimental-fast without --overlap")
     if not args.devices and args.processes_per_device != 1:
