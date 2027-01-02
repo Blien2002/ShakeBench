@@ -136,7 +136,9 @@ python -m shakebench.scripts.evaluate suite --static --policy my_policy:make_pol
   --task stack_bridge --record out/bridge-traces --output out/bridge-s0.json
 ```
 
-Choose a fresh recording directory. The optional `--record` policy flag saves one NPZ per episode under the scenario name. Each file includes the initial state and the state after every action, with gripper poses in the base frame, finger joint positions in metres, and named rigid-body poses in world coordinates. `query_step` is zero-based. `predicted_prefix` holds the first K predicted actions at each valid query. `executed_action` holds the commands actually applied. Failure videos show the main and wrist views at query time. Treat simulator poses as offline diagnostics only. Result rows also count gripper command sign changes.
+Choose a fresh recording directory. The optional `--record` policy flag saves one NPZ per episode under the scenario name. Each file includes the initial state and the state after every action, with gripper poses in the base frame, finger joint positions in metres, and named rigid-body poses in world coordinates. `query_step` is zero-based. `predicted_prefix` holds the first K predicted actions at each valid query. `executed_action` holds the commands actually applied. Treat simulator poses as offline diagnostics only. Result rows also count gripper command sign changes.
+
+Video recording is off by default. Add `--record-video` alongside `--record DIR` to save MP4s of failed episodes with the main and wrist views side by side at each policy query.
 
 External policies can use `--num-worlds` for compatible batches. Single-action models can use `--action-horizon 1` and return `[7]`. A delay of `--delay-ms 100` inserts two zero-action steps before the action stream. Delays must be nonnegative multiples of 50 ms. Nonstandard K, nonzero delay, S0 and subsets are unscored. The stepwise reference controllers support `--workers` and `--resume`. To resume, repeat the same oracle command with the original output path and append `--resume`. Completed failures are preserved.
 

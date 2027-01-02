@@ -71,6 +71,7 @@ def main():
                 }
                 assert len(short) == 2
                 options.experimental_fast = True
+                options.record_video = True
                 options.num_worlds = 2
                 options.overlap = True
                 options.policy = "smoke"
@@ -85,7 +86,10 @@ def main():
             else:
                 (record,) = run_batch(CheckInputs(), [state], args=options, policy_id="smoke")
             assert record["policy_calls"] == 2 and record["delay_steps"] == 1
-            assert Path(record["video"]).stat().st_size > 0
+            if args.experimental_fast:
+                assert Path(record["video"]).stat().st_size > 0
+            else:
+                assert "video" not in record and not list(options.record.rglob("*.mp4"))
             with np.load(record["trajectory"]) as replay:
                 assert replay["query_step"].tolist() == [0, 5]
                 assert replay["predicted_prefix"].shape == (2, 5, 7)

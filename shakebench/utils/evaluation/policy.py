@@ -309,7 +309,7 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
         trace = getattr(args, "record", None)
         if trace:
             samples = [[recording.snapshot(env)] for env in envs]
-            frames = [[] for _ in states]
+            frames = [[] for _ in states] if getattr(args, "record_video", False) else None
             queries = [[] for _ in states]
         queues = [deque(np.zeros((delay, 7), dtype=np.float32)) for _ in states]
 
@@ -336,7 +336,7 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
                         _terminate(records[w], "invalid_execution")
                     break
                 inputs = [policy_observation(images[w], envs[w], instructions[w], step) for w in active]
-                if trace:
+                if trace and frames is not None:
                     for w, obs in zip(active, inputs, strict=True):
                         frames[w].append(np.hstack([obs["observation.images.main"], obs["observation.images.wrist"]]))
                 if pools is None:
@@ -437,7 +437,7 @@ def batch_steps(policy, states, *, args, policy_id, pools=None):
                     samples[world],
                     executed,
                     queries[world],
-                    frames[world],
+                    frames[world] if frames is not None else None,
                     k,
                 )
             episodes.append(record)

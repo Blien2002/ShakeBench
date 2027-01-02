@@ -17,8 +17,6 @@ def snapshot(env):
 
 def write_recording(folder, env, record, samples, actions, queries, frames, k):
     """Store the initial state plus the state after each executed action."""
-    import cv2
-
     path = folder / record["state_id"]
     folder.mkdir(parents=True, exist_ok=True)
     pose, fingers, xyz, quat = map(np.stack, zip(*samples))
@@ -41,6 +39,8 @@ def write_recording(folder, env, record, samples, actions, queries, frames, k):
     record["trajectory"] = str(trace)
     if record["success"] or not frames:
         return
+    import cv2
+
     video = path.with_suffix(".mp4")
     writer = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"mp4v"), 20 / k, (512, 256))
     try:
